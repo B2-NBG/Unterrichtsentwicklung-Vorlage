@@ -4,10 +4,11 @@ __pycache__/
 # Kurssicherungen aus der Lernplattform (groß, können Fragen und Lösungen enthalten): nur lokal
 Ressourcen/Kurssicherungen-Moodle/
 
-# Arbeitsordner tmp/, nie versionieren (Bleibendes gehört nach Ressourcen/).
-# Nur die leere Platzhalterdatei tmp/.gitkeep liegt in Git, damit der Ordner nach dem Klonen da ist.
-tmp/*
-!tmp/.gitkeep
+# Lokaler Arbeitsordner NurLokal/ (Entwürfe, Originale, Auszüge), nie versionieren. Bleibendes gehört zum Unterricht (quellen/).
+# Nur die Platzhalterdatei NurLokal/.gitkeep und die Erklärung NurLokal/README.md liegen in Git, damit der Ordner nach dem Klonen da ist.
+NurLokal/*
+!NurLokal/.gitkeep
+!NurLokal/README.md
 
 # Feedback zu Schülerarbeiten bleibt lokal (Datenschutz)
 Unterricht/**/*-Feedback/

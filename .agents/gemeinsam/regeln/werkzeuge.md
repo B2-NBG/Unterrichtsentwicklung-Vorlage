@@ -21,12 +21,12 @@ Auftrag "Lies `.agents/helfer/<name>.md` und arbeite danach", parallel, wo die A
 die Schritte selbst aus, einen nach dem anderen. Ein Helfer berichtet nur, behoben wird danach.
 
 ## PDFs, Bilder und Python-Aufruf
-Mit dem Lesewerkzeug der KI. Hat sie keines für PDFs, dann `pdftotext` oder pypdfium2 in einer venv in `tmp/`.
+Mit dem Lesewerkzeug der KI. Hat sie keines für PDFs, dann `pdftotext` oder pypdfium2 in einer venv in `NurLokal/`.
 Unter Windows klappt neben `python` auch `py -3` (falls `python` auf den Store-Alias zeigt); am Mac immer `python3`.
 
 ## Arbeitsordner
 Zwischenstände, Prüfbilder und Skripte, die nicht ins Projekt gehören, liegen im eigenen Ablageort der Sitzung. Hat die
-KI keinen, dann in `tmp/` (steht nicht in Git).
+KI keinen, dann in `NurLokal/` (steht nicht in Git).
 
 ## Schreibweise
 In Regeln, Skills und Meldungen heißt es "die KI" (sie). Anweisungen an die KI stehen in der Du-Form.

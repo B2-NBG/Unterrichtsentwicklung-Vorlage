@@ -39,4 +39,4 @@ unausgefüllte Fassung für Papier (auch als PDF speicherbar)." Dazu offene Punk
   `python .agents/gemeinsam/scripts/kette-pruefen.py --zugestellt`.
 - **GitHub weist den Push ab** („GH013: Repository rule violations“, als Ganzes, `schutz.md`): gesperrter Pfad (Werkzeug/fremdes Team), Datei
   über 5 MB oder `.h5p`/`.zip`. Nie erzwingen, keinen anderen Branch/Weg suchen, keine Rulesets ändern. Anhalten, gesperrte Dateien zeigen und auf
-  Wunsch `python .agents/gemeinsam/scripts/pruefen.py --retten` nutzen (sichert alles nach `tmp/rettung-…/`, behält Erlaubtes im Arbeitsbaum).
+  Wunsch `python .agents/gemeinsam/scripts/pruefen.py --retten` nutzen (sichert alles nach `NurLokal/rettung-…/`, behält Erlaubtes im Arbeitsbaum).

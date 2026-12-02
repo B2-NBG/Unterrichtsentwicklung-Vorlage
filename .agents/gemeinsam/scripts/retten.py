@@ -6,12 +6,15 @@ Aufruf über pruefen.py:
 
 Ablauf (ohne Datenverlust):
   1. Sichert alle im Arbeitsbaum geänderten, unversionierten und in lokalen Commits (origin/main..HEAD) berührten
-     Dateien samt Patch und Commit-Übersicht vollständig nach tmp/rettung-<JJJJMMTT-HHMMSS>/.
+     Dateien samt Patch und Commit-Übersicht vollständig nach NurLokal/rettung-<JJJJMMTT-HHMMSS>/.
      Schlägt das Sichern fehl, wird am Git-Stand NICHTS verändert.
   2. Bricht einen laufenden Rebase, Merge oder Cherry-Pick sauber ab, aktualisiert origin/main (git fetch) und
      setzt den lokalen main auf origin/main zurück.
   3. Spielt genau die gesicherten Dateien in den Arbeitsbaum zurück, die laut schutz.py und Dateigrößen-Regeln
      geändert werden dürfen. Gesperrte Dateien bleiben sicher im Rettungsordner (mit bericht.txt zur Weitergabe).
+Veralteter Klon (Neubeginn der Git-Geschichte, neubeginn.py): Dann wird NICHT zurückgesetzt. alte_arbeit_sichern
+legt nur die eigene Arbeit (Arbeitsbaum und Commits, die nie auf GitHub waren) nach NurLokal/alte-arbeit-<Zeit>/,
+danach wird neu geklont (einrichtung.md, "Neu klonen nach einem Neubeginn").
 Nur Python-Standardbibliothek (Windows und Mac).
 """
 import datetime
@@ -121,6 +124,72 @@ def _sperrgrund(pruefen_mod, schutz_mod, regeln, recht, meine, ich, rel, voll):
     return ''
 
 
+def alte_arbeit_sichern(root, art, eintrag):
+    """Im veralteten Klon: eigene Arbeit sichern, am Git-Stand nichts ändern. Eigene Commits = von HEAD erreichbar,
+    aber von keinem früheren Stand von origin/main (Reflog) und nicht vom neuen origin/main. Rückgabe 0 oder 1."""
+    nb = _modul('neubeginn_retten', os.path.join(HERE, 'neubeginn.py'))
+    wt_pfade, _ = _status_pfade(root)
+    # Jede Zeile im Reflog von origin/main: "<alter Stand> <neuer Stand> …"; beide Spalten zählen (der alte Stand vor
+    # dem erzwungenen Abruf steht nur links, wenn seit dem Klonen nie abgerufen wurde)
+    _, log_pfad, _ = _git(root, 'rev-parse', '--git-path', 'logs/refs/remotes/origin/main')
+    log_pfad = log_pfad.strip()
+    alte = set()
+    try:
+        with open(log_pfad if os.path.isabs(log_pfad) else os.path.join(root, log_pfad), encoding='utf-8', errors='replace') as f:
+            for z in f:
+                alte |= {t for t in z.split()[:2] if len(t) >= 40 and t.strip('0')}
+    except OSError:
+        pass
+    ausschluss = sorted(alte | {'origin/main'})
+    _, eigene, _ = _git(root, 'rev-list', 'HEAD', '--not', *ausschluss)
+    eigene = [c for c in eigene.split() if c]
+    hinweis = ''
+    if len(eigene) > 200:   # Reflog fehlt (z. B. abgelaufen): die alte Geschichte wäre sonst "eigene Arbeit"
+        hinweis = ('%d Commits ließen sich nicht als eigene erkennen (früherer Stand von GitHub unbekannt) und wurden '
+                   'nicht gesichert, nur der Arbeitsbaum.' % len(eigene))
+        eigene = []
+    commit_pfade = set()
+    for c in eigene:
+        _, liste, _ = _git(root, 'diff-tree', '--no-commit-id', '--name-only', '-r', '-z', '--root', c)
+        commit_pfade |= set(liste)
+    pfade = sorted(p for p in (wt_pfade | commit_pfade) if not p.startswith('NurLokal/'))
+    zeit = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+    ordner = os.path.join(root, 'NurLokal', 'alte-arbeit-' + zeit)
+    gesichert, fehlt = [], []
+    try:
+        os.makedirs(os.path.join(ordner, 'dateien'), exist_ok=True)
+        for rel in pfade:
+            quelle = os.path.join(root, *rel.split('/'))
+            if os.path.isfile(quelle):
+                ziel = os.path.join(ordner, 'dateien', *rel.split('/'))
+                os.makedirs(os.path.dirname(ziel), exist_ok=True)
+                shutil.copy2(quelle, ziel)
+                gesichert.append(rel)
+            else:
+                fehlt.append(rel)
+        _, patch, _ = _git(root, 'log', '-p', '--no-renames', *eigene, '--not', *ausschluss) if eigene else (0, '', '')
+        _, diff, _ = _git(root, 'diff', 'HEAD')
+        with open(os.path.join(ordner, 'eigene-commits.patch'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('# Eigene Commits (nie auf GitHub):\n%s\n\n# Nicht committete Änderungen:\n%s\n' % (patch, diff))
+        with open(os.path.join(ordner, 'bericht.txt'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('\n'.join(['Eigene Arbeit aus einem veralteten Klon (%s)' % zeit, '',
+                               'Gesichert (%d), im neuen Klon an dieselbe Stelle kopieren:' % len(gesichert)]
+                              + ['  - ' + p for p in gesichert] + ['', 'Im Klon gelöscht (im neuen Klon ebenfalls löschen):']
+                              + ['  - ' + p for p in fehlt] + ([hinweis] if hinweis else [])) + '\n')
+    except OSError as e:
+        print('FEHLER: Sicherung nach %s fehlgeschlagen (%s). Am Git-Stand wurde nichts geändert.' % (ordner, e))
+        return 1
+    rel_ordner = os.path.relpath(ordner, root).replace(os.sep, '/')
+    print(nb.meldung(art, eintrag)[0])
+    print('Eigene Arbeit gesichert in %s (%d Datei(en)%s). Am Git-Stand wurde nichts geändert.'
+          % (rel_ordner, len(gesichert), ', %d eigene Commits' % len(eigene) if eigene else ''))
+    if hinweis:
+        print('  Achtung: ' + hinweis)
+    print('  Jetzt: diesen Ordner umbenennen (z. B. mit "-alt" am Ende), neu klonen und die Dateien aus %s/dateien/ '
+          'in den neuen Klon kopieren. Anleitung: %s.' % (rel_ordner, nb.DOKU))
+    return 0
+
+
 def retten(root=None):
     """Führt die Notfall-Rettung in root (Standard: Projektordner) aus. Rückgabe: 0 bei Erfolg, 1 bei Abbruch."""
     root = os.path.abspath(root or ROOT)
@@ -136,6 +205,10 @@ def retten(root=None):
     if not ziel_ref:
         print('FEHLER: Keine Remote-Referenz (origin/main) gefunden. Ohne Vergleichsstand wird nichts zurückgesetzt.')
         return 1
+    nb = _modul('neubeginn_retten', os.path.join(HERE, 'neubeginn.py'))
+    art, eintrag = nb.befund(root, 'HEAD', 'origin/main')
+    if art:   # veralteter Klon: nie zurücksetzen und nichts wieder einspielen, nur sichern
+        return alte_arbeit_sichern(root, art, eintrag)
 
     git_dir = _git_dir(root)
     in_rebase = os.path.isdir(os.path.join(git_dir, 'rebase-merge')) or os.path.isdir(os.path.join(git_dir, 'rebase-apply'))
@@ -150,8 +223,8 @@ def retten(root=None):
             if code == 0:
                 commit_pfade |= set(liste)
 
-    alle_pfade = sorted((wt_pfade | commit_pfade) - {'tmp/.gitkeep'})
-    alle_pfade = [p for p in alle_pfade if not p.startswith('tmp/')]
+    alle_pfade = sorted((wt_pfade | commit_pfade) - {'NurLokal/.gitkeep'})
+    alle_pfade = [p for p in alle_pfade if not p.startswith('NurLokal/')]
     if not (alle_pfade or in_rebase or in_merge or in_cherry):
         code, mb, _ = _git(root, 'merge-base', 'HEAD', ziel_ref)
         _, kopf, _ = _git(root, 'rev-parse', 'HEAD')
@@ -161,7 +234,7 @@ def retten(root=None):
             return 0
 
     zeit = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
-    rettung = os.path.join(root, 'tmp', 'rettung-' + zeit)
+    rettung = os.path.join(root, 'NurLokal', 'rettung-' + zeit)
     ablage = os.path.join(rettung, 'dateien')
     geloescht = set()
     try:
@@ -210,7 +283,7 @@ def retten(root=None):
         print('FEHLER: git reset --hard %s fehlgeschlagen (%s). Alle Dateien liegen gesichert in %s.' % (ziel_ref, err.strip(), rettung))
         return 1
     for rel in sorted(unversioniert):
-        if rel.startswith('tmp/'):
+        if rel.startswith('NurLokal/'):
             continue
         p = os.path.join(root, *rel.split('/'))
         if os.path.isfile(p):

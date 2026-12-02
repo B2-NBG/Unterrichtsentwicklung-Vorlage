@@ -77,13 +77,19 @@ def main():
     pruefe(pz.einordnen(m, 'Unterricht/ALLE/X/Y/Test-Z')[0] == 'datei', 'Test-Ordner werden als Dateien geschickt')
     pruefe(pz.einordnen(m, 'Unterricht/ALLE/X/Y/Thema')[0] == 'thema', 'alles andere ist ein Themenordner')
 
+    print('Welche Lernpakete neu gebaut werden')
+    lp = (m.lernpakete() or [None])[0]
+    if lp:
+        pruefe(pz.lernpakete_geaendert(m, [lp + '/index.html']) == [lp], 'geänderte Seite: Paket neu')
+        pruefe(pz.lernpakete_geaendert(m, [lp + '/quellen/bauen.py']) == [], 'nur quellen/ geändert: kein neues Paket')
+
     print('Welche Kurse neu gebaut werden')
     if kurse:
         k = kurse[0]
         quellen = pz.kurs_quellen(m, k)
         pruefe(k in quellen, 'der Kursplan ist Quelle')
         pruefe(pz.kurse_geaendert(m, [k]) == [k], 'geänderter Kursplan: nur dieser Kurs')
-        andere = [q for q in quellen if not q.endswith('/') and q.startswith('Ressourcen/')]
+        andere = [q for q in quellen if not q.endswith('/') and (q.startswith('Ressourcen/') or m.ist_kursdatei(q))]
         if andere:
             pruefe(k in pz.kurse_geaendert(m, [andere[0]]), 'geändertes Banner: Kurs neu')
         pruefe(pz.kurse_geaendert(m, ['Unterricht/ALLE/X/Y/Thema/index.html']) == [], 'fremde Seite: kein Kurs')

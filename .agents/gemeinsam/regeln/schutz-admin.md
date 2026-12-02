@@ -17,6 +17,9 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
     `schutz.txt`). Vorbei dürfen nur Owner der Organisation. Hält auch eine alte Historie mit großen Dateien
     draußen, wenn jemand nach einer Bereinigung der Historie nicht neu klont („File size limit exceeded“ bzw.
     „File extension is restricted“).
+  - „Schutz: Entfernt“: die Zeilen `Entfernt | <Pfad>` in `schutz.txt` (bei der Bereinigung der Geschichte entfernt),
+    **ohne Ausnahme**, auch nicht für Owner. Weist einen Push ab, der diese Pfade zurückbringt, auch nach `git pull --rebase`
+    aus einem veralteten Klon. `pruefen.py` meldet dieselben Pfade vor dem Commit.
 - **Wie es wirkt:** auf allen Branches, auch für Commits über die GitHub-Webseite und für
   den Commit von GitHub selbst (der ändert nur Handbuch und Vorschau, beides ist frei). Groß- und Kleinschreibung
   der Pfade spielt keine Rolle. Ein Push wird **als Ganzes** abgewiesen, auch das Erlaubte darin
@@ -70,6 +73,25 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
   grün). `--anwenden` zeigt, was es anlegt, ersetzt oder löscht; andere Rulesets fasst es nicht an. `--zeigen` gibt sie als JSON aus.
 - **Neue Werkzeug-Verantwortliche:** ins Team `werkzeug-verantwortliche` aufnehmen. Jeden ihrer Rechner richten sie
   einmal selbst ein (`git config unterricht.werkzeug ja`), damit sie auch ohne Verbindung zu GitHub arbeiten können.
+
+## Neubeginn der Geschichte (Bereinigung mit `git filter-repo`)
+Wer nicht neu klont, brächte die alte Geschichte zurück (Merge oder `pull --rebase`, dann Push). Dagegen: die Markierung
+`.agents/gemeinsam/data/neubeginn.txt` (`neubeginn.py`, gelesen aus `origin/main`), Hook, `pruefen.py`, Pre-Push-Hook,
+`--retten` (sichert nur) und die Prüfung auf GitHub („Dieser Push bringt Commits aus der alten Git-Geschichte zurück“).
+1. **Vorlauf:** Dieser Schutz muss bei allen angekommen sein (ein alter Klon führt nur den Code aus, den er hat):
+   frühestens zwei Wochen nach dem Einbau, Termin im Kollegium ankündigen, alle pushen vorher ihre Arbeit.
+2. **Pfade festlegen:** jeden entfernten Pfad als `Entfernt | <Pfad>` in `schutz.txt` (fester Pfad oder Ordner mit `/`),
+   committen, `schutz-github.py --anwenden`, pushen. Ab jetzt weist GitHub diese Pfade ab.
+3. **Bereinigen** in einem frischen Klon: `git filter-repo --invert-paths --path <Pfad> …` (Tags werden mit
+   umgeschrieben), Ergebnis prüfen (`git log --stat`, `pruefen.py --erneuern`).
+4. **Force-Push** (nur Owner): „Schutz: main“ kurz abschalten, `git push --force origin main` und `git push --force origin --tags`,
+   alte Tags und Branches auf GitHub löschen, „Schutz: main“ sofort wieder einschalten, `schutz-github.py --pruefen`.
+5. **Markierung:** den eben gepushten Kopf eintragen: `Neubeginn | <git rev-parse HEAD> | <Datum> | <Grund>`, committen,
+   pushen. Ab jetzt meldet jeder alte Klon „Veralteter Klon“ und hält Commit und Push auf.
+6. **Kollegium:** Zeile in `neuigkeiten.txt`, alle klonen neu (`einrichtung.md`, „Neu klonen nach einem Neubeginn“).
+   Einen eigenen alten Klon nie weiterverwenden.
+- **Rot auf GitHub nach einem Neubeginn:** Hat doch jemand alte Commits gepusht, wird nichts zugestellt. `main` auf den Stand
+  vor diesem Push zurücksetzen (Schritt 4, nur Owner), die Person bitten, mit `--retten` zu sichern und neu zu klonen.
 
 ## Grenzen
 - Rulesets sperren Pfade, keinen Inhalt: Notizschutz und das von Hand Geschriebene im Handbuch bleiben eine

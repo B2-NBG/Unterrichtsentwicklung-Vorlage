@@ -16,11 +16,13 @@ Custom/<Teamname>/
   skills/<name>/SKILL.md         Erweiterung eines Werkzeug-Skills oder benannte Spezialvariante
   skills/<name>/<zusatz>.md      optionale Checklisten, Bewertungsraster, Bausteinkataloge
   skills/<name>/templates/...    optionale statische Vorlagen (.html, .css, .json, .svg)
+  quellen/<Name>/...             Bauskripte und Bausteine, die mehrere Themen des Fachs brauchen (ablage.md)
 ```
 
 - **Was erlaubt ist:** höchstens **1 MB** je Datei, keine Symlinks, keine Office-/Archiv-Originale und **keine
   ausführbaren Skripte** (`.py`, `.sh`, `.ps1`, `.bat`, `.exe`). Bewährt sich ein Skript-Wunsch, übernehmen ihn die
-  Werkzeug-Verantwortlichen geprüft nach `.agents/`.
+  Werkzeug-Verantwortlichen geprüft nach `.agents/`. Ausnahme: Bauskripte (`.py`, `.js`) in `quellen/`, aus denen
+  Seiten des Teams gebaut werden; die KI führt sie nur beim Bauen dieser Seiten aus.
 - **2-Schichten-Regel (Haus-Invarianten gehen immer vor):** Ablageschema, Vorlagen-Kern, Offline-Pflicht, 40/40/20-Punkte,
   70 %-Bestehensgrenze, einheitlicher `loesung-hash`, Datenschutz, „Schülerinnen und Schüler“ und die Pflichtprüfungen
   (`seite-pruefen.py`, `pruefen.py`) lassen sich über `Custom/` nie abschalten. Frei anpassbar sind die weichen

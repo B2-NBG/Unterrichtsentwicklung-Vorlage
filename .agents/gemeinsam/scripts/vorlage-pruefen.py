@@ -5,7 +5,7 @@ Aufruf (im Projektordner, am Mac python3 statt python):
   python .agents/gemeinsam/scripts/vorlage-pruefen.py                    alle Vorlagen der Teams
   python .agents/gemeinsam/scripts/vorlage-pruefen.py Custom/<Teamname>/vorlagen/Name.html [weitere]
 
-Zwei Arten (Regeln: seite.md, Anleitung: Custom/LIESMICH.md):
+Zwei Arten (Regeln: seite.md, Anleitung: Custom/README.md):
   Layout-Vorlage (Normalfall): eigenes Aussehen, gemeinsamer Kern. Geprüft wird: Anfang <!doctype html>, Ende </html>,
     TEMPLATE-Kommentar am Anfang (beschreibt die Bausteine), die vier markierten Blöcke aus Fachunterricht.html
     (head, tools, modals, scripts) sind da und aktuell (sonst: sync-vorlage.py --vorlagen), eigener Stil und eigenes

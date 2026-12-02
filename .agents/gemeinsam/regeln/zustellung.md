@@ -41,7 +41,7 @@ Zustellweg laut Schulprofil (`schule.txt`, `Zustellung`): **<!-- AUTO:zustellung
 - Lernpaket: `FREIGABE-SYNC/Pakete/<Klasse>/<Fach>/<Klasse>_<Fach>_<Abschnitt>_<Thema>_scorm.zip`.
 - Kurssicherung: `FREIGABE-SYNC/Kurse/<Klasse>[/<Fach>]/<Name des Kursplans>.mbz` (ohne Datum, im selben Unterordner wie der
   Kursplan). Tests bleiben in `Unterricht/…/Test-<Thema>/` (in Git).
-- `tmp/` im Projektordner ist der lokale Arbeitsordner (Entwürfe, Auszüge), in Git ausgenommen (nur `tmp/.gitkeep`).
+- `NurLokal/` im Projektordner ist der lokale Arbeitsordner (Entwürfe, Auszüge), in Git ausgenommen (nur `NurLokal/.gitkeep`).
   Lokal Gebautes landet im Temp-Ordner und ist nur zum Ansehen.
 - **Paketnamen ändern:** nur die Groß-/Kleinschreibung ohne Rückfrage (die Datei im Teamordner wird an Ort und Stelle
   ersetzt, der Link bleibt). Jede andere Änderung am Namen oder Ort legt eine neue Datei mit neuem Link an: vorher fragen.

@@ -223,7 +223,7 @@ def main():
                          'Neu-ganz-oben.txt', 'Neuer-Ordner/a/b.txt', '.vscode/settings.json', 'Ressourcen/a/b.pdf', 'ressourcen/x.pdf',
                          'Notizen/Alle-NOTIZEN.md', 'Notizen/grundstufe-NOTIZEN.md', 'notizen/PuG-notizen.md', 'Notizen/Ordner/x.md',
                          'Notizen/werkzeug-verantwortliche-NOTIZEN.md', 'Notizen/grundstufe-NOTIZEN.md.txt', 'Unterricht/x.txt',
-                         'Custom/LIESMICH.md', 'Custom/grundstufe/vorlagen/Probe.html', 'custom/PuG/regeln/a.md',
+                         'Custom/README.md', 'Custom/grundstufe/vorlagen/Probe.html', 'custom/PuG/regeln/a.md',
                          'Custom/werkzeug-verantwortliche/x.html', 'Unterricht/MGF10/LF1-FT/t/index.html', 'Unterricht/MGF10/Kurs.md',
                          'Unterricht/MGF10/Eth/t/index.html', 'Unterricht/MGF10/Eth', 'Unterricht/mgf10/eth/t/x.html',
                          'Unterricht/ALLE10/PuG/t/index.html', 'Unterricht/ALLE10/LF/t/index.html', 'Unterricht/ALLE10/Eth/x',
@@ -231,9 +231,12 @@ def main():
                          'Unterricht/BFS10/Werken/a/b.html', 'Unterricht/BFS11/LF5-FT/a.html', 'Unterricht/MGF10/.gitkeep',
                          'Unterricht/MGF10/LF2-FT/.gitkeep', 'Unterricht/MGF10/LF1-FT/BW1/Thema/.gitkeep',
                          '.agents/gemeinsam/templates/kern/Fachunterricht.head.css', 'Custom/grundstufe/vorlagen/kern/Name.stil.css',
-                         'Unterricht/MGF10/LF1-FT/BW1/Thema/bilder/bild-01.png', 'Unterricht/ALLE10/PuG/BW1/Thema/bilder/b.jpg'):
+                         'Unterricht/MGF10/LF1-FT/BW1/Thema/bilder/bild-01.png', 'Unterricht/ALLE10/PuG/BW1/Thema/bilder/b.jpg',
+                         'Unterricht/MGF10/LF1-FT/BW1/Thema/quellen/bauen.py', 'Custom/pug/quellen/Bauteile/x.py', 'Ressourcen/Inhalt.md',
+                         'tmp/x.txt', 'Material/a/b.pdf', 'ToDo/Alle-TODO.md', 'Ressourcen/Bilder/Fach/x.png', 'Ressourcen/Bilder/Kursbilder/x.jpg'):
                 wie = pfad if pfad != 'agents.md' else 'AGENTS.md'   # Regeln.ist_werkzeug unterscheidet Groß/Klein, GitHub nicht
-                erwartet = (['Werkzeug'] if rg.ist_werkzeug(wie) else []) + ([rg.team(pfad)] if rg.team(pfad) else [])
+                erwartet = ((['Werkzeug'] if rg.ist_werkzeug(wie) else []) + ([rg.team(pfad)] if rg.team(pfad) else [])
+                            + (['Entfernt'] if rg.ist_entfernt(pfad) else []))
                 if gesperrt_fuer(pfad, liste) != sorted(erwartet):
                     falsch.append('%s: Rulesets %s, pruefen.py %s' % (pfad, gesperrt_fuer(pfad, liste), erwartet))
             pruefe(not falsch, '%s: Die Rulesets sperren dieselben Pfade für dieselben Teams wie pruefen.py' % name, falsch)
@@ -401,8 +404,8 @@ def main():
         schreibe('Ressourcen/Neu-Test/x.txt', 'x')
         code, aus = pruefen('--intern')
         pruefe(code == 1 and 'ändern nur Werkzeug-Verantwortliche' in aus and 'Neu-ganz-oben.txt' in aus
-               and 'Neuer-Ordner/x.txt' in aus and 'Ressourcen/Neu-Test' not in aus,
-               'Neue Datei und neuer Ordner ganz oben im Repo ohne Werkzeugrecht: Fehler, in Ressourcen/ erlaubt', aus)
+               and 'Neuer-Ordner/x.txt' in aus and 'Ressourcen/Neu-Test' in aus,
+               'Neue Datei und neuer Ordner ganz oben im Repo und in Ressourcen/ ohne Werkzeugrecht: Fehler', aus)
         os.remove(os.path.join(repo, 'Neu-ganz-oben.txt'))
         shutil.rmtree(os.path.join(repo, 'Neuer-Ordner'))
         shutil.rmtree(os.path.join(repo, 'Ressourcen', 'Neu-Test'))
@@ -473,7 +476,7 @@ def main():
 
         print('Jeder Push zählt für sich (UNTERRICHT_PUSHES)')
         ethik_push = kopf()
-        schreibe('Ressourcen/Test-Schutz.txt', 'x')
+        schreibe('Unterricht/Offen/Test-Schutz.txt', 'x')
         commit('Später etwas anderes [intern]')
         env['UNTERRICHT_PUSHES'] = '%s:metaller' % ethik_push
         env['GITHUB_ACTOR'] = 'chefin'
@@ -491,11 +494,11 @@ def main():
         aendere_skill(9)
         commit('Skill von Werkzeug-Verantwortlichen [intern]')
         env['UNTERRICHT_PUSHES'] = '%s:metaller %s:chefin' % (ethik_push, kopf())
-        schreibe('Ressourcen/Test-Schutz.txt', 'y')
+        schreibe('Unterricht/Offen/Test-Schutz.txt', 'y')
         commit('Noch etwas anderes [intern]')
         env['GITHUB_ACTOR'] = 'politiker'
         code, aus = pruefen('--seit', basis)
-        pruefe(code == 1 and 'Teams "ethik"' in aus and 'Werkzeug geändert' not in aus and 'Ressourcen' not in aus,
+        pruefe(code == 1 and 'Teams "ethik"' in aus and 'Werkzeug geändert' not in aus and 'Test-Schutz.txt' not in aus,
                'drei Pushes: nur der fremde Ethik-Push ist ein Fehler, der Skill von Werkzeug-Verantwortlichen nicht', aus)
         code, aus = pruefen('--seit', basis, '--zurueckhalten', zurueck)
         pruefe(code == 0 and zurueckgehalten() == ['Unterricht/ALLE10/Eth/BW7/Test-Schutz/'] and 'alles andere wird zugestellt' in aus
@@ -610,10 +613,10 @@ def main():
         shutil.rmtree(origin_rettung, ignore_errors=True)
         pruefe(code == 0 and 'Rettung abgeschlossen' in aus and os.path.isfile(os.path.join(repo, ethik))
                and 'Test 77' not in lies('.agents/skills/baue-arbeitsblatt/SKILL.md') and kopf() == vor_rettung,
-               '--retten: setzt main auf origin/main zurück, behält eigene Datei und parkt gesperrtes Werkzeug in tmp/rettung-*', aus)
-        for r_ordner in os.listdir(os.path.join(repo, 'tmp')):
+               '--retten: setzt main auf origin/main zurück, behält eigene Datei und parkt gesperrtes Werkzeug in NurLokal/rettung-*', aus)
+        for r_ordner in os.listdir(os.path.join(repo, 'NurLokal')):
             if r_ordner.startswith('rettung-'):
-                shutil.rmtree(os.path.join(repo, 'tmp', r_ordner), ignore_errors=True)
+                shutil.rmtree(os.path.join(repo, 'NurLokal', r_ordner), ignore_errors=True)
         os.remove(os.path.join(repo, ethik))
         code, aus = pruefen('--einrichtung')
         pruefe(code == 0 and '[OK]' in aus and 'GitHub & Teams' in aus, '--einrichtung: meldet eingerichteten Stand als OK', aus)
@@ -999,7 +1002,7 @@ def main():
         code, aus = pruefen('--abschluss-zurueckgehalten', zurueck, '--aktueller-push', '%s..%s' % (basis, paket_push))
         pruefe(code == 1 and 'Zurückgehalten, nicht zugestellt' in aus,
                'Abschluss-Prüfung für den Verursacher-Push: Lauf endet rot (Exit 1)', aus)
-        schreibe('Ressourcen/Unbeteiligt.txt', 'ok\n')
+        schreibe('Unterricht/Offen/Unbeteiligt.txt', 'ok\n')
         commit('Unbeteiligter Folge-Push [intern]')
         folge_push = kopf()
         code, aus = pruefen('--seit', basis, '--zurueckhalten', zurueck, '--aktueller-push', '%s..%s' % (paket_push, folge_push))
@@ -1008,7 +1011,7 @@ def main():
         code, aus = pruefen('--abschluss-zurueckgehalten', zurueck, '--aktueller-push', '%s..%s' % (paket_push, folge_push))
         pruefe(code == 0 and 'Offener Rückhalt aus einem früheren Push' in aus,
                'Abschluss-Prüfung für unbeteiligten Folge-Push: Lauf bleibt grün (Exit 0)', aus)
-        os.remove(os.path.join(repo, 'Ressourcen', 'Unbeteiligt.txt'))
+        os.remove(os.path.join(repo, 'Unterricht', 'Offen', 'Unbeteiligt.txt'))
         commit('Unbeteiligt aufgeräumt [intern]')
         schreibe('Unterricht/ALLE10/Eth/BW7/Testpaket/index.html', seite.replace('</html>', '<p>neu</p></html>').replace(
             'V1.2 | 31.12.2099 | Commit folgt | Tippfehler', 'V1.3 | 31.12.2099 | Commit folgt | Absatz ergänzt\nV1.2 | 31.12.2099 | Commit abc1234 | Tippfehler'))

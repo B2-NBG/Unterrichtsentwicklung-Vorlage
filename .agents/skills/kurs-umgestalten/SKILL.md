@@ -13,8 +13,10 @@ Skripte in `.agents/skills/kurs-umgestalten/scripts/` (nur Standardbibliothek, a
 Baukasten brauchen Chrome oder Edge. Fach- und Abteilungsregeln (`faecher.md`) beachten.
 
 **Ablage:** Sicherungen, Baukasten und Anleitungen nur lokal in `Ressourcen/Kurssicherungen-Moodle/` (`.gitignore`, sie
-enthalten Fragen und Lösungen). In Git: der Kursplan `Ressourcen/Kursumbau/Kursumbau-<Kurs>.json` und der Blockplan
-`Ressourcen/Blockplaene/Blockplan-<Klasse>-<Schuljahr>.json` (Vorbild für beide: MGF10).
+enthalten Fragen und Lösungen). In Git: der Kursplan `Unterricht/<Klasse>/<Fach>/Kursumbau-<Kurs>.json` (neben dem
+Kursplan von baue-kurs, das Team des Kurses darf ihn ändern) und der Blockplan
+`Ressourcen/Blockplaene/Blockplan-<Klasse>-<Schuljahr>.json` (schulweit, ändern nur Werkzeug-Verantwortliche; fehlt einer,
+die Werkzeug-Verantwortlichen darum bitten). Vorbild für beide: MGF10.
 
 ## Schritt 1 – Sicherung und Überblick
 1. Die Lehrkraft sichert den Kurs in der Lernplattform **ohne Nutzerdaten** und legt die `.mbz` nach `Ressourcen/Kurssicherungen-Moodle/`.
@@ -22,13 +24,13 @@ enthalten Fragen und Lösungen). In Git: der Kursplan `Ressourcen/Kursumbau/Kurs
    Kursplan oder Blockplan fehlt.
 
 ## Schritt 2 – Kursplan (nur was fehlt)
-- Gibt es keinen: `uebersicht.py --sicherung <mbz> --entwurf Ressourcen/Kursumbau/Kursumbau-<Kurs>.json`, dann ergänzen:
+- Gibt es keinen: `uebersicht.py --sicherung <mbz> --entwurf Unterricht/<Klasse>/<Fach>/Kursumbau-<Kurs>.json`, dann ergänzen:
   je Reiter `icon`, bei Hauptreitern `bereich` (A Allgemein, F/B/I die drei farbigen Bereiche, T Tests; Unterreiter erben,
   Test-Unterreiter dürfen F/B/I tragen), `satz` (ein Satz „Darum geht's“ für das Kopfband, Lernende lesen ihn: `sprache.md`),
   optional `titel`. Dazu `bereiche` (Icon + Name), `unterabschnitte` (Name → Icon), `kurs.kopfzeile`, `kursbild`.
   Den Entwurf als kurze Liste zeigen und bestätigen lassen.
 - Reiter werden **ohne Icon** verglichen. Heißt ein Reiter in der Lernplattform inzwischen anders: Eintrag umbenennen, nie raten.
-- **Blockplan** (falls Reiter je Klasse aufgehen sollen): PDFs der Schule nach `Ressourcen/Blockplaene/`, die Montage je
+- **Blockplan** (falls Reiter je Klasse aufgehen sollen): liegt in `Ressourcen/Blockplaene/` (fehlt er, Werkzeug-Verantwortliche bitten), die Montage je
   Block übertragen (`bloecke`, `gruppenname` wie die Klassengruppen im Kurs, `abschnitte`: Reiter → Nummer der Schulwoche;
   die Zuordnung fragen). Pfad im Kursplan unter `blockplan`. Ohne Blockplan: `"blockplan": null`.
 

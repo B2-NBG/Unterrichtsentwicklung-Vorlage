@@ -31,12 +31,15 @@ Werkzeug | .github/
 Werkzeug | #Handbuch.html
 # Platzhalter, die vorbereitete (leere) Klassen- und Fachordner in Git halten: nicht löschen, nicht ändern.
 Werkzeug | Unterricht/*/.gitkeep
+# Anleitung im Ordner der Notizbücher (sonst liegen in Notizen/ nur Notizbücher).
+Werkzeug | Notizen/README.md
 
 # Arbeitsordner: Nur hier legen alle Dateien und Ordner an. Alles andere ganz oben im Repo (README.md, .vscode/,
-# tmp/.gitkeep und alles Neue) ändern und erstellen nur Werkzeug-Verantwortliche.
+# NurLokal/.gitkeep, NurLokal/README.md und alles Neue) ändern und erstellen nur Werkzeug-Verantwortliche.
 Arbeitsordner | Unterricht/
 Arbeitsordner | Notizen/
-Arbeitsordner | Ressourcen/
+# Ressourcen/ ist kein Arbeitsordner: nur Schulweites, nur Werkzeug-Verantwortliche (ablage.md).
+# Fachquellen liegen in Unterricht/…/<Thema>/quellen/ oder Custom/<Teamname>/quellen/.
 # Eigene Vorlagen, Regeln und Skills der Teams: Custom/<Teamname>/ ändert nur dieses Team (folgt aus dem Ordnernamen).
 # Dateien direkt in Custom/ sind Werkzeug.
 Arbeitsordner | Custom/

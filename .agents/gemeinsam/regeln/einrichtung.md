@@ -45,16 +45,22 @@ liegt das Paket noch nicht im Teamordner oder OneDrive ist noch nicht fertig.
   Fenster, auch wenn die KI es startet (Skill schule-einrichten); danach betroffene Lernpakete neu bauen und die Datei mit committen.
 
 ## Aktueller Stand (automatisch holen)
-`pruefen.py --start-pull` holt `main` mit `git pull --ff-only` und überschreibt nie lokale Arbeit. Es läuft beim Öffnen von VS Code
+`pruefen.py --start-pull` holt `main` (`git fetch`, `git merge --ff-only`) und überschreibt nie lokale Arbeit. Es läuft beim Öffnen von VS Code
 (`.vscode/tasks.json`, einmal „Tasks: Manage Automatic Tasks“ → Allow) und als Hook der KI beim Start und vor jeder Anfrage
 mit `--hoechstens-alle 5` (`.claude/settings.json`, `.gemini/settings.json`, Gemini fragt einmal nach). KIs ohne Hooks folgen `AGENTS.md`.
-Meldet der Hook einen Hinweis, sagt die KI der Lehrkraft, warum der Stand nicht aktualisiert wurde.
+Meldet er einen Hinweis, sagt die KI der Lehrkraft, warum. Er setzt den Pre-Push-Hook (`core.hooksPath`, ein eigenes bleibt).
+
+## Neu klonen nach einem Neubeginn
+Haben Werkzeug-Verantwortliche die Git-Geschichte bereinigt, melden Hook, `pruefen.py` und Pre-Push-Hook "Veralteter Klon"
+und halten Commit und Push auf. Dann: 1. `python .agents/gemeinsam/scripts/pruefen.py --retten` (sichert die eigene Arbeit
+nach `NurLokal/alte-arbeit-…/`, ändert nichts). 2. VS Code schließen, den Ordner umbenennen (`…-alt`), neu klonen wie beim
+ersten Einrichten. 3. Die Dateien aus `alte-arbeit-…/dateien/` an dieselbe Stelle im neuen Klon kopieren, die KI prüft und committet. Den alten Ordner danach löschen.
 
 ## Diagnose und Notfall-Rettung
 - **Alles auf einmal prüfen (Schritt 8 im Handbuch):** `python .agents/gemeinsam/scripts/pruefen.py --einrichtung` prüft Python,
   Ablageort (ein Klon in OneDrive/iCloud/SharePoint wird als Fehler abgewiesen), Git-Kennung, GitHub-Teams, Browser, Passwort und Teamordner.
 - **Festgefahrener Git-Stand oder abgewiesener Push (`GH013`):** `python .agents/gemeinsam/scripts/pruefen.py --retten` sichert alle
-  lokalen Änderungen nach `tmp/rettung-…/`, setzt `main` sauber auf `origin/main` zurück und spielt nur erlaubte Dateien wieder ein.
+  lokalen Änderungen nach `NurLokal/rettung-…/`, setzt `main` sauber auf `origin/main` zurück und spielt nur erlaubte Dateien wieder ein.
 
 ## Im Browser arbeiten (Cloud-Sitzung)
 - **Dev Container / Codespaces:** gibt es in diesem Repo nicht und sind nie Voraussetzung. Keinen `.devcontainer/` anlegen.

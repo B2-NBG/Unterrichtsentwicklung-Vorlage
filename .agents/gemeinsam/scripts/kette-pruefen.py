@@ -84,7 +84,8 @@ def paket_abweichungen(zip_rel, ordner_rel):
     # Die Seite im Paket ist die gebaute Fassung (Kern und Bilder eingebettet), der Ordner bilder/ neben der Startdatei
     # kommt nicht ins Paket (wie in build-scorm.py).
     bilder = '/'.join(start.split('/')[:-1] + ['bilder', ''])
-    quelle = [f for f in _dateien(ordner_rel) if f not in ('imsmanifest.xml', 'scorm-api.js') and not f.startswith(bilder)]
+    quelle = [f for f in _dateien(ordner_rel) if f not in ('imsmanifest.xml', 'scorm-api.js') and not f.startswith(bilder)
+              and not f.startswith(unterrichtsmaterial.QUELLEN + '/')]   # quellen/ kommt nie ins Paket (build-scorm.py)
     anders = []
     for f in quelle:
         if f not in inhalt:
@@ -302,8 +303,12 @@ def pruefe_dateien(dateien, alt='HEAD', neu=None):
                 pass   # gelöschte Datei
             elif len(t) < 6 and t[-1] == '.gitkeep':
                 pass   # Platzhalter in einem vorbereiteten, noch leeren Klassen- oder Fachordner
+            elif unterrichtsmaterial.ist_kursdatei(p):
+                pass   # Kursbanner oder Kursumbau-Plan neben dem Kursplan
             elif len(t) < 6:
                 fehler.append('%s liegt in keinem Themenordner. Schema: Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/' % p)
+            elif unterrichtsmaterial.ist_quelle(p):
+                pass   # quellen/: kommt nie ins Paket, braucht keine neue Version
             else:
                 ordner.add('/'.join(t[:5]))
     # Kern oder bauen.py geändert: alle Themenordner, deren gebaute Seite davon abhängt

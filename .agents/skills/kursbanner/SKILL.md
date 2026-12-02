@@ -43,9 +43,9 @@ aussehen, nur Text und Bild wechseln. Fach- und Abteilungsregeln (`faecher.md`) 
    `.agents/gemeinsam/scripts/seite-pruefen.py`.
 4. Ergebnis-PNG ansehen und prüfen: Text vollständig lesbar, Titel nicht zu nah am Foto, Logo-Ecken sauber (keine
    fremden Hintergrundreste), nichts abgeschnitten. Bei Bedarf anpassen und neu rendern.
-5. PNG nach `Ressourcen/Bilder/<Thema>/<Titel>-Kursbanner.png` legen, in `Ressourcen/Inhalt.md` eintragen (`ablage.md`,
-   Ressourcen) und kurz sagen, wo es liegt. Im Kursplan steht dieser Pfad unter `kurs.banner` (Skill baue-kurs). Ältere
-   Banner heißen `<Titel>-Banner.png` und bleiben so.
+5. PNG neben den Kursplan legen: `Unterricht/<Klasse>/<Fach>/<Titel>-Kursbanner.png` (bei einem Kurs mehrerer Fächer
+   `Unterricht/<Klasse>/`; `ablage.md`, Kursdateien) und kurz sagen, wo es liegt. Im Kursplan steht dieser Pfad unter
+   `kurs.banner` (Skill baue-kurs). Ältere Banner heißen `<Titel>-Banner.png` und bleiben so.
 
 ## HTML-Vorlage
 ```html

@@ -327,6 +327,25 @@ def lernpakete():
 RX_KURS_JAHR = re.compile(r'(?<!\d)(20\d\d|\d\d-\d\d)(?!\d)')
 
 
+QUELLEN = 'quellen'   # Unterordner eines Themenordners: Bauskripte und Rohgrafiken, nie im Paket, keine neue Version (ablage.md)
+
+
+def ist_quelle(rel):
+    """Datei in <Thema>/quellen/: Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/quellen/…"""
+    t = rel.replace('\\', '/').split('/')
+    return len(t) >= 7 and t[0] == ORDNER and t[5] == QUELLEN
+
+
+def ist_kursdatei(rel):
+    """Datei eines Kurses neben dem Kursplan (Klassen- oder Fachebene): Kursbanner (…Banner.png/.jpg, …Kursbanner.png)
+    oder Plan für den Kursumbau (Kursumbau-<Kurs>.json, Skill kurs-umgestalten)."""
+    t = rel.replace('\\', '/').split('/')
+    if len(t) not in (3, 4) or t[0] != ORDNER:
+        return False
+    return bool(re.search(r'banner\.(png|jpe?g)$', t[-1], re.I)) or (
+        t[-1].startswith('Kursumbau-') and t[-1].endswith('.json'))
+
+
 def ist_kursplan(rel):
     """Kursplan: Unterricht/<Klasse>/Kurs-….json (mehrere Fächer) oder Unterricht/<Klasse>/<Fach>/Kurs-….json (ein Fach)."""
     t = rel.replace('\\', '/').split('/')

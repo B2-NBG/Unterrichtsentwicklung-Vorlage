@@ -158,7 +158,7 @@ class Regeln:
 
     def __init__(self, text):
         self.werkzeug, self.frei, self.klassen, self.faecher, self.schreibweise = [], [], {}, {}, {}
-        self.arbeit = []
+        self.arbeit, self.entfernt = [], []
         for z in text.splitlines():
             t = [x.strip() for x in z.split('|')]
             art = t[0].lower()
@@ -168,6 +168,8 @@ class Regeln:
                 (self.werkzeug if art == 'werkzeug' else self.frei).append(t[1])
             elif art == 'arbeitsordner' and len(t) == 2 and t[1].endswith('/') and t[1].strip('/'):
                 self.arbeit.append(t[1])
+            elif art == 'entfernt' and len(t) == 2 and t[1]:
+                self.entfernt.append(t[1])
             elif art in ('klasse', 'fach') and len(t) == 3 and t[1] and t[2]:
                 (self.klassen if art == 'klasse' else self.faecher)[t[1].lower()] = t[2].lower()
                 self.schreibweise[(art, t[1].lower())] = t[1]
@@ -181,6 +183,11 @@ class Regeln:
 
     def ist_frei(self, pfad):
         return any(self._passt(pfad, m) for m in self.frei)
+
+    def ist_entfernt(self, pfad):
+        """Pfad, der nach einer Bereinigung der Git-Geschichte nie mehr zurückkommen darf (Zeilen "Entfernt", Ruleset
+        "Schutz: Entfernt"; ohne Groß/Klein wie GitHub). Gilt für alle, auch Werkzeug-Verantwortliche."""
+        return any(self._passt(pfad.lower(), m.lower()) for m in self.entfernt)
 
     def ist_werkzeug(self, pfad):
         if self.ist_frei(pfad):
@@ -556,7 +563,7 @@ def todo_fehler(pfade, alt_commit, ich, neu_commit=None):
             fremd.append(p)
     if fremd:
         fehler.append('In Notizen/ liegen nur Notizbücher (%s und je Team Notizen/<Teamname>-NOTIZEN.md), keine anderen '
-                      'Dateien und keine Ordner: %s. Material gehört nach Ressourcen/.' % (ALLE, kurz(fremd)))
+                      'Dateien und keine Ordner: %s. Quellen gehören zum Unterricht (<Thema>/quellen/ oder Custom/<Teamname>/quellen/).' % (ALLE, kurz(fremd)))
     return fehler
 
 
@@ -853,7 +860,7 @@ def _am_rechner(regeln, d, werkzeug, basis='HEAD'):
     warnungen = ['Auf diesem Rechner steht unterricht.werkzeug "ja", laut GitHub bist du aber nicht im Team "%s". '
                  'Werkzeug-, Notiz- und Abteilungsschutz gelten deshalb wie für alle.' % TEAM_WERKZEUG] if eingerichtet else []
     fehler = ['Werkzeug geändert (%s). Das Werkzeug (Skills, Vorlagen, Skripte, Regeln, Einstellungen, Handbuch und '
-              'alles außerhalb der Arbeitsordner Unterricht/, Notizen/, Ressourcen/ und Custom/<Teamname>/, auch neue Dateien und Ordner ganz '
+              'alles außerhalb der Arbeitsordner Unterricht/, Notizen/ und Custom/<Teamname>/, auch Ressourcen/ und neue Dateien und Ordner ganz '
               'oben im Repo) ändern nur Werkzeug-Verantwortliche. Änderung zurücknehmen und den Wunsch an die Werkzeug-Verantwortlichen '
               'weitergeben. Eigene Skills gehören in den eigenen Skill-Ordner deines Werkzeugs, nicht ins Projekt. '
               'Werkzeug-Verantwortliche: .agents/gemeinsam/regeln/schutz.md, "Werkzeugschutz".' % kurz(werkzeug)] if werkzeug else []

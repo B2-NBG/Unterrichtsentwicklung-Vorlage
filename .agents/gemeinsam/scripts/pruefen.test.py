@@ -195,10 +195,14 @@ def main():
                 f.write(b'0' * (m.RESSOURCEN_MAX + 1))
         pruefe(len(m.dateigroessen(['Ressourcen/mittel.jpg'])) == 1, 'Datei über 1 MB in Ressourcen/ wird gemeldet')
         pruefe(m.dateigroessen(['Unterricht/A/B/C/T/bilder/mittel.jpg']) == [], 'Datei über 1 MB außerhalb von Ressourcen/ besteht')
+        schreibe(tmp, 'Unterricht/A/B/C/T/quellen/gross.pdf', '0' * (m.RESSOURCEN_MAX + 1))
+        pruefe(len(m.dateigroessen(['Unterricht/A/B/C/T/quellen/gross.pdf'])) == 1, 'Datei über 1 MB in <Thema>/quellen/ wird gemeldet')
         for rel, anzahl in (('Ressourcen/Quellen/x.docx', 1), ('Ressourcen/x.pptx', 1), ('Ressourcen/x.stl', 1),
                             ('Ressourcen/x.pdf', 0), ('ressourcen/x.docx', 1), ('Ressourcen/x.7z', 1), ('Ressourcen/x.xlsm', 1),
                             ('Ressourcen/Quellen/Film/Drehbuch-Vorlage-Kurzfilm.docx', 0), ('Notizen/x.h5p', 1), ('Ressourcen/x.zip', 1), ('Ressourcen/x.mbz', 1),
-                            ('Unterricht/A/B/C/Test-X/Test-X.mbz', 0), ('.agents/skills/moodle-test/templates/V.mbz', 0)):
+                            ('Unterricht/A/B/C/Test-X/Test-X.mbz', 0), ('.agents/skills/moodle-test/templates/V.mbz', 0),
+                            ('Unterricht/A/B/C/T/quellen/x.docx', 1), ('Unterricht/A/B/C/T/quellen/bauen.py', 0),
+                            ('Custom/pug/quellen/Baukasten/x.pptx', 1)):
             schreibe(tmp, rel, 'x')
             pruefe(len(m.dateigroessen([rel])) == anzahl, '%s: %d Fehler' % (rel, anzahl))
 

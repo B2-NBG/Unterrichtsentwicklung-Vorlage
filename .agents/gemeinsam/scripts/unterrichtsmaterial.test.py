@@ -63,6 +63,11 @@ def main():
     pruefe(m.kursdatei('Unterricht/ALLE10/Kurs-ALLE10.json') == 'FREIGABE-SYNC/Kurse/ALLE10/Kurs-ALLE10.mbz', 'Kurs über mehrere Fächer: Unterordner Klasse')
     pruefe(m.kursdatei('Kurs-Probe.json') == 'FREIGABE-SYNC/Kurse/Kurs-Probe.mbz', 'Kursplan an anderem Ort: direkt in Kurse/')
     pruefe(m.ist_kursplan('Unterricht/MGF10/Kurs-MGF10.json') and not m.ist_kursplan('Unterricht/MGF10/LF1-FT/BW1/Kurs-x.json'), 'Kursplan liegt in Klasse oder Fach')
+    pruefe(m.ist_quelle('Unterricht/MGF10/LF1-FT/BW1/Thema/quellen/bauen.py') and not m.ist_quelle('Unterricht/MGF10/LF1-FT/BW1/Thema/index.html')
+           and not m.ist_quelle('Unterricht/MGF10/LF1-FT/BW1/quellen/x.py'), 'quellen/ nur direkt im Themenordner')
+    pruefe(m.ist_kursdatei('Unterricht/ALLE10/PuG/PuG-Banner.png') and m.ist_kursdatei('Unterricht/BFS10/BFS10-Kursbanner.png')
+           and m.ist_kursdatei('Unterricht/MGF10/LF1-FT/Kursumbau-MGF10-FU.json') and not m.ist_kursdatei('Unterricht/MGF10/LF1-FT/foto.png')
+           and not m.ist_kursdatei('Unterricht/MGF10/LF1-FT/BW1/x-Kursbanner.png'), 'Kursdateien liegen neben dem Kursplan')
     pruefe(m.kursplan_fehler('Unterricht/ALLE/BerHan/Kurs-ALLE-BerHan-3D-Druck.json') == [] and m.kursplan_fehler('Unterricht/MGF10/Kurs-MGF10.json') == [], 'Kursname nach Ort, Zusatz erlaubt')
     pruefe(m.kursplan_fehler('Unterricht/ALLE10/PuG/Kurs-PuG10.json') and m.kursplan_fehler('Unterricht/ALLE10/PuG/Kurs-ALLE10-PuG-26-27.json') and m.kursplan_fehler('Unterricht/ALLE10/PuG/Kurs-ALLE10-PuG-2026.json'), 'falscher Name und Jahreszahl: Fehler')
     try:

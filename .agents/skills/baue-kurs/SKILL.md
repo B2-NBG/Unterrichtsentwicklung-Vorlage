@@ -19,7 +19,7 @@ Gibt es den Kursplan schon (`Unterricht/<Klasse>/<Fach>/Kurs-….json` oder `Unt
 1. **Inhalt** (Pflicht): welcher Ordner bzw. welche Dateien. Frage nach, rate nicht. Typisch: `Unterricht/<Klasse>/<Fach>/` mit den Ordnern der Abschnitte (`ablage.md`). Fach- und Abteilungsregeln (`faecher.md`) beachten.
 2. **Vollname** und **Kurzname** für die Lernplattform, immer mit Schuljahr: Vollname "… SJ 20XX/20XX", Kurzname "… XX/XX" (z. B. "MGF10 Ethik SJ 2026/2027" und "MGF10 Eth 26/27"). Der Kurzname muss in der Lernplattform noch frei sein.
 3. **Startdatum** (JJJJ-MM-TT).
-4. **Banner:** immer mit dem Skill **kursbanner**. Titel, Stufe und Untertitel aus dem Kurs ableiten, nur fragen, was sich nicht ableiten lässt. PNG nach `Ressourcen/Bilder/<Thema>/<Titel>-Kursbanner.png`, in `Ressourcen/Inhalt.md` eintragen. Ein anderes Bild nur auf ausdrücklichen Wunsch.
+4. **Banner:** immer mit dem Skill **kursbanner**. Titel, Stufe und Untertitel aus dem Kurs ableiten, nur fragen, was sich nicht ableiten lässt. PNG neben den Kursplan: `Unterricht/<Klasse>/<Fach>/<Titel>-Kursbanner.png`. Ein anderes Bild nur auf ausdrücklichen Wunsch.
 
 ## Schritt 2 – Kursplan schreiben
 Erst `kursplan.md` lesen. Dann:

@@ -228,6 +228,7 @@ jobs:
         run: |
           vormerken() {
             git add -A -- '#Handbuch.html'
+            [ -f Bedienung.html ] && git add -A -- 'Bedienung.html'
             python3 -c "
           import os, subprocess
           z = {x.strip() for x in open(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt', encoding='utf-8') if x.strip()} if os.path.isfile(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt') else set()
@@ -388,6 +389,7 @@ jobs:
         run: |
           vormerken() {
             git add -A -- '#Handbuch.html'
+            [ -f Bedienung.html ] && git add -A -- 'Bedienung.html'
             python3 -c "
           import os, subprocess
           z = {x.strip() for x in open(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt', encoding='utf-8') if x.strip()} if os.path.isfile(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt') else set()

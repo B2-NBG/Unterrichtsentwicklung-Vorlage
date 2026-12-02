@@ -34,7 +34,7 @@ Niveaus". Kein `-Quiz`-Ordner, kein Lernpfad mit Niveaus. In der Lernplattform h
 
 ## Gebautes
 Lernpakete und Kurssicherungen (Namen, Umbenennen) entstehen nur über GitHub unter `FREIGABE-SYNC/`: `zustellung.md`. Tests bleiben in
-`Unterricht/…/Test-<Thema>/`. `tmp/` ist der lokale Arbeitsordner (nicht in Git).
+`Unterricht/…/Test-<Thema>/`. `NurLokal/` ist der lokale Arbeitsordner (nicht in Git).
 
 ## Schreibweise von Ordner- und Dateinamen
 Gilt auch für SCORM-Pakete und das PDF aus "Als PDF speichern". `unterrichtsmaterial.py` prüft Zeichen, erstes Zeichen
@@ -43,16 +43,16 @@ groß und Umlaute; von Hand gilt (vor dem Speichern prüfen):
   (`Stueckliste-und-Zeichnungen-lesen`, `Unser-Leitbild-kennen-und-leben`), Abkürzungen wie
   üblich (`ISO`, `IHK`, `BW1`). Gibt es einen Seitentitel, dessen Schreibweise übernehmen. Umlaute als ae/oe/ue/ss.
 - Technische Namen bleiben (`index.html`, `_scorm.zip`, `imsmanifest.xml`, `scorm-api.js`, Skripte, `.agents/`,
-  `.github/`, übernommene Dateien aus fremden Paketen in `Ressourcen/`).
+  `.github/`, übernommene Dateien aus fremden Paketen in `quellen/`).
 - Ist ein vorhandener Name falsch geschrieben, ihn korrigieren und die Verweise darauf anpassen (AGENTS.md, Regeln,
   Skills, Notizbücher). Unter Windows über einen Zwischennamen umbenennen (`git mv name name.__tmp__`, dann `git mv
   name.__tmp__ Name`), sonst erkennt Git die Änderung nicht.
 
-## Ressourcen
-`Ressourcen/` ist ein **Baukasten, kein Archiv**: Bausteine (Bauskripte, SVG, verkleinerte Fotos, kurze PDF-Auszüge,
-Kursbanner) ohne Rückfrage nach Thema ablegen, **höchstens 1 MB je Datei**; **Originale der Lehrkraft** (Office-Dateien,
-ganze Skripte, Archive) **nicht aufheben**, nur `tmp/`. Vorher den Kopf von `Ressourcen/Inhalt.md` lesen (Einzelheiten,
-Eintrag jeder neuen Datei). Fachquellen und ihren Vorrang nennt die Fachregel (`faecher.md`).
+## Quellen, Kursdateien, Ressourcen
+Bauskripte und Rohgrafiken eines Lernpakets in `<Thema>/quellen/` (nie im Paket, keine neue Version), für ein Fach in
+`Custom/<Team>/quellen/<Name>/`; Bilder nur in `<Thema>/bilder/`; je Datei höchstens 1 MB; **Originale** (Office, Aufgaben-PDFs,
+Lösungen, alte HTML, Archive) nur in `NurLokal/`. Kursbanner und `Kursumbau-<Kurs>.json` neben dem Kursplan. `Ressourcen/` nur für die
+ganze Schule (Logo, Schriften, Formulare, Blockpläne), Neues nur über Werkzeug-Verantwortliche; Fachquellen: `faecher.md`.
 
 ## Dateiformate
 Interne Arbeitsdateien (Notizen, Festlegungen, Wegweiser, Regeln) sind `.md`, nie `.txt` (Datendateien für Skripte wie `faecher.txt` bleiben). Jeder

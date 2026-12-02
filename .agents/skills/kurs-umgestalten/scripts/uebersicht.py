@@ -4,7 +4,7 @@ Kursbeginn) und gleicht sie mit Kursplan und Blockplan ab. Mit --entwurf entsteh
 
 Aufruf im Projektordner:
   python .agents/skills/kurs-umgestalten/scripts/uebersicht.py --sicherung <Sicherung.mbz> [--plan <Kursplan>]
-  python .agents/skills/kurs-umgestalten/scripts/uebersicht.py --sicherung <Sicherung.mbz> --entwurf Ressourcen/Kursumbau/Kursumbau-<Kurs>.json
+  python .agents/skills/kurs-umgestalten/scripts/uebersicht.py --sicherung <Sicherung.mbz> --entwurf Unterricht/<Klasse>/<Fach>/Kursumbau-<Kurs>.json
 """
 from __future__ import annotations
 

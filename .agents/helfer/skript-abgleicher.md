@@ -20,7 +20,7 @@ Du arbeitest im Projektordner der Lehrkraft. Du baust **eine** Seite. Andere Hel
    Text der Quelle ohne Bilder: ein Python-Skript im Arbeitsordner ersetzt `data:[^"')]+` durch `DATA` und schreibt eine Arbeitskopie.
 
 ## Regeln
-- **Du schreibst nur in:** deine Zielseite, deinen Arbeitsordner und neue Dateien unter `Ressourcen/Bilder/<Thema>/`.
+- **Du schreibst nur in:** deine Zielseite (mit ihrem `bilder/` und `quellen/`) und deinen Arbeitsordner.
 - **Nicht anfassen:** AGENTS.md, Regeln, Skills, Vorlagen, `faecher.txt`, das Handbuch, `Ressourcen/Inhalt.md`, andere Seiten und die Quelle selbst. Was dort fehlt, meldest du im Bericht.
 - **Vorlagenblöcke** zwischen `<!-- Fachunterricht.html:… -->`-Markierungen und die Dateien in `kern/` nie ändern. Eigenes CSS und JS kommt in zusätzliche Blöcke nach den Vorlagenblöcken, Module der Quelle unverändert (Schritt 4a).
 - **Keine Commits,** kein `git`-Schreibbefehl, kein `build-scorm.py`, kein `code -r`.
@@ -43,6 +43,6 @@ Du arbeitest im Projektordner der Lehrkraft. Du baust **eine** Seite. Andere Hel
    - eingebaute Änderungswünsche
    - gebaute Papierfassungen
    - Abweichungen vom Quelltext mit Grund (für die Rückmeldung an den Ersteller)
-   - neue Dateien in `Ressourcen/Bilder/`
+   - neue Dateien in `quellen/` der Zielseite
    - Ergebnis von `seite-pruefen.py`
    - offene Punkte und Fragen an die Lehrkraft

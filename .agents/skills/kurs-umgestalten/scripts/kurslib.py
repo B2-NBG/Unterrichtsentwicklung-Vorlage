@@ -1,7 +1,7 @@
 """
 kurslib.py - gemeinsame Bausteine des Skills kurs-umgestalten.
 
-Sicherung (.mbz) lesen und schreiben, Abschnitte und Aktivitäten, Kursplan (Ressourcen/Kursumbau/*.json),
+Sicherung (.mbz) lesen und schreiben, Abschnitte und Aktivitäten, Kursplan (Unterricht/<Klasse>[/<Fach>]/Kursumbau-*.json),
 Gestaltungscode aus dem Farbschema-Baukasten, Farben und Zeiten (Berlin).
 Nur Python-Standardbibliothek (Windows und Mac, ab Python 3.9).
 """
@@ -178,9 +178,10 @@ def gruppen_baum(abschnitte: dict[int, dict]) -> list[list[int]]:
 # ---------- Kursplan ----------
 def lese_plan(pfad) -> dict:
     p = Path(pfad)
-    if not p.exists():
-        kandidat = PROJEKT / "Ressourcen" / "Kursumbau" / (str(pfad) if str(pfad).endswith(".json") else f"{pfad}.json")
-        p = kandidat if kandidat.exists() else p
+    if not p.exists():   # nur ein Name: neben den Kursplänen suchen (Unterricht/<Klasse>[/<Fach>]/Kursumbau-<Kurs>.json)
+        name = str(pfad) if str(pfad).endswith(".json") else f"{pfad}.json"
+        treffer = sorted(PROJEKT.glob(f"Unterricht/*/{name}")) + sorted(PROJEKT.glob(f"Unterricht/*/*/{name}"))
+        p = treffer[0] if treffer else p
     if not p.exists():
         fehler(f"Kursplan nicht gefunden: {pfad}")
     plan = json.loads(p.read_text(encoding="utf-8"))

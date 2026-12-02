@@ -123,7 +123,7 @@ def kursbild(plan) -> bytes:
 
 def main():
     p = argparse.ArgumentParser(description="Kursbild nach Gestaltungscode und Kursplan erzeugen.")
-    p.add_argument("--plan", required=True, help="Kursplan (Name in Ressourcen/Kursumbau/ oder Pfad)")
+    p.add_argument("--plan", required=True, help="Kursplan (Name von Unterricht/<Klasse>[/<Fach>]/Kursumbau-<Kurs>.json oder Pfad)")
     p.add_argument("--out", required=True, help="Ziel (.png)")
     a = p.parse_args()
     Path(a.out).write_bytes(kursbild(lese_plan(a.plan)))

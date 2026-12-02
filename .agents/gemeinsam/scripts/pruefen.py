@@ -50,6 +50,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 QUIZ = os.path.join(ROOT, '.agents', 'skills', 'moodle-fragenersteller', 'scripts', 'quiz-vorschau.py')
 HANDBUCH = os.path.join(ROOT, '.agents', 'handbuch', 'handbuch.py')
+BEDIENUNG = os.path.join(ROOT, '.agents', 'handbuch', 'bedienung.py')
 AUF_GITHUB = os.environ.get('GITHUB_ACTIONS') == 'true'
 # Selbsttest: Hash der <style>- und <script>-Blöcke je Vorlage ("Datei | Hash")
 VORLAGEN_HASH = '.agents/gemeinsam/data/vorlagen-hash.txt'
@@ -59,6 +60,9 @@ SEITENREGELN = ('ablage.md', 'dialog.md', 'seite.md', 'sprache.md', 'abschluss.m
 BUDGET_SEITENREGELN = 260
 NICHT_ERWEITERBAR = ('schule-einrichten', 'notizen')
 CUSTOM_TEMPLATE_ENDUNGEN = ('.html', '.css', '.json', '.svg')
+# Custom/<Team>/quellen/: Bauskripte und Bausteine, die mehrere Themen eines Fachs brauchen (ablage.md, Quellen beim Unterricht)
+CUSTOM_QUELLEN_ENDUNGEN = ('.py', '.js', '.css', '.html', '.svg', '.json', '.md', '.txt', '.png', '.jpg', '.jpeg', '.gif',
+                           '.webp', '.pdf', '.woff', '.woff2')
 CUSTOM_REGEL_WARNUNG, CUSTOM_REGEL_MAX = 120, 200
 RX_HANDBUCH_PLATZHALTER = re.compile(r'\[(?:Titel|Untertitel|Beruf|Thema)[^\]]*\]|\bTODO\b|\*\*|(?:^|\s)##\s')
 KI_COMMIT = re.compile(r'(?im)^Co-Authored-By:.*\b(ki|claude|copilot|codex|gemini)\b')   # Commit mit Beteiligung einer KI
@@ -202,6 +206,17 @@ def einrichtung_pruefen():
         zeile('FEHLER', 'Git-Kennung', '%s fehlt. Einmalig setzen: git config --global user.name "Vorname Nachname" '
               'und git config --global user.email "name@example.org"' % fehlt)
 
+    # 3b. Pre-Push-Hook und veralteter Klon (Neubeginn der Git-Geschichte, neubeginn.py)
+    nb = _modul('neubeginn', os.path.join(HERE, 'neubeginn.py'))
+    hinweis = nb.hooks_einrichten(ROOT)
+    zeile('HINWEIS' if hinweis else 'OK', 'Pre-Push-Hook', hinweis or 'eingerichtet (core.hooksPath = %s)' % nb.HOOKS)
+    git('fetch', '--quiet', 'origin', 'main')
+    art, e = nb.befund(ROOT)
+    if art:
+        zeile('FEHLER', 'Git-Geschichte', nb.meldung(art, e)[0][len('FEHLER: '):] + ' Neu klonen: ' + nb.DOKU + '.')
+    else:
+        zeile('OK', 'Git-Geschichte', 'passt zu GitHub')
+
     # 4. GitHub-Anmeldung und Teams
     login = schutz.mein_login()
     zustand, meine = schutz.teams_status()
@@ -278,7 +293,9 @@ def _loesung_hash_soll():
 
 
 def start_pull(hoechstens_alle=0, hook=''):
-    """Holt den Stand von GitHub (git pull --ff-only origin main), überschreibt nie lokale Arbeit.
+    """Holt den Stand von GitHub (git fetch, dann git merge --ff-only origin/main), überschreibt nie lokale Arbeit.
+    Ist der Klon nach einem Neubeginn der Git-Geschichte veraltet (neubeginn.py), wird nichts geholt, sondern laut gewarnt.
+    Richtet nebenbei den Pre-Push-Hook ein (core.hooksPath, neubeginn.hooks_einrichten).
     Für .vscode/tasks.json beim Öffnen und für die KI-Hooks (.claude/, .gemini/): hoechstens_alle = Minuten seit dem
     letzten Pull/Fetch (Änderungszeit von .git/FETCH_HEAD), in denen nichts geholt wird. hook 'claude' oder 'gemini':
     Rückgabe immer 0 (ein Fehlercode würde die Anfrage blockieren), Hinweise an die KI; bei 'gemini' nur JSON auf stdout."""
@@ -309,17 +326,26 @@ def start_pull(hoechstens_alle=0, hook=''):
         import time
         if time.time() - os.path.getmtime(fetch_head) < hoechstens_alle * 60:
             return melden([], 0)
-    code, err = lauf('pull', '--ff-only', '--quiet', 'origin', 'main', timeout=20)
-    if code == 0:
-        return melden([], 0)
+    nb = _modul('neubeginn', os.path.join(HERE, 'neubeginn.py'))
+    hooks_hinweis = nb.hooks_einrichten(ROOT)
+    code, err = lauf('fetch', '--quiet', 'origin', 'main', timeout=20)
     an_ki = ['  Sag der Lehrkraft kurz, dass der Stand nicht aktualisiert werden konnte, und warum.'] if hook else []
+    art, e = nb.befund(ROOT)
+    if art:   # auch offline: der zuletzt abgerufene Stand von GitHub zählt
+        ki = ['  An die KI: In diesem Ordner nichts committen, nicht pushen, kein git pull, rebase oder merge. Sag der '
+              'Lehrkraft, dass neu geklont werden muss, und führe sie durch die Schritte oben.'] if hook else []
+        return melden(nb.meldung(art, e) + ki, 1)
+    if code == 0:
+        code, err = lauf('merge', '--ff-only', '--quiet', 'origin/main', timeout=20)
+        if code == 0:
+            return melden([hooks_hinweis] if hooks_hinweis else [], 0)
     low = err.lower()
     if code is None or 'could not resolve host' in low or 'unable to access' in low or 'connection' in low:
         # Offline beim Öffnen ist kein Fehler, das Panel muss nicht rot aufspringen; die Drosselung gilt auch dann
         if fetch_head and os.path.isfile(fetch_head):
             os.utime(fetch_head, None)
         return melden(['HINWEIS: GitHub ist gerade nicht erreichbar – es wird mit dem letzten Stand auf diesem Rechner gearbeitet.'], 0)
-    zeilen = ['HINWEIS beim automatischen Aktualisieren (git pull --ff-only origin main):',
+    zeilen = ['HINWEIS beim automatischen Aktualisieren (git fetch, git merge --ff-only origin/main):',
               '  Der Ordner hat lokale Änderungen oder nicht hochgeladene Commits und wurde deshalb nicht überschrieben.']
     if err:
         zeilen.append('  Git-Meldung: ' + err.splitlines()[0])
@@ -458,6 +484,12 @@ RESSOURCEN_AUSNAHMEN = ('Ressourcen/Quellen/Film/Drehbuch-Vorlage-Kurzfilm.docx'
 MBZ_ERLAUBT = re.compile(r'^(\.agents/skills/moodle-test/templates/|Unterricht/.+/Test-[^/]+/)[^/]+\.mbz$')
 
 
+def unterrichtsmaterial_quelle(p):
+    """Datei in Unterricht/…/<Thema>/quellen/ (unterrichtsmaterial.ist_quelle)."""
+    t = p.replace(os.sep, '/').split('/')
+    return len(t) >= 7 and t[0] == 'Unterricht' and t[5] == 'quellen'
+
+
 def dateigroessen(dateien):
     """Repo klein halten: Eine neue oder geänderte Datei über 5 MB ist ein Fehler, in Ressourcen/ schon über 1 MB, dazu
     Office-Dateien, 3D-Modelle und Archive in Ressourcen/ (Originale werden nicht aufgehoben); .h5p und .zip gehören nie in Git,
@@ -469,18 +501,18 @@ def dateigroessen(dateien):
             continue
         endung = os.path.splitext(p)[1].lower()
         groesse = os.path.getsize(voll)
-        ressource = p.lower().startswith('ressourcen/')
+        ressource = p.lower().startswith('ressourcen/') or unterrichtsmaterial_quelle(p)   # quellen/ beim Thema: wie Ressourcen/
         custom = p.lower().startswith('custom/')
         if endung in ('.h5p', '.zip') or (endung == '.mbz' and not MBZ_ERLAUBT.match(p)):
             fehler.append('%s: %s-Dateien gehören nicht in Git (nur die Quelle, Lernpakete und Kurse baut GitHub; '
                           'Test-Sicherungen nur im Test-Ordner).' % (p, endung))
         elif (ressource or custom) and endung in RESSOURCEN_VERBOTEN and p not in RESSOURCEN_AUSNAHMEN:
-            fehler.append('%s: %s-Originale werden in %s nicht aufgehoben (ablage.md): beim Bauen nur in tmp/.'
-                          % (p, endung, 'Custom/' if custom else 'Ressourcen/'))
+            fehler.append('%s: %s-Originale werden in %s nicht aufgehoben (ablage.md): beim Bauen nur in NurLokal/.'
+                          % (p, endung, 'Custom/' if custom else ('quellen/' if unterrichtsmaterial_quelle(p) else 'Ressourcen/')))
         elif (ressource or custom) and groesse > RESSOURCEN_MAX:
             fehler.append('%s: %.1f MB, in %s höchstens 1 MB (ablage.md). Fotos verkleinern (JPG, lange Kante '
                           '1600 Pixel, Qualität 80), aus PDFs nur die nötigen Seiten, Originale nicht aufheben.'
-                          % (p, groesse / 1048576, 'Custom/' if custom else 'Ressourcen/'))
+                          % (p, groesse / 1048576, 'Custom/' if custom else ('quellen/' if unterrichtsmaterial_quelle(p) else 'Ressourcen/')))
         elif groesse > GROESSE_MAX:
             fehler.append('%s: %.1f MB, über %d MB. Das Repo bleibt klein: Die Datei gehört nicht in Git '
                           '(Fotos verkleinern, lange Kante 1600 Pixel genügt).' % (p, groesse / 1048576, GROESSE_MAX // 1048576))
@@ -524,7 +556,7 @@ def custom_pruefen(dateien, hb, auch_geloeschte=()):
             continue
         if len(t) < 4:
             fehler.append('%s: Dateien direkt in Custom/<Team>/ sind nicht erlaubt (erlaubt sind nur die Unterordner '
-                          'vorlagen/, regeln/ und skills/).' % p)
+                          'vorlagen/, regeln/, skills/ und quellen/).' % p)
             continue
         team, unter = t[1], t[2]
         if unter == 'vorlagen':
@@ -583,8 +615,13 @@ def custom_pruefen(dateien, hb, auch_geloeschte=()):
                     bsp = hb.beispiel(desc, inhalt)
                     if RX_PRODUKT.search(desc) or RX_HANDBUCH_PLATZHALTER.search(desc) or RX_PRODUKT.search(bsp) or RX_HANDBUCH_PLATZHALTER.search(bsp):
                         fehler.append('%s: Beschreibung oder Beispiel enthält Platzhalter, Markdown-Zeichen oder einen Produktnamen (nicht handbuchtauglich).' % p)
+        elif unter == 'quellen':
+            if os.path.splitext(t[-1])[1].lower() not in CUSTOM_QUELLEN_ENDUNGEN:
+                fehler.append('%s: In Custom/<Team>/quellen/ sind nur Bauskripte und Bausteine erlaubt (%s).'
+                              % (p, ', '.join(CUSTOM_QUELLEN_ENDUNGEN)))
+                continue
         else:
-            fehler.append('%s: In Custom/<Team>/ sind nur die Unterordner vorlagen/, regeln/ und skills/ erlaubt.' % p)
+            fehler.append('%s: In Custom/<Team>/ sind nur die Unterordner vorlagen/, regeln/, skills/ und quellen/ erlaubt.' % p)
             continue
         if p.lower().endswith('.md'):
             if team not in team_namen:
@@ -694,9 +731,13 @@ def main(argv=None):
     ap.add_argument('--start-pull', action='store_true', help='Für VS Code beim Öffnen und KI-Hooks: git pull --ff-only mit ruhiger Meldung')
     ap.add_argument('--hoechstens-alle', type=float, default=0, metavar='MINUTEN', help='mit --start-pull: nicht öfter als alle N Minuten holen')
     ap.add_argument('--hook', choices=('claude', 'gemini'), default='', help='mit --start-pull: Aufruf aus einem KI-Hook (immer Rückgabe 0)')
+    ap.add_argument('--vor-push', nargs='*', metavar='ARG', help='für den Pre-Push-Hook: Push aus einem veralteten Klon abweisen')
     a = ap.parse_args(argv)
     if a.start_pull:
         return start_pull(a.hoechstens_alle, a.hook)
+    if a.vor_push is not None:
+        zeilen = [] if sys.stdin is None or sys.stdin.isatty() else sys.stdin.read().splitlines()
+        return _modul('neubeginn', os.path.join(HERE, 'neubeginn.py')).vor_push(ROOT, zeilen)
     if a.abschluss_zurueckgehalten:
         return abschluss_zurueckgehalten(a.abschluss_zurueckgehalten, a.aktueller_push)
     if a.vorlage_bestaetigen:
@@ -717,6 +758,14 @@ def main(argv=None):
             print('FEHLER: ' + cf)
             return 1
 
+    # 0. Veralteter Klon nach einem Neubeginn der Git-Geschichte (neubeginn.py): sonst nichts prüfen, nichts erneuern
+    nb = _modul('neubeginn', os.path.join(HERE, 'neubeginn.py'))
+    auf_gh = bool(AUF_GITHUB or a.seit)
+    art, e = nb.befund(ROOT, 'HEAD', 'HEAD' if auf_gh else 'origin/main')
+    if art:
+        print('\n'.join(nb.meldung(art, e, auf_gh)))
+        return 1
+
     dateien = geaenderte_dateien(a.seit)
     if dateien is None:
         print('FEHLER: Den Commit %s kennt Git hier nicht.' % a.seit)
@@ -729,6 +778,11 @@ def main(argv=None):
     # 1. Ablage, Steckbrief, Kursplan, Version, nichts Gebautes in Git
     alt_stand = a.seit or schutz.lokal_seit()
     alle_mit_geloeschten = geaenderte_dateien(a.seit, auch_geloeschte=True) or dateien
+    regeln_entfernt = schutz.schutzregeln(alt_stand)
+    entfernt = sorted(p for p in alle_mit_geloeschten if regeln_entfernt.ist_entfernt(p))
+    if entfernt:   # wie das Ruleset "Schutz: Entfernt", für alle
+        fehler.append('Bei der Bereinigung der Git-Geschichte entfernt, darf nicht zurückkommen (schutz.txt, "Entfernt"): %s. '
+                      'Kommt das aus einem alten Klon, neu klonen (einrichtung.md, "Neu klonen nach einem Neubeginn").' % schutz.kurz(entfernt))
     f, pakete = kette.pruefe_dateien(dateien, alt=alt_stand, neu='HEAD' if a.seit else None)
     fehler += f
     cf, cw = custom_pruefen(dateien, hb, alle_mit_geloeschten)
@@ -818,6 +872,17 @@ def main(argv=None):
             neu_geschrieben.append(hb.DATEI)
         elif not a.seit:
             warnungen.append('%s: Automatische Teile sind veraltet (mit --erneuern neu schreiben).' % hb.DATEI)
+
+    # 3b. Bedienung.html (nur auf GitHub oder für Werkzeug-Verantwortliche erneuern, damit andere kein geschütztes Ziel im Arbeitsstand bekommen)
+    if os.path.isfile(BEDIENUNG) and os.path.isfile(os.path.join(ROOT, 'Bedienung.html')):
+        bd = _modul('bedienung', BEDIENUNG)
+        bs = bd.lesen(bd.DATEI)
+        bneu = bd.erneuern(bs)
+        if bd.DATEI in dateien:
+            fehler += ['%s: %s' % (bd.DATEI, t) for t in bd.pruefen(bneu)]
+        if a.erneuern and bneu != bs and (AUF_GITHUB or schutz.rechte()[0]):
+            bd.schreiben(bd.DATEI, bneu)
+            neu_geschrieben.append(bd.DATEI)
 
     # 4. Mitdokumentieren
     ohne = doku_fehlt(hb, dateien, a.seit, a.intern)

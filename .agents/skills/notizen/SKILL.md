@@ -6,7 +6,7 @@ description: Pflegt die Notizbücher in Notizen/ (je Team eines, eines für alle
 # Notizbücher pflegen
 
 ## Die Notizbücher
-Alle liegen direkt in `Notizen/`, sonst liegt dort nichts (keine Ordner, kein Material: das gehört nach `Ressourcen/`).
+Alle liegen direkt in `Notizen/`, daneben nur die Anleitung `Notizen/README.md` (Werkzeug), sonst nichts (keine Ordner, kein Material: das gehört zum Unterricht, `ablage.md`).
 - `Notizen/<Teamname>-NOTIZEN.md`: Notizbuch eines Teams (Teamname wie auf GitHub, z. B. `Notizen/pug-NOTIZEN.md`).
   Schreiben dürfen nur Mitglieder dieses Teams und Werkzeug-Verantwortliche.
 - `Notizen/werkzeug-verantwortliche-NOTIZEN.md`: Notizbuch der Werkzeug-Verantwortlichen.

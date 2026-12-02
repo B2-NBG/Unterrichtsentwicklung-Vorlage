@@ -83,7 +83,7 @@ def anleitung(plan: dict, blockplan: dict | None, datei: str, beginn: dt.date, f
 
 def main():
     p = argparse.ArgumentParser(description="Moodle-Kurssicherung umgestalten (Blockplan, Gestaltung, Kursbild, Kursbeginn).")
-    p.add_argument("--plan", required=True, help="Kursplan (Name in Ressourcen/Kursumbau/ oder Pfad)")
+    p.add_argument("--plan", required=True, help="Kursplan (Name von Unterricht/<Klasse>[/<Fach>]/Kursumbau-<Kurs>.json oder Pfad)")
     p.add_argument("--sicherung", required=True, help="Sicherung aus der Lernplattform (.mbz, ohne Nutzerdaten)")
     p.add_argument("--kursbeginn", required=True, help="Kursbeginn des Zielkurses in der Lernplattform (TT.MM.JJJJ)")
     p.add_argument("--version", type=int, help="Fassungsnummer (sonst die nächste freie)")

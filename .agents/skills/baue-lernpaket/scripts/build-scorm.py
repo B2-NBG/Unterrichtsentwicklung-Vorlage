@@ -156,7 +156,9 @@ def bauen(source, start='index.html', aenderung='', major=False, nur_packen=Fals
     # 1. Kopie anlegen (Quelle bleibt sonst unverändert)
     work = tempfile.mkdtemp(prefix='scorm_')
     try:
-        shutil.copytree(src, work, dirs_exist_ok=True)
+        # quellen/ (Bauskripte, Rohgrafiken; ablage.md) kommt nie ins Paket
+        shutil.copytree(src, work, dirs_exist_ok=True,
+                        ignore=lambda d, namen: ['quellen'] if os.path.normpath(d) == os.path.normpath(src) else [])
         for n in ('imsmanifest.xml', 'scorm-api.js'):
             p = os.path.join(work, n)
             if os.path.isfile(p):

@@ -90,7 +90,8 @@ def mit_kern(liste, seit):
 
 def lernpakete_geaendert(unterrichtsmaterial, liste):
     """Themenordner mit Lernpaket, in denen sich etwas geändert hat."""
-    ordner = {'/'.join(p.split('/')[:5]) for p in liste if p.startswith(unterrichtsmaterial.ORDNER + '/') and len(p.split('/')) > 5}
+    ordner = {'/'.join(p.split('/')[:5]) for p in liste if p.startswith(unterrichtsmaterial.ORDNER + '/') and len(p.split('/')) > 5
+              and not unterrichtsmaterial.ist_quelle(p)}   # quellen/ kommt nie ins Paket
     return sorted(ordner & set(unterrichtsmaterial.lernpakete()))
 
 

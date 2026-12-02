@@ -3,7 +3,7 @@
     "vollname": "BEISPIEL Kursname SJ 2026/2027",
     "kurzname": "BEISPIEL 26/27",
     "startdatum": "2026-09-15",
-    "banner": "Ressourcen/Bilder/BEISPIEL/BEISPIEL-Banner.png",
+    "banner": "Unterricht/BEISPIEL/BEISPIEL/BEISPIEL-Kursbanner.png",
     "zusammenfassung": "<p>Kurze Beschreibung des Kurses.</p>"
   },
   "allgemein_zusammenfassung": "<div style=\"background-color:#2F4858;color:#FAFAF7;padding:18px 22px;border-bottom:6px solid #F6AE2D;\"><p style=\"margin:0;color:#F6AE2D;font-weight:700;\">AUGENBRAUE</p><p style=\"margin:4px 0 0;font-size:24px;font-weight:800;\">Titel</p></div>",

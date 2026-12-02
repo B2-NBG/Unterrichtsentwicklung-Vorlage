@@ -86,7 +86,7 @@ def kursinfo(s: Sicherung, plan: dict) -> dict:
 
 def main():
     p = argparse.ArgumentParser(description="Farbschema-Baukasten für einen Kurs erzeugen.")
-    p.add_argument("--plan", required=True, help="Kursplan (Name in Ressourcen/Kursumbau/ oder Pfad)")
+    p.add_argument("--plan", required=True, help="Kursplan (Name von Unterricht/<Klasse>[/<Fach>]/Kursumbau-<Kurs>.json oder Pfad)")
     p.add_argument("--sicherung", required=True, help="Sicherung aus der Lernplattform (.mbz)")
     p.add_argument("--out", help="Ziel (.html), sonst in Ressourcen/Kurssicherungen-Moodle/")
     a = p.parse_args()

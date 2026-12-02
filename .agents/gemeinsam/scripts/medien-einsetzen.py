@@ -9,7 +9,7 @@ Aufruf (im Projektordner, am Mac python3 statt python):
         ersetzt in der Zielseite jeden Platzhalter  quelle-medium:<Nummer>  (z. B. <img src="quelle-medium:12" alt="...">)
         durch die data:-Adresse Nummer <Nummer> der Quelle
   python ... --ablegen <quelle.html> <Nummer> <Datei>
-        speichert Medium <Nummer> als Datei (z. B. Ressourcen/Bilder/<Thema>/Gesamtzeichnung.jpg)
+        speichert Medium <Nummer> als Datei (z. B. NurLokal/<Thema>/Gesamtzeichnung.jpg)
   python ... --datei <Datei> <ziel.html> <Platzhalter>
         ersetzt den Platzhalter (z. B. bild:schriftfeld) in der Zielseite durch die Datei als data:-Adresse (svg, png, jpg)
 Nummern zählen ab 1 in der Reihenfolge in der Quelldatei. Nur Python-Standardbibliothek.

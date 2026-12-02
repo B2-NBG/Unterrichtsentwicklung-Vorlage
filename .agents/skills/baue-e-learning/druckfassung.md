@@ -34,7 +34,7 @@ Eine Aufgabe, die nur am Bildschirm geht, braucht eine **Papierfassung**:
   - Inline geht als `<span class="print-alt">`.
 - **`class="screen-only"`** an allem, was auf Papier sinnlos ist: Spielfeld, 3D-Fenster, Regler, Knöpfe „Prüfen“, Hinweise wie „Tippe …“, „Drehe das 3D-Modell …“, das Ergebnisfeld eines Spiels samt Beschriftung.
 - **Ereignis `leerdruck`:** Ein Modul, das seine Papierfassung selbst bauen will (z. B. alle Zustände nacheinander zeichnen), hört auf `document.addEventListener('leerdruck', e => e.detail.an ? … : …)`. Elemente, die es dabei erzeugt, bekommen das Attribut `data-blank`, dann entfernt die Vorlage sie nach dem Druck.
-- **Bilder für die Papierfassung** (Standbilder von 3D-Modellen, Szenen eines Films) als `data:`-Bild in die Seite einbauen (danach `bauen.py --bilder <Seite> --schreiben`) und zusätzlich unter `Ressourcen/Bilder/<Thema>/` ablegen.
+- **Bilder für die Papierfassung** (Standbilder von 3D-Modellen, Szenen eines Films) als `data:`-Bild in die Seite einbauen (danach `bauen.py --bilder <Seite> --schreiben`, sie liegen dann in `<Thema>/bilder/`, keine Kopie anderswo).
 
 Hilfsklassen der Vorlage: `.nbox` (Nummernkasten), `.pcircle` (leerer Kreis), `ol.psteps` (Schrittliste), `.pgrid` (Bildtafel mit 4 Spalten), `.pfig2` (zwei Bilder nebeneinander), `.lines` (Schreiblinien), `.pblank` (Linie im Text).
 
@@ -116,7 +116,7 @@ Dafür eine **Kopie** der Seite im Arbeitsordner nehmen, nie die Seite selbst:
 1. In die Kopie vor `</body>` ein kleines Script setzen, das den gewünschten Zustand herstellt, z. B. Ansicht „iso“ klicken, Explosionsregler auf 70 setzen oder Schritt 3 wählen.
 2. Mit Edge headless ein Bild machen: `msedge --headless=new --enable-unsafe-swiftshader --use-angle=swiftshader --window-size=1200,900 --virtual-time-budget=6000 --screenshot=<Scratchpad>\bild.png file:///<Scratchpad>/kopie.html` (Windows: `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, am Mac Edge oder Chrome).
 3. Das Bild ansehen und zuschneiden (Pillow in einer venv im Arbeitsordner).
-4. Mit `.agents/gemeinsam/scripts/medien-einsetzen.py --datei <bild.png> <Seite> <Platzhalter>` einsetzen und unter `Ressourcen/Bilder/<Thema>/` ablegen.
+4. Mit `.agents/gemeinsam/scripts/medien-einsetzen.py --datei <bild.png> <Seite> <Platzhalter>` einsetzen (nach `bauen.py --bilder` liegt es in `<Thema>/bilder/`, keine Kopie anderswo).
 
 Liegen die Standbilder schon in einer PDF-Druckfassung der Quelle (Fachregel), kannst du sie dort entnehmen.
 

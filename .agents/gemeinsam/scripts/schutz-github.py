@@ -25,7 +25,10 @@ Rulesets:
   "Schutz: Dateigröße" Push-Ruleset: Dateien über 5 MB (GROESSE_MB, wie pruefen.py) und .h5p/.zip abgewiesen, auf
                       allen Branches; vorbei: nur Owner der Organisation. Hält auch eine alte Historie mit großen
                       Dateien draußen (Bereinigung der Historie, Notizbuch der Werkzeug-Verantwortlichen).
-  Owner der Organisation kommen an den Push-Rulesets vorbei. #Handbuch.html sperrt kein Ruleset (die automatischen
+  "Schutz: Entfernt"  Push-Ruleset: die Pfade aus den Zeilen "Entfernt" in schutz.txt (bei der Bereinigung der
+                      Git-Geschichte entfernt), ohne Ausnahme, auch nicht für Owner. Hält die alte Geschichte draußen,
+                      wenn jemand aus einem veralteten Klon pusht (neubeginn.py).
+  Owner der Organisation kommen an den übrigen Push-Rulesets vorbei. #Handbuch.html sperrt kein Ruleset (die automatischen
   Teile dürfen alle ändern, das von Hand Geschriebene prüft pruefen.py nach dem Push).
 Tests (handbuch.test.py): UNTERRICHT_RULESETS_TEST = JSON-Datei {"rulesets": [...], "teams": {Team: Nummer}} statt GitHub.
 Nur Python-Standardbibliothek (Windows, Mac, GitHub). Der Zugang wird nie ausgegeben oder gespeichert.
@@ -46,6 +49,7 @@ WERKZEUG, MAIN = PRAEFIX + 'Werkzeug', PRAEFIX + 'main'
 # Werkzeug-Muster in einem Arbeitsordner (z. B. Unterricht/*/.gitkeep) und das Notizbuch der Werkzeug-Verantwortlichen
 WERKZEUG_INNEN = PRAEFIX + 'Werkzeug in Arbeitsordnern'
 GROESSE = PRAEFIX + 'Dateigröße'
+ENTFERNT = PRAEFIX + 'Entfernt'
 GROESSE_MB = 5                       # wie GROESSE_MAX in pruefen.py (dort in Ressourcen/ strenger: 1 MB)
 ENDUNGEN_VERBOTEN = ['*.h5p', '*.zip']  # Schreibweise von GitHub; wie dateigroessen() in pruefen.py; .mbz ist in Test-Ordnern erlaubt, bleibt dort
 HANDBUCH = '#Handbuch.html'   # nie sperren: automatische Teile für alle, der Bot committet es
@@ -121,7 +125,7 @@ def soll_rulesets(regeln):
                       'gesperrt': sorted({muster(m) for m in innen} | innen_github), 'ausnahmen': list(frei),
                       'vorbei': sorted({p.TEAM_WERKZEUG, ADMIN})})
     for team in sorted(set(regeln.klassen.values()) | set(regeln.faecher.values())):
-        if PRAEFIX + team in (WERKZEUG, WERKZEUG_INNEN, MAIN, GROESSE):
+        if PRAEFIX + team in (WERKZEUG, WERKZEUG_INNEN, MAIN, GROESSE, ENTFERNT):
             raise Fehler('Ein Team darf nicht "%s" heißen (Name des Rulesets ist vergeben).' % team)
         eigene = [k for k in sorted(klassen) if regeln.klassen[k] == team]
         gesperrt = ['Unterricht/%s/**/*' % klassen[k] for k in eigene]
@@ -136,6 +140,9 @@ def soll_rulesets(regeln):
     liste.append({'name': GROESSE, 'target': 'push', 'regeln': ['file_extension_restriction', 'max_file_size'],
                   'gesperrt': [], 'ausnahmen': [], 'endungen': list(ENDUNGEN_VERBOTEN), 'max_mb': GROESSE_MB,
                   'vorbei': [ADMIN]})
+    if regeln.entfernt:   # nach einer Bereinigung der Geschichte: diese Pfade nie mehr, für niemanden
+        liste.append({'name': ENTFERNT, 'target': 'push', 'regeln': ['file_path_restriction'],
+                      'gesperrt': sorted({muster(m) for m in regeln.entfernt}), 'ausnahmen': [], 'vorbei': []})
     liste.append({'name': MAIN, 'target': 'branch', 'regeln': ['deletion', 'non_fast_forward'],
                   'gesperrt': [], 'ausnahmen': [], 'vorbei': []})
     for r in liste:
