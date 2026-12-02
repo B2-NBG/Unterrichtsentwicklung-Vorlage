@@ -20,8 +20,9 @@ Die Aufträge für Teilaufgaben stehen in `.agents/helfer/<name>.md`. Kann die K
 Auftrag "Lies `.agents/helfer/<name>.md` und arbeite danach", parallel, wo die Aufgaben unabhängig sind. Sonst führt die KI
 die Schritte selbst aus, einen nach dem anderen. Ein Helfer berichtet nur, behoben wird danach.
 
-## PDFs und Bilder
+## PDFs, Bilder und Python-Aufruf
 Mit dem Lesewerkzeug der KI. Hat sie keines für PDFs, dann `pdftotext` oder pypdfium2 in einer venv in `tmp/`.
+Unter Windows klappt neben `python` auch `py -3` (falls `python` auf den Store-Alias zeigt); am Mac immer `python3`.
 
 ## Arbeitsordner
 Zwischenstände, Prüfbilder und Skripte, die nicht ins Projekt gehören, liegen im eigenen Ablageort der Sitzung. Hat die

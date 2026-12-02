@@ -45,6 +45,12 @@ def main():
         pruefe(len(m.pruefen(dict(gut, **{feld: wert}))) >= 1, 'abgelehnt: %s "%s"' % (feld, wert))
     for a in ('BW12', 'LS3', 'M-3D-Druck', 'R-Toleranzen'):
         pruefe(m.pruefen(dict(gut, abschnitt=a)) == [], 'Abschnitt %s gültig' % a)
+    lf_gut = {'klasse': 'MGF10', 'fach': 'LF4-IH', 'abschnitt': 'BW1', 'thema': 'Grundlagen-der-Elektrotechnik'}
+    if m.fachname('LF4-IH', 'MGF10'):
+        pruefe(m.pruefen(lf_gut) == [], 'Lernfeld mit Fachkürzel LF4-IH gültig')
+        pruefe(m.paketname(lf_gut) == 'MGF10_LF4-IH_BW1_Grundlagen-der-Elektrotechnik_scorm.zip', 'Paketname enthält LF4-IH')
+        pruefe(m.aus_paketname(m.paketpfad(lf_gut)) == {k: lf_gut[k] for k in m.FELDER}, 'Paketname mit LF4-IH zurück zum Steckbrief')
+        pruefe(m.kursplan_fehler('Unterricht/BFS11/LF9-IH/Kurs-BFS11-LF9-IH.json') == [], 'Kursplan für LF9-IH gültig')
     pruefe(m.paketname(gut) == '%s_%s_BW2_Toleranzen-1-Pruefen-Messen-Lehren_scorm.zip' % (gut['klasse'], gut['fach']), 'Paketname aus dem Steckbrief')
     pruefe(m.paketpfad(gut) == 'FREIGABE-SYNC/Pakete/%s/%s/%s' % (gut['klasse'], gut['fach'], m.paketname(gut)), 'Paket liegt im Unterordner je Klasse und Fach')
     zurueck = m.aus_paketname(m.paketpfad(gut))
@@ -56,7 +62,7 @@ def main():
     pruefe(m.kursdatei('Unterricht/ALLE10/PuG/Kurs-ALLE10-PuG.json') == 'FREIGABE-SYNC/Kurse/ALLE10/PuG/Kurs-ALLE10-PuG.mbz', 'Kursdatei heißt wie der Kursplan, im Unterordner Klasse/Fach')
     pruefe(m.kursdatei('Unterricht/ALLE10/Kurs-ALLE10.json') == 'FREIGABE-SYNC/Kurse/ALLE10/Kurs-ALLE10.mbz', 'Kurs über mehrere Fächer: Unterordner Klasse')
     pruefe(m.kursdatei('Kurs-Probe.json') == 'FREIGABE-SYNC/Kurse/Kurs-Probe.mbz', 'Kursplan an anderem Ort: direkt in Kurse/')
-    pruefe(m.ist_kursplan('Unterricht/MGF10/Kurs-MGF10.json') and not m.ist_kursplan('Unterricht/MGF10/LF1/BW1/Kurs-x.json'), 'Kursplan liegt in Klasse oder Fach')
+    pruefe(m.ist_kursplan('Unterricht/MGF10/Kurs-MGF10.json') and not m.ist_kursplan('Unterricht/MGF10/LF1-FT/BW1/Kurs-x.json'), 'Kursplan liegt in Klasse oder Fach')
     pruefe(m.kursplan_fehler('Unterricht/ALLE/BerHan/Kurs-ALLE-BerHan-3D-Druck.json') == [] and m.kursplan_fehler('Unterricht/MGF10/Kurs-MGF10.json') == [], 'Kursname nach Ort, Zusatz erlaubt')
     pruefe(m.kursplan_fehler('Unterricht/ALLE10/PuG/Kurs-PuG10.json') and m.kursplan_fehler('Unterricht/ALLE10/PuG/Kurs-ALLE10-PuG-26-27.json') and m.kursplan_fehler('Unterricht/ALLE10/PuG/Kurs-ALLE10-PuG-2026.json'), 'falscher Name und Jahreszahl: Fehler')
     try:

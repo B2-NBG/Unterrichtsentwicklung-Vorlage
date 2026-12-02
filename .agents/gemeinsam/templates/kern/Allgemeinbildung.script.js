@@ -1,6 +1,6 @@
 
-/* Layout "Lernschritte": Schritt-Leiste, Phasen mit Timer, Ergebnis-Seite. Nur Navigation und Anzeige;
-   Bewertung, Speichern, Abgabe, PDF und Lösungssperre erledigt das Script aus Fachunterricht.html darüber. */
+/* Layout "Lernschritte": Schritt-Leiste und Ergebnis-Seite. Phasen mit Timer, Sozialformen, Bewertung, Speichern,
+   Abgabe, Prüfknopf, Sprunglinks, PDF und Lösungssperre erledigt das gemeinsame Script aus Fachunterricht.html darüber. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -8,41 +8,6 @@
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   var body = document.body, nav = $('#stepnav'), steps = $$('main > section.step'), cur = 0, links = [];
   var KEY = 'steps-cur|' + location.pathname + '|' + document.title;
-
-  /* ---------- Phasen: Sozialform, Minuten, Timer (immer nur einer läuft) ---------- */
-  var FORMS = { einzel: 'Einzelarbeit', partner: 'Partnerarbeit', gruppe: 'Gruppenarbeit', plenum: 'Plenum', wahl: 'Wahlaufgabe' };
-  var tm = null;
-  function beep() {
-    try {
-      var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-      var a = new C();
-      [0, .35, .7].forEach(function (t) { var o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .2); });
-    } catch (e) { /* ohne Ton weiter */ }
-  }
-  function stopTimer() { if (!tm) return; clearInterval(tm.id); tm.btn.textContent = 'Timer starten'; tm.disp.textContent = ''; tm.p.classList.remove('run', 'over'); tm = null; }
-  function tick() {
-    if (!tm) return;
-    var r = Math.max(0, Math.round((tm.end - Date.now()) / 1000)), m = Math.floor(r / 60), s = r % 60;
-    tm.disp.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-    if (r <= 0) { clearInterval(tm.id); tm.p.classList.remove('run'); tm.p.classList.add('over'); tm.disp.textContent = 'Zeit ist um'; tm.btn.textContent = 'Timer starten'; tm = null; beep(); }
-  }
-  $$('.phasebar').forEach(function (p) {
-    var f = p.getAttribute('data-form') || 'einzel', min = parseFloat(String(p.getAttribute('data-min') || '').replace(',', '.')) || 0, title = p.textContent.trim();
-    p.classList.add('ph-' + f);
-    p.innerHTML = '<span class="pf">' + esc(p.getAttribute('data-label') || FORMS[f] || f) + '</span><span class="pt">' + esc(title) + '</span>' +
-                  (min ? '<span class="pm">' + String(min).replace('.', ',') + ' Min</span>' : '');
-    if (!min) return;
-    var disp = document.createElement('span'), btn = document.createElement('button');
-    disp.className = 'ph-time'; disp.setAttribute('aria-live', 'off');
-    btn.type = 'button'; btn.className = 'btn alt ph-btn'; btn.textContent = 'Timer starten';
-    btn.addEventListener('click', function () {
-      if (tm && tm.btn === btn) { stopTimer(); return; }
-      stopTimer(); p.classList.remove('over');
-      tm = { id: setInterval(tick, 250), btn: btn, disp: disp, p: p, end: Date.now() + min * 60000 };
-      btn.textContent = 'Timer stoppen'; p.classList.add('run'); tick();
-    });
-    p.appendChild(btn); p.appendChild(disp);
-  });
 
   if (!steps.length || !nav) return;
 
@@ -57,7 +22,7 @@
     nav.appendChild(b);
     if (l) { var d = document.createElement('div'), h = headOf(s); d.className = 'lesson'; d.textContent = l; s.insertBefore(d, h && h.parentNode === s ? h : s.firstChild); }
     var p = document.createElement('div'), bk = document.createElement('button'), nx = document.createElement('button');
-    p.className = 'pager';
+    p.className = 'pager no-pdf';
     bk.type = 'button'; bk.className = 'btn alt'; bk.textContent = 'Zurück';
     nx.type = 'button'; nx.className = 'btn'; nx.textContent = 'Weiter';
     if (i === 0) bk.style.visibility = 'hidden';
@@ -75,15 +40,18 @@
     nav.scrollLeft = pills[i].offsetLeft - (nav.clientWidth - pills[i].offsetWidth) / 2;
     try { localStorage.setItem(KEY, String(i)); } catch (e) { /* ohne Speicher weiter */ }
     if (steps[i].classList.contains('result')) renderResult();
-    if (!keepScroll) {   /* neuer Schritt beginnt oben, direkt unter der Leiste */
+    try { window.dispatchEvent(new Event('resize')); } catch (e) { /* still */ }
+    if (!keepScroll) {
       var hb = $('header.titleblock'), y = hb ? hb.getBoundingClientRect().bottom + window.pageYOffset : 0;
       if (window.pageYOffset > y) window.scrollTo(0, y);
     }
   }
 
   /* ---------- Fortschritt: Punkt an der Leiste, wenn alle Pflichtaufgaben eines Schritts bearbeitet sind ---------- */
+  function isOptTask(t) { return !!(t.closest('.level.challenge') || t.getAttribute('data-lv') === 'challenge'); }
+  function isActiveTask(t) { return !t.hasAttribute('data-pfad-aus') && (t.getAttribute('data-wertung') || '').toLowerCase() !== 'uebung'; }
   function stepDone(s) {
-    var all = $$('.task[data-done]', s), req = all.filter(function (t) { return !t.closest('.level.challenge'); }), list = req.length ? req : all;
+    var all = $$('.task[data-done]', s).filter(isActiveTask), req = all.filter(function (t) { return !isOptTask(t); }), list = req.length ? req : all;
     return list.length > 0 && list.every(function (t) { return t.getAttribute('data-done') === '1'; });
   }
   function renderResult() {
@@ -92,11 +60,12 @@
     links = [];
     steps.forEach(function (s, i) {
       $$('.task[data-done]', s).forEach(function (t) {
+        if (!isActiveTask(t)) return;
         var ok = t.getAttribute('data-done') === '1', q = showQ ? (t.getAttribute('data-q') || '') : '', tt = ((t.querySelector('.tt') || {}).textContent || 'Aufgabe').trim();
-        var pt = t.getAttribute(showQ ? 'data-ptsq' : 'data-pts') || '';   /* Höchstpunkte, im Lehrkraft-Modus und nach der Abgabe erreichte Punkte */
+        var pt = t.getAttribute(showQ ? 'data-ptsq' : 'data-pts') || '';
         n++; if (ok) d++; links.push([i, t]);
         rows += '<tr><td>' + (i + 1) + '</td><td><button type="button" class="linkbtn" data-k="' + (links.length - 1) + '">' + esc(tt) + '</button>' +
-                (t.closest('.level.challenge') ? ' <small>(Profiniveau, freiwillig)</small>' : '') +
+                (isOptTask(t) ? ' <small>(Profiniveau, freiwillig)</small>' : '') +
                 '</td><td class="' + (ok ? 'st-ok' : 'st-open') + '">' + (ok ? 'bearbeitet' : 'offen') + (q ? '<br><small>' + esc(q) + '</small>' : '') + '</td><td>' + esc(pt) + '</td></tr>';
       });
     });
@@ -122,12 +91,11 @@
   var pend = 0;
   function refresh() { pend = 0; pills.forEach(function (p, k) { p.classList.toggle('done', stepDone(steps[k])); }); if (steps[cur].classList.contains('result')) renderResult(); }
   function soon() { if (!pend) pend = setTimeout(refresh, 60); }
-  if (window.MutationObserver) {   /* data-done / data-q setzt das Script der Vorlage, body.submitted / solOpen ebenso */
-    new MutationObserver(soon).observe($('main'), { subtree: true, attributes: true, attributeFilter: ['data-done', 'data-q', 'data-ptsq'] });
+  if (window.MutationObserver) {
+    new MutationObserver(soon).observe($('main'), { subtree: true, attributes: true, attributeFilter: ['data-done', 'data-q', 'data-ptsq', 'data-pfad-aus'] });
     new MutationObserver(soon).observe(body, { attributes: true, attributeFilter: ['class'] });
   }
 
-  /* ---------- Druck: alle Schritte zeigen, Textfelder und Seitenumbrüche neu messen (ausgeblendete Schritte waren 0 px hoch) ---------- */
   window.addEventListener('beforeprint', function () {
     body.classList.add('printAll');
     if (!body.classList.contains('blankPrint')) $$('textarea').forEach(function (a) { a.style.height = 'auto'; a.style.height = a.scrollHeight + 'px'; });

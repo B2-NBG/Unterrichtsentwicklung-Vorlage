@@ -16,7 +16,7 @@ on:
       - '.gemini/**'
       - 'AGENTS.md'
       - '.github/**'
-      - 'Vorlagen/**'
+      - 'Custom/**'
       - 'Unterricht/**/index.html'
       - 'Unterricht/**/bilder/**'
   workflow_dispatch:
@@ -36,6 +36,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
           fetch-depth: 0   # handbuch.test.py arbeitet in einem Klon, der Vergleich der Seiten braucht den Stand vor dem Push
+
+      - name: Bei Wiederholung (Re-run) aktuellen Stand von main übernehmen
+        if: github.event_name == 'push' && github.run_attempt > 1
+        run: |
+          if git merge-base --is-ancestor HEAD origin/main && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "Re-run eines älteren Laufs: wechsle auf aktuellen origin/main ($(git rev-parse --short origin/main))."
+            git checkout -B main origin/main
+          fi
 
       - name: Git-Name für die Test-Repos
         run: |
@@ -76,6 +84,9 @@ jobs:
             [ -f "$s" ] || continue
             echo "::group::$s"
             python3 .agents/gemeinsam/scripts/seite-pruefen.py --ohne-browser "$s" || rot="$rot $s"
+            if grep -q '<!-- Testvorbereitung:script -->' "$s"; then
+              python3 .agents/skills/baue-testvorbereitung/scripts/thema-test.py "$s" || rot="$rot thema-test:$s"
+            fi
             echo "::endgroup::"
           done <<< "$seiten"
           if [ -n "$rot" ]; then echo "::error::Seitenprüfung rot:$rot"; exit 1; fi

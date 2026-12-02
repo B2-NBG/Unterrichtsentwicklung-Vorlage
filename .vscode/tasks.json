@@ -3,13 +3,17 @@
   "tasks": [
     {
       "label": "Git Pull beim Start",
-      "type": "shell",
-      "command": "git pull --ff-only origin main",
+      "type": "process",
+      "command": "python",
+      "osx": { "command": "python3" },
+      "linux": { "command": "python3" },
+      "args": [".agents/gemeinsam/scripts/pruefen.py", "--start-pull"],
       "runOptions": { "runOn": "folderOpen" },
       "presentation": {
-        "reveal": "silent",
+        "reveal": "always",
+        "focus": false,
         "panel": "dedicated",
-        "close": true
+        "close": false
       },
       "problemMatcher": []
     }

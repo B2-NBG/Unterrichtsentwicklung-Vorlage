@@ -101,6 +101,44 @@ const MAIN6 = `
   <div class="task"><span class="tt">Aufgabe 3.1 - D</span><textarea data-keys="Formschluss; Nut" data-k="a4-1"></textarea></div>
   <div class="task"><span class="tt">Aufgabe 3.2 - E</span><textarea data-keys="Formschluss; Nut" data-k="a5-1"></textarea></div>
 </section>`;
+/* Modulare Eigenschaften: data-niveau ohne section.level, data-wertung=uebung (0 P.), meinung/bearbeitet (volle P.),
+   Kapitel-Reiter (#chnav ab 2 Kapiteln), Prüf-/Zurücksetzen-Knopf, Inline-Lösung (.feld-loes) und Didaktik-Cockpit (#lkCockpit) */
+const MAIN7 = `
+<section class="ch" data-reiter="Grundlagen"><span class="chnum">Kapitel 1</span><h2>1 · Grundlagen</h2>
+  <div class="phasebar" data-form="einzel" data-min="10">Einstieg</div>
+  <div class="task" data-niveau="einsteiger" data-wertung="uebung" data-min="3"><span class="tt">Übung 1 - Aufwärmen</span>
+    <input type="text" data-ok="Warm" data-k="u1-1">
+  </div>
+  <div class="task" data-niveau="einsteiger" data-afb="1" data-material="Tabellenbuch" data-stand="2020-01"><span class="tt">Aufgabe 1.1 - Wissen</span>
+    <p><input type="text" data-ok="Stahl" data-k="m1-1"> <input type="text" data-ok="42" data-k="m1-2"></p>
+    <details class="sol"><summary>Lösungsvorschlag</summary><p>Werkstoff Stahl, Kennzahl 42.</p></details>
+  </div>
+</section>
+<section class="ch" data-reiter="Transfer"><span class="chnum">Kapitel 2</span><h2>2 · Transfer</h2>
+  <div class="phasebar" data-form="partner" data-min="15">Vertiefung</div>
+  <div class="task" data-niveau="pruefung" data-wertung="meinung" data-afb="3"><span class="tt">Aufgabe 2.1 - Stellungnahme</span>
+    <textarea data-k="m2-1"></textarea>
+  </div>
+  <div class="task" data-niveau="profi" data-wertung="bearbeitet" data-afb="2"><span class="tt">Aufgabe 3.1 - Skizze</span>
+    <textarea data-k="m3-1"></textarea>
+  </div>
+</section>`;
+/* Parallele Lernpfade (data-pfad="akten:a" und "akten:b"): gemeinsamer Punkte- und SCORM-Slot (Summe bleibt 100 P.) */
+const MAIN8 = `
+<section class="level foundation"><h2>Einsteigerniveau</h2>
+  <div class="task"><span class="tt">Aufgabe 1.1 - Pflicht</span><input type="text" data-ok="Basis" data-k="p1-1"></div>
+</section>
+<section class="level core"><h2>Prüfungsniveau</h2>
+  <div class="task" data-pfad="akten:a" data-pfad-titel="Fall A: Welle"><span class="tt">Aufgabe 2.1 - Fall A</span>
+    <input type="text" data-ok="Welle" data-k="pa-1">
+  </div>
+  <div class="task" data-pfad="akten:b" data-pfad-titel="Fall B: Nabe"><span class="tt">Aufgabe 2.1 - Fall B</span>
+    <input type="text" data-ok="Nabe" data-k="pb-1">
+  </div>
+</section>
+<section class="level challenge"><h2>Profiniveau</h2>
+  <div class="task"><span class="tt">Aufgabe 3.1 - Profi</span><input type="text" data-ok="Top" data-k="p3-1"></div>
+</section>`;
 const variant = (m, r) => Object.keys(r || {}).reduce((s, k) => s.replace('<!--' + k + '-->', r[k]), m).replace(/<!--V\w+-->/g, '');
 /* Test-Passwort der Lehrkraft (Eingabe wird wie auf der Seite getrimmt und groß geschrieben) */
 const PW = 'test', PW_HASH = crypto.createHash('sha256').update('bs-lernpaket|' + PW.toUpperCase()).digest('hex');
@@ -138,6 +176,8 @@ files['/new/v3.html'] = page(tplNew, variant(MAIN, { V3: ' <input type="text">' 
 files['/new/v4.html'] = page(tplNew, MAIN4);
 files['/new/v5.html'] = page(tplNew, MAIN5);
 files['/new/v6.html'] = page(tplNew, MAIN6);
+files['/new/v7.html'] = page(tplNew, MAIN7);
+files['/new/v8.html'] = page(tplNew, MAIN8);
 files['/old/v1.html'] = page(tplOld, variant(MAIN));
 
 /* ---------- läuft im Browser (Testseite mit Fake-LMS) ---------- */
@@ -151,6 +191,7 @@ function harnessMain(cfg) {
     Initialize: () => {
       LMS.data = LMS.server['cmi.exit'] === 'suspend' ? copy(LMS.server) : { 'cmi.learner_name': LMS.server['cmi.learner_name'], 'cmi.learner_id': LMS.server['cmi.learner_id'] };
       if (LMS.pass) LMS.data['cmi.scaled_passing_score'] = LMS.pass;   /* Bestehensgrenze aus dem Manifest, nur lesbar */
+      if (LMS.mode) LMS.data['cmi.mode'] = LMS.mode;                   /* z. B. review bei gesperrtem Versuch */
       LMS.data['cmi.objectives.0.id'] = 'PRIMARYOBJ';   /* wie Moodle (get_scorm_default): Ziel aus dem Manifest, nach den gespeicherten Werten */
       return 'true';
     },
@@ -189,10 +230,11 @@ function harnessMain(cfg) {
   const BAK = 'scorm-sicherung|';
   const baks = () => Object.keys(localStorage).filter(k => k.indexOf(BAK) === 0);
   const reset = () => {
-    LMS.server = { 'cmi.learner_name': 'Test, Person', 'cmi.learner_id': '4711' }; LMS.data = copy(LMS.server); LMS.fail = false; LMS.commits = 0; LMS.pass = '0.7';
+    LMS.server = { 'cmi.learner_name': 'Test, Person', 'cmi.learner_id': '4711' }; LMS.data = copy(LMS.server); LMS.fail = false; LMS.commits = 0; LMS.pass = '0.7'; LMS.mode = '';
     baks().forEach(k => localStorage.removeItem(k));
   };
-  const fields = () => [].slice.call(doc().querySelectorAll('main input:not([type=button]):not([type=submit]):not([type=hidden]), main textarea, main select'));
+  const fields = () => [].slice.call(doc().querySelectorAll('main input:not([type=button]):not([type=submit]):not([type=hidden]), main textarea:not(.note-in), main select'));
+  const noteInputs = () => [].slice.call(doc().querySelectorAll('main .sol-note textarea.note-in'));
   const values = () => fields().map(f => f.tagName === 'SELECT' ? f.selectedIndex : (f.type === 'checkbox' || f.type === 'radio') ? (f.checked ? 1 : 0) : f.value);
   function fill(vals) {
     fields().forEach((f, i) => {
@@ -617,6 +659,164 @@ function harnessMain(cfg) {
       reset(); LMS.pass = ''; await open('/new/v6.html');
       check(win().ScormReport.passMark() === 70, 'ohne Wert der Lernplattform: 70', win().ScormReport.passMark());
       await close(); LMS.pass = '0.7';
+    });
+
+    await test('17e. Vergleichs-Notizen nach der Abgabe, cmi.mode=review, abgabe-Event und Druck/PDF-Sichtbarkeit', async check => {
+      const $ = s => doc().querySelector(s);
+      reset(); await open('/new/v5.html');
+      const events = [];
+      doc().addEventListener('abgabe', e => events.push(e.detail && e.detail.an));
+      check(noteInputs().length === 5, '5 Aufgaben mit Feldern haben je ein Vergleichs-Notizenfeld (Info-Aufgabe ohne Feld keins)', noteInputs().length);
+      check(win().getComputedStyle(noteInputs()[0].parentNode).display === 'none', 'vor der Abgabe ist .sol-note ausgeblendet');
+      fill(cfg.A5); await sleep(1100);
+      $('#subBtn').click(); $('#subOk').click(); await sleep(100);
+      check(same(events, [true]), 'DOM-Event "abgabe" mit detail.an=true gefeuert', events);
+      const raw0 = LMS.data['cmi.score.raw'], k0 = copy(state().k), i0 = inter();
+      check(win().getComputedStyle(noteInputs()[0].parentNode).display === 'block' && !noteInputs()[0].readOnly && !noteInputs()[0].disabled,
+        'nach der Abgabe ist .sol-note sichtbar und das Notizenfeld frei beschreibbar');
+      check(!noteInputs()[0].parentNode.hasAttribute('data-has-note'), 'leeres Notizenfeld trägt kein data-has-note (wird nicht gedruckt)');
+      noteInputs()[1].value = 'Bei 1.2 hatte ich A statt B gewählt.';
+      noteInputs()[1].dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(1100);
+      check(noteInputs()[1].parentNode.getAttribute('data-has-note') === '1' && !noteInputs()[0].parentNode.hasAttribute('data-has-note'),
+        'nur ausgefülltes Notizenfeld trägt data-has-note="1"');
+      const parsed = JSON.parse(sd());
+      check(parsed.n && parsed.n.a2 === 'Bei 1.2 hatte ich A statt B gewählt.' && !parsed.n.a1,
+        'Vergleichs-Notiz separat unter n in suspend_data gespeichert', parsed.n);
+      check(LMS.data['cmi.score.raw'] === raw0 && same(state().k, k0) && inter() === i0 && LMS.data['cmi.completion_status'] === 'completed',
+        'Punkte, Antworten, Interaktionen und Status bleiben beim Notieren unverändert', [LMS.data['cmi.score.raw'], raw0]);
+      /* PDF-Export: ausgefüllte Notiz erscheint unter "Meine Notizen:", leere nicht */
+      let pdfBytes = null;
+      win().URL.createObjectURL = b => { b.arrayBuffer().then(ab => { pdfBytes = new Uint8Array(ab); }); return 'about:blank'; };
+      win().HTMLAnchorElement.prototype.click = function () {};
+      $('#pdfBtn').click(); await sleep(400);
+      const pdfStr = pdfBytes ? Array.from(pdfBytes).map(c => String.fromCharCode(c)).join('') : '';
+      const countNotiz = (pdfStr.match(/Meine Notizen:/g) || []).length;
+      check(countNotiz === 1 && pdfStr.indexOf('Bei 1.2 hatte ich A statt B') > -1,
+        'PDF enthält "Meine Notizen:" genau einmal (nur für die ausgefüllte Notiz)', countNotiz);
+      await close();
+      /* Erneut öffnen: Notiz wieder da; im Überprüfungsmodus (cmi.mode = review) klarer Warnhinweis */
+      LMS.mode = 'review';
+      await open('/new/v5.html');
+      check(win().ScormReport.mode() === 'review' && /Überprüfungsmodus/.test(info().textContent) && info().className.indexOf('bad') > -1,
+        'cmi.mode=review wird erkannt und als Warnhinweis angezeigt', info().textContent);
+      check(noteInputs()[1].value === 'Bei 1.2 hatte ich A statt B gewählt.', 'Vergleichs-Notiz beim erneuten Öffnen wiederhergestellt');
+      LMS.mode = '';
+      await close();
+    });
+
+    await test('17f. Offline-Ansicht ohne Lernplattform: sessionStorage überlebt Neuladen (F5), inkl. Vergleichs-Notizen', async check => {
+      const savedApi = window.API_1484_11;
+      try {
+        window.API_1484_11 = null;
+        await open('/new/v5.html');
+        check(/Offline-Ansicht/.test(info().textContent) && info().className.indexOf('bad') < 0,
+          'Offline-Hinweis in der Knopfleiste sichtbar', info().textContent);
+        fill(cfg.A5); await sleep(900);
+        doc().querySelector('#subBtn').click(); doc().querySelector('#subOk').click(); await sleep(100);
+        noteInputs()[0].value = 'Offline-Vergleichsnotiz';
+        noteInputs()[0].dispatchEvent(new Event('input', { bubbles: true }));
+        await sleep(900);
+        /* Neuladen im selben Tab/Iframe (sessionStorage bleibt im selben Tab erhalten) */
+        await open('/new/v5.html');
+        check(doc().body.classList.contains('submitted') && same(values(), cfg.A5) && noteInputs()[0].value === 'Offline-Vergleichsnotiz',
+          'nach Neuladen im selben Tab: Eingaben, Abgabe und Vergleichs-Notiz aus sessionStorage wiederhergestellt',
+          [values(), noteInputs()[0].value]);
+        win().sessionStorage.clear();
+      } finally {
+        window.API_1484_11 = savedApi;
+      }
+      await close();
+    });
+
+    await test('17g. Modul-Attribute: data-niveau ohne section.level, data-wertung (uebung/meinung/bearbeitet), Kapitel-Reiter, Prüf-/Reset-Knopf, Cockpit', async check => {
+      const $ = s => doc().querySelector(s), $$ = s => [].slice.call(doc().querySelectorAll(s));
+      const goals = () => Object.keys(LMS.data).filter(k => /^cmi\.objectives\.\d+\.id$/.test(k)).map(k => LMS.data[k]);
+      reset(); await open('/new/v7.html');
+      check(noError(), 'kein roter Fehlerkasten');
+      /* Kapitel-Reiter (#chnav) ab 2 Kapiteln */
+      const tabs = $$('#chnav .ch-tab');
+      check(tabs.length === 3 && tabs[0].textContent === '1 · Grundlagen' && tabs[1].textContent === '2 · Transfer' && tabs[2].textContent === 'Übersicht & Abgabe',
+        'sprechende Kapitel-Reiter inkl. Übersicht & Abgabe', tabs.map(b => b.textContent));
+      /* Punkte & Wertung */
+      const T = $$('main .task');
+      check(same(T.map(t => t.getAttribute('data-pts')), ['Übung · 0 P.', '40 P.', '40 P.', '20 P.']),
+        'Übung zählt 0 P., data-niveau verteilt 40/40/20 ohne section.level', T.map(t => t.getAttribute('data-pts')));
+      /* Prüf- und Zurücksetzen-Knopf an Aufgabe 1.1 */
+      const tWissen = T[1], btnP = tWissen.querySelector('.btn-pruefen'), btnR = tWissen.querySelector('.btn-zurueck'), aus = tWissen.querySelector('.pruef-aus');
+      const in1 = $('#chnav') && doc().querySelector('[data-k="m1-1"]'), in2 = doc().querySelector('[data-k="m1-2"]');
+      in1.value = 'Stahl'; in1.dispatchEvent(new Event('input', { bubbles: true }));
+      btnP.click();
+      check(/Fülle zuerst alle Felder aus/.test(aus.textContent) && in2.classList.contains('pf-offen'),
+        'Prüf-Knopf verlangt vollständiges Ausfüllen und umrandet offene Felder gestrichelt', aus.textContent);
+      in2.value = '99'; in2.dispatchEvent(new Event('input', { bubbles: true }));
+      btnP.click();
+      check(/^1 richtig, 1 falsch\./.test(aus.textContent) && !in1.classList.contains('ok') && !in2.classList.contains('bad'),
+        'Prüf-Knopf nennt nur Trefferzahl ohne Einzelfeld-Farbe', aus.textContent);
+      btnR.click();
+      check(in1.value === '' && in2.value === '' && aus.textContent === '', 'Zurücksetzen-Knopf leert die Aufgabe', [in1.value, in2.value]);
+      /* Alles ausfüllen (Übung bleibt leer!) -> trotzdem 100 Punkte, meinung & bearbeitet zählen voll */
+      in1.value = 'Stahl'; in1.dispatchEvent(new Event('input', { bubbles: true }));
+      in2.value = '42'; in2.dispatchEvent(new Event('input', { bubbles: true }));
+      const inM = doc().querySelector('[data-k="m2-1"]'), inB = doc().querySelector('[data-k="m3-1"]');
+      inM.value = 'Eigene Stellungnahme'; inM.dispatchEvent(new Event('input', { bubbles: true }));
+      inB.value = 'Skizze erstellt'; inB.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(1100);
+      check(tabs[0].classList.contains('done') && tabs[1].classList.contains('done'), 'beide Kapitel-Reiter als erledigt markiert (Übung blockiert nicht)');
+      tabs[2].click();
+      check($('#chResult') && /3 von 3 Aufgaben bearbeitet/.test($('#chResult').textContent), 'Übersichts-Reiter zeigt 3 von 3 bewerteten Aufgaben', $('#chResult') && $('#chResult').textContent);
+      const gIds = goals();
+      check(!gIds.some(id => /Uebung/i.test(id)) && LMS.data['cmi.score.raw'] === '100',
+        'Übung erzeugt kein SCORM-Ziel; meinung + bearbeitet + wissen ergeben 100 P.', [LMS.data['cmi.score.raw'], gIds]);
+      /* Abgabe -> Inline-Lösungen (.feld-loes) sichtbar */
+      $('#subBtn').click();
+      check($('#subOpen').textContent === '', 'offene Übung wird beim Abgeben nicht als fehlend angemahnt', $('#subOpen').textContent);
+      $('#subOk').click(); await sleep(100);
+      check(tWissen.querySelectorAll('.feld-loes').length >= 2, 'Inline-Lösungen (.feld-loes) nach der Abgabe sichtbar', tWissen.querySelectorAll('.feld-loes').length);
+      /* Lehrkraft-Modus -> Didaktik-Cockpit (#lkCockpit) */
+      $('#tglSol').click(); $('#pwIn').value = cfg.pw; $('#pwForm').requestSubmit(); await sleep(100);
+      const cp = $('#lkCockpit');
+      check(cp && /25 Min/.test(cp.textContent) && /I: 1 · II: 1 · III: 1/.test(cp.textContent) && /Tabellenbuch/.test(cp.textContent) && /2020-01/.test(cp.textContent),
+        'Didaktik-Cockpit zeigt Richtzeit, AFB-Verteilung, Material und Aktualitäts-Warnung', cp && cp.textContent);
+      await close();
+    });
+
+    await test('17h. Parallele Lernpfade (data-pfad): gemeinsamer Punkte- und SCORM-Slot, Pfadwechsel in suspend_data gespeichert', async check => {
+      const $ = s => doc().querySelector(s), $$ = s => [].slice.call(doc().querySelectorAll(s));
+      const goals = () => {
+        const o = {};
+        Object.keys(LMS.data).forEach(k => {
+          const m = /^cmi\.objectives\.(\d+)\.id$/.exec(k); if (!m) return;
+          const p = 'cmi.objectives.' + m[1] + '.';
+          o[LMS.data[k]] = LMS.data[p + 'score.raw'] + '/' + LMS.data[p + 'score.max'];
+        });
+        return o;
+      };
+      reset(); await open('/new/v8.html');
+      check(noError(), 'kein roter Fehlerkasten');
+      const T = $$('main .task'), pBtns = $$('.pfad-wahl .pfad-btn');
+      check(pBtns.length === 3 && pBtns[0].textContent === 'Fall A: Welle' && pBtns[1].textContent === 'Fall B: Nabe',
+        'Pfad-Umschalter mit sprechenden Titeln gerendert', pBtns.map(b => b.textContent));
+      check(same(T.map(t => t.getAttribute('data-pts')), ['40 P.', '40 P.', 'anderer Pfad', '20 P.']),
+        'Standardpfad A aktiv: Summe der aktiven Aufgaben exakt 100 P. (40 + 40 + 20)', T.map(t => t.getAttribute('data-pts')));
+      /* Wechsel auf Pfad B */
+      pBtns[1].click();
+      check(same(T.map(t => t.getAttribute('data-pts')), ['40 P.', 'anderer Pfad', '40 P.', '20 P.']) && T[1].hasAttribute('data-pfad-aus') && !T[2].hasAttribute('data-pfad-aus'),
+        'Wechsel auf Pfad B schaltet Punkte und Sichtbarkeit um', T.map(t => t.getAttribute('data-pts')));
+      const f1 = doc().querySelector('[data-k="p1-1"]'), fb = doc().querySelector('[data-k="pb-1"]'), f3 = doc().querySelector('[data-k="p3-1"]');
+      f1.value = 'Basis'; f1.dispatchEvent(new Event('input', { bubbles: true }));
+      fb.value = 'Nabe'; fb.dispatchEvent(new Event('input', { bubbles: true }));
+      f3.value = 'Top'; f3.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(1100);
+      check(state() && state().p && state().p.akten === 'b', 'gewählter Pfad in suspend_data unter s.p gespeichert', state());
+      check(LMS.data['cmi.score.raw'] === '100', 'Pfad B vollständig richtig ergibt 100 Punkte', LMS.data['cmi.score.raw']);
+      const g = goals();
+      check(g['2-Pruefungsniveau_40P'] === '40/40' && Object.keys(g).length === 7,
+        'ein gemeinsames SCORM-Ziel für den Wahlpfad-Slot (PRIMARYOBJ + 3 Niveaus + 3 Aufgaben = 7)', g);
+      await close(); await open('/new/v8.html');
+      check($$('.pfad-wahl .pfad-btn')[1].getAttribute('aria-pressed') === 'true' && doc().querySelector('[data-k="pb-1"]').value === 'Nabe' && LMS.data['cmi.score.raw'] === '100',
+        'nach erneutem Öffnen bleibt Pfad B samt Eingaben und 100 Punkten aktiv', [LMS.data['cmi.score.raw'], state()]);
+      await close();
     });
 
     await test('18. Fake-Moodle hat in keinem Test einen Wert abgelehnt (Ziele, Kennungen, Zahlenformat)', async check => {

@@ -31,7 +31,7 @@ In der Datei genau eine Kategorie, ein `<question type="category">`-Block: `$cou
 Regeln:
 - Typen mischen: Multiple Choice (`multichoice`), Wahr/Falsch (`truefalse`), Kurzantwort (`shortanswer`),
   Zuordnung (`matching`), numerisch (`numerical`), Lückentext (`multianswer`), Lücken auswählen (`gapselect`)
-  und Drag and Drop in Lücken (`ddwtos`), wo es passt. Fachregel beachten (`faecher.md`): in PuG keine Wahr/Falsch-Fragen.
+  und Drag and Drop in Lücken (`ddwtos`), wo es passt. Fach- und Abteilungsregeln beachten (`faecher.md`).
 - Keine Freitext-Fragen (`essay`, `aitext`): Das Ergebnis steht nicht sofort fest, moodle-test baut sie nicht ein. Wünscht die Lehrkraft sie ausdrücklich, das sagen (Format im Spickzettel).
 - Jede Frage bekommt als `<name>` nur ein kurzes Thema, z. B. `Lichtenergie`: ohne laufende Nummer und ohne Kürzel (nicht `E03 Lichtenergie`, nicht `F02 T1 …`). Eine Übersichtstabelle in der Anleitung nennt die Fragen mit diesem Namen.
 - **Jede Antwort bekommt eine Rückmeldung** in einem eigenen `<feedback>`. Die Rückmeldung bei falschen Antworten erklärt

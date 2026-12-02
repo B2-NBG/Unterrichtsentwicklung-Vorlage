@@ -22,7 +22,9 @@ Notizbücher und eine Zustellung aller Pakete nach jedem Push.
 - eine Moodle-Lernplattform (eigene Instanz der Schule oder die Plattform eures Landes).
 
 ## Allein in fünf Schritten
-1. **Eigenes Repo anlegen:** oben auf „Use this template“ → „Create a new repository“, Sichtbarkeit **Private**.
+1. **Eigenes Repo anlegen:** oben auf „Use this template“ → „Create a new repository“, Sichtbarkeit **Private**. Unter
+   **Settings → Actions → General → Workflow permissions** einmalig **Read and write permissions** wählen und speichern
+   (damit GitHub das Handbuch automatisch aktualisieren darf).
 2. **Holen und öffnen:** In VS Code „Repository klonen“, einen Ordner außerhalb von OneDrive wählen, öffnen und ihm
    vertrauen.
 3. **Schulprofil einrichten:** Der KI sagen: „Richte mein Schulprofil ein.“ Sie fragt im Dialog nach Schulart

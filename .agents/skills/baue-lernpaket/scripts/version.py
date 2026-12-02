@@ -146,14 +146,18 @@ def pflegen(file, aenderung='', major=False):
                 entries.append({'Ma': int(e.group(1)), 'Mi': int(e.group(2)), 'Datum': e.group(3),
                                 'Commit': e.group(4), 'Text': e.group(5).strip()})
 
-    # 2. "Commit folgt" nachtragen: der Commit, der die Zeile so eingecheckt hat (ältester Treffer)
+    # 2. "Commit folgt" nachtragen: der Commit, der die Zeile so eingecheckt hat (ältester Treffer, auch über Ordner-Umbenennung)
     for e in entries:
         if e['Commit'] != 'folgt':
             continue
-        code, out = _git(d, ['log', '--reverse', '--format=%h', '-S',
-                             'V%d.%d | %s | Commit folgt' % (e['Ma'], e['Mi'], e['Datum']), '--', leaf])
+        such = 'V%d.%d | %s | Commit folgt' % (e['Ma'], e['Mi'], e['Datum'])
+        code, out = _git(d, ['log', '--reverse', '--format=%h', '-S', such, '--', leaf])
         if code == 0 and out.strip():
             e['Commit'] = out.strip().split('\n')[0].strip()
+        else:
+            code, out = _git(d, ['log', '--follow', '--format=%h', '-S', such, '--', leaf])
+            if code == 0 and out.strip():
+                e['Commit'] = out.strip().split('\n')[-1].strip()
 
     # 3. Stand bestimmen: neu (noch keine Liste), offen (neueste Zeile noch nicht committet) oder fertig (committet)
     top = entries[0] if entries else None
@@ -164,8 +168,24 @@ def pflegen(file, aenderung='', major=False):
     elif top:
         base = top
     base_html = None
+    base_alt_dir = None
     if base and base['Commit'] != 'folgt':
         code, out = _git(d, ['show', base['Commit'] + ':./' + leaf])
+        if code != 0:   # Themenordner umbenannt (z. B. LF1 -> LF1-FT): historische Pfade über --follow prüfen
+            rc_top, repo_root = _git(d, ['rev-parse', '--show-toplevel'])
+            rc_p, pfad_liste = _git(d, ['log', '--follow', '--format=', '--name-only', '--', leaf])
+            if rc_top == 0 and rc_p == 0 and repo_root.strip() and pfad_liste.strip():
+                gesehen = set()
+                for kandidat in pfad_liste.splitlines():
+                    kandidat = kandidat.strip()
+                    if not kandidat or kandidat in gesehen:
+                        continue
+                    gesehen.add(kandidat)
+                    c_k, o_k = _git(repo_root.strip(), ['show', base['Commit'] + ':' + kandidat])
+                    if c_k == 0:
+                        code, out = 0, o_k
+                        base_alt_dir = (repo_root.strip(), os.path.dirname(kandidat).replace('\\', '/'))
+                        break
         if code == 0:
             base_html = out.lstrip('﻿')
     haupt = bool(major)
@@ -192,7 +212,14 @@ def pflegen(file, aenderung='', major=False):
     else:
         changed = base_html is None or _strip(html) != _strip(base_html)
         if not changed:
-            dc, _ = _git(d, ['diff', '--quiet', top['Commit'], '--', '.', ':(exclude)' + leaf])
+            if base_alt_dir:
+                repo_root, alt_dir = base_alt_dir
+                akt_dir = os.path.relpath(d, repo_root).replace('\\', '/')
+                dc_t, _ = _git(repo_root, ['diff', '--quiet', top['Commit'] + ':' + alt_dir, 'HEAD:' + akt_dir, '--', ':(exclude)' + leaf])
+                dc_w, _ = _git(d, ['diff', '--quiet', 'HEAD', '--', '.', ':(exclude)' + leaf])
+                dc = 1 if (dc_t == 1 or dc_w == 1) else 0
+            else:
+                dc, _ = _git(d, ['diff', '--quiet', top['Commit'], '--', '.', ':(exclude)' + leaf])
             _, uo = _git(d, ['ls-files', '--others', '--exclude-standard', '--', '.'])
             changed = dc == 1 or bool(uo.strip()) or _kern_geaendert(html, d, top['Commit'])
         if text and text not in top['Text']:

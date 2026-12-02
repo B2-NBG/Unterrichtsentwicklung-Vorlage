@@ -1,17 +1,18 @@
 # Bauen und zustellen: Nach jedem Push auf main prüft GitHub die Änderungen, erneuert Handbuch und Test-Vorschau (und
-# committet sie), baut Lernpakete und Kurse aus ihren Quellen und schickt alles an den Flow (Power Automate), der es in
-# den Teamordner FREIGABE-SYNC legt. Ersetzt die früheren Git-Hooks: Kein Rechner kopiert oder erneuert selbst.
-# Ist die Prüfung rot, wird nichts zugestellt. Verglichen wird mit dem letzten grünen Lauf nach einem Push: Was ein
-# roter Lauf nicht zugestellt hat, holt der nächste grüne nach.
-# Von Hand: Actions > "Bauen und zustellen" > Run workflow (Themenordner, Test-Ordner, Kurs, Kurse, Handbuch oder "alle").
-# Schutz (wer was darf, Freigabe, Zurückhalten, Lauf von Hand): .agents/gemeinsam/regeln/schutz-admin.md. Der Workflow liefert dafür UNTERRICHT_PUSHES, TEAM_TOKEN und zurueckgehalten.txt.
-# Vor dem Push sperrt GitHub selbst (Rulesets aus schutz.txt, auch diese Datei): Der Schritt "Rulesets passen zu
-# schutz.txt?" (schutz-github.py --pruefen, liest mit dem GITHUB_TOKEN) hält alles an, wenn sie fehlen oder abweichen.
-# Secrets liegen im Environment "zustellung", das nur main nutzen darf (ein Lauf von einem anderen Branch bekommt sie
-# nicht): FLOW_URL, FLOW_SCHLUESSEL (Flow), UNTERRICHT_LINKSEITE (Download-Links für den Kursbau), TEAM_APP_ID, TEAM_APP_KEY
-# (GitHub-App der Organisation, liest nur die Mitglieder der Teams: Werkzeugschutz und Abteilungsschutz in pruefen.py).
-# Einstellung: Settings > Actions > General > Workflow permissions: "Read and write" (für den Commit des Handbuchs).
-# Pushes mit dem GITHUB_TOKEN lösen keinen neuen Lauf aus: Der Commit des Handbuchs erzeugt keine Schleife.
+# committet sie), baut Lernpakete und Kurse aus ihren Quellen und stellt sie zu (in den Teamordner FREIGABE-SYNC über Power
+# Automate oder als Download-Artefakt).
+# Zwei-Job-Aufbau:
+#   - Job 1 ("vorbereiten", ohne Environment): liest das Schulprofil und den letzten Zustell-Stand. Im Einzelbetrieb
+#     (Schutz "aus" und Zustellung "download") erledigt Job 1 alles direkt ohne Environment – so läuft die öffentliche
+#     Vorlage in privaten Repos im kostenlosen GitHub-Tarif ohne Umbau.
+#   - Job 2 ("zustellen", mit Environment "zustellung"): übernimmt bei Schutz "teams" oder Zustellung "power-automate".
+# Fehlerisolierung & ruhiges Kollegium:
+#   - Bereichsfehler in Unterricht/ und Notizen/ (Abteilungs-/Notizschutz, vergessene Version, Steckbrief, Kursplan, Test-XML,
+#     loesung-hash, Dateigröße) halten nur den betroffenen Ordner/Kurs an; alles andere wird zugestellt.
+#   - Das Artefakt "zustellung-stand" merkt sich zugestellt_bis und offene Rückhalte, damit Folge-Pushes gesunde Pakete
+#     nicht erneut bauen. Rot (Exit 1) wird nur der Lauf, dessen Push einen Fehler verursacht/berührt hat; unbeteiligte
+#     Folge-Pushes bleiben grün mit Warnhinweis.
+# Schutz, Freigabe, Lauf von Hand: .agents/gemeinsam/regeln/schutz-admin.md und einrichtung-admin.md.
 name: Bauen und zustellen
 
 on:
@@ -27,6 +28,10 @@ on:
         description: 'Probe: unter Pakete/_Pilot/, Kurse/_Pilot/ oder Tests/_Pilot/ ablegen (nichts in der Lernplattform wird berührt)'
         type: boolean
         default: false
+      zurueckgehaltenes_freigeben:
+        description: 'Auch aktuell zurückgehaltene Ordner/Kurse ausdrücklich mit freigeben und zustellen (nur nach Prüfung durch Werkzeug-Verantwortliche)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +42,276 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  vorbereiten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      braucht_umgebung: ${{ steps.profil.outputs.braucht_umgebung }}
+      schutz: ${{ steps.profil.outputs.schutz }}
+      zustellung: ${{ steps.profil.outputs.zustellung }}
+      seit_offen: ${{ steps.basis.outputs.seit_offen }}
+      zugestellt_bis: ${{ steps.basis.outputs.zugestellt_bis }}
+      pushes: ${{ steps.basis.outputs.pushes }}
+      vorher_zurueck_b64: ${{ steps.basis.outputs.vorher_zurueck_b64 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Bei Wiederholung (Re-run) aktuellen Stand von main übernehmen
+        if: github.event_name == 'push' && github.run_attempt > 1
+        run: |
+          if git merge-base --is-ancestor HEAD origin/main && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "Re-run eines älteren Laufs: wechsle auf aktuellen origin/main ($(git rev-parse --short origin/main))."
+            git checkout -B main origin/main
+          fi
+
+      - name: Zustell-Stand und Vergleichsbasis ermitteln
+        id: basis
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VORHER: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import base64, io, json, os, subprocess, sys, zipfile
+
+          repo = os.environ['GITHUB_REPOSITORY']
+          event = os.environ['GITHUB_EVENT_NAME']
+          run_nr = int(os.environ.get('GITHUB_RUN_NUMBER', '0'))
+          vorher = os.environ.get('VORHER', '').strip()
+          out_pfad = os.environ['GITHUB_OUTPUT']
+          tmp = os.environ['RUNNER_TEMP']
+
+          def sh(*args):
+              r = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+              return r.returncode, r.stdout.strip()
+
+          def stopp(msg):
+              print(f"::error::{msg} Es wird nichts zugestellt. Lösung: den Lauf wiederholen (Re-run jobs). "
+                    "Gibt es unter den 100 neuesten Läufen keinen grünen, hilft ein Lauf von Hand der Werkzeug-Verantwortlichen.")
+              sys.exit(1)
+
+          def gueltig(sha):
+              return bool(sha) and set(sha) != {'0'} and sh('git', 'cat-file', '-e', f'{sha}^{{commit}}')[0] == 0
+
+          # 1. Versuche jüngstes Artefakt "zustellung-stand" zu lesen
+          stand = None
+          rc, art_json = sh('gh', 'api', f'repos/{repo}/actions/artifacts?name=zustellung-stand&per_page=10')
+          if rc == 0 and art_json:
+              try:
+                  daten = json.loads(art_json)
+                  for a in daten.get('artifacts') or []:
+                      if a.get('expired'):
+                          continue
+                      wr = a.get('workflow_run') or {}
+                      if wr.get('head_branch') and wr.get('head_branch') != 'main':
+                          continue
+                      z_rc = subprocess.run(['gh', 'api', f"repos/{repo}/actions/artifacts/{a['id']}/zip"],
+                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                      if z_rc.returncode == 0 and z_rc.stdout:
+                          with zipfile.ZipFile(io.BytesIO(z_rc.stdout)) as zf:
+                              if 'zustellung-stand.json' in zf.namelist():
+                                  stand = json.loads(zf.read('zustellung-stand.json').decode('utf-8'))
+                                  break
+              except Exception:
+                  stand = None
+
+          wurzel = sh('git', 'rev-list', '--max-parents=0', 'HEAD')[1].splitlines()[-1]
+          vorher_zurueck = []
+          pushes_liste = []
+
+          if stand and gueltig(stand.get('seit_offen', '')) and gueltig(stand.get('zugestellt_bis', '')):
+              seit_offen = stand['seit_offen']
+              zugestellt_bis = stand['zugestellt_bis']
+              vorher_zurueck = [z for z in (stand.get('zurueckgehalten') or []) if z]
+              if not vorher_zurueck:
+                  seit_offen = zugestellt_bis
+              else:
+                  pushes_liste = [x for x in (stand.get('pushes') or '').split() if ':' in x]
+              # Läufe zwischen zugestellt_bis und diesem Lauf ergänzen (z. B. wenn zwischendurch ein Lauf rot abbrach)
+              if event == 'push':
+                  rc, runs_raw = sh('gh', 'api', f'repos/{repo}/actions/workflows/paket-zustellen.yml/runs?branch=main&event=push&per_page=100')
+                  if rc != 0:
+                      stopp('GitHub hat die früheren Läufe nicht geliefert.')
+                  runs = json.loads(runs_raw).get('workflow_runs') or []
+                  bekannt = {x.split(':', 1)[0] for x in pushes_liste}
+                  neu_p = []
+                  for r in reversed([w for w in runs if w.get('run_number', 0) < run_nr]):
+                      sha = r.get('head_sha', '')
+                      actor = ((r.get('actor') or {}).get('login') or '').strip()
+                      if not sha or not actor or sha in bekannt:
+                          continue
+                      if sh('git', 'merge-base', '--is-ancestor', sha, seit_offen)[0] == 0:
+                          continue
+                      neu_p.append(f'{sha}:{actor}')
+                  pushes_liste += neu_p
+          else:
+              # Fallback ohne Artefakt: letzter grüner Push-Lauf (wie bisher)
+              rc, basis = sh('gh', 'run', 'list', '--workflow', 'paket-zustellen.yml', '--branch', 'main',
+                             '--event', 'push', '--status', 'success', '--limit', '1', '--json', 'headSha', '--jq', '.[0].headSha // ""')
+              if rc != 0:
+                  stopp('GitHub hat den letzten grünen Lauf nicht geliefert.')
+              if not basis:
+                  basis = wurzel
+              elif not gueltig(basis):
+                  basis = vorher if gueltig(vorher) else wurzel
+              seit_offen = zugestellt_bis = basis
+              if event == 'push':
+                  jq = (f'.total_count as $n | (.workflow_runs | length) as $l | '
+                        f'[.workflow_runs[] | select(.run_number < {run_nr})] | '
+                        f'(map(.conclusion) | index("success")) as $i | '
+                        f'if $i == null and $n > $l then error("unvollständig") '
+                        f'else .[0:($i // length)] | reverse | map(.head_sha + ":" + .actor.login) | join(" ") end')
+                  rc, p_str = sh('gh', 'api', f'repos/{repo}/actions/workflows/paket-zustellen.yml/runs?branch=main&event=push&per_page=100', '--jq', jq)
+                  if rc != 0:
+                      stopp('GitHub hat die früheren Läufe nicht vollständig geliefert (wer was gepusht hat).')
+                  pushes_liste = [x for x in p_str.split() if ':' in x]
+
+          vz_pfad = os.path.join(tmp, 'vorher-zurueck.txt')
+          with open(vz_pfad, 'w', encoding='utf-8', newline='\n') as f:
+              f.write(''.join(z + '\n' for z in vorher_zurueck))
+          vz_b64 = base64.b64encode('\n'.join(vorher_zurueck).encode('utf-8')).decode('ascii')
+          pushes_str = ' '.join(pushes_liste)
+          print(f'Prüfbasis (seit_offen): {seit_offen}, zuletzt zugestellt bis: {zugestellt_bis}')
+          print(f'Vorher zurückgehalten: {vorher_zurueck or "nichts"}')
+          with open(out_pfad, 'a', encoding='utf-8') as out:
+              out.write(f'seit_offen={seit_offen}\nzugestellt_bis={zugestellt_bis}\n')
+              out.write(f'pushes={pushes_str}\nvorher_zurueck_b64={vz_b64}\n')
+          PY
+
+      - name: Schulprofil (Schutz und Zustellung)
+        id: profil
+        env:
+          SEIT: ${{ steps.basis.outputs.seit_offen }}
+        run: |
+          schutz=$(git show "${SEIT:-HEAD}:.agents/gemeinsam/data/schule.txt" 2>/dev/null | python3 -c "
+          import sys; sys.path.insert(0, '.agents/gemeinsam/scripts'); import profil
+          w = [v for k, v, _ in profil.zerlegen(sys.stdin.read()) if k == 'Schutz']
+          print('aus' if w and w[0][:1] == ['aus'] else 'teams')" 2>/dev/null) || schutz=teams
+          [ "$schutz" = aus ] || schutz=teams
+          zustellung=$(python3 .agents/gemeinsam/scripts/profil.py --wert Zustellung)
+          zustellung=${zustellung:-power-automate}
+          if [ "$schutz" = aus ] && [ "$zustellung" = download ]; then braucht=nein; else braucht=ja; fi
+          echo "Schutz: $schutz, Zustellung: $zustellung, Environment nötig: $braucht"
+          echo "schutz=$schutz" >> "$GITHUB_OUTPUT"
+          echo "zustellung=$zustellung" >> "$GITHUB_OUTPUT"
+          echo "braucht_umgebung=$braucht" >> "$GITHUB_OUTPUT"
+
+      # --- Einzelbetrieb (Schutz == 'aus' und Zustellung == 'download'): läuft direkt hier ohne Environment ---
+      - name: Von Hand prüfen (Einzelbetrieb)
+        if: steps.profil.outputs.braucht_umgebung == 'nein' && github.event_name == 'workflow_dispatch'
+        env:
+          FREIGEBEN: ${{ inputs.zurueckgehaltenes_freigeben }}
+          SEIT_OFFEN: ${{ steps.basis.outputs.seit_offen }}
+        run: |
+          python3 .agents/gemeinsam/scripts/pruefen.py --von-hand
+          : > "$RUNNER_TEMP/zurueckgehalten.txt"
+          if [ "$FREIGEBEN" != "true" ]; then
+            python3 .agents/gemeinsam/scripts/kette-pruefen.py
+            if [ "$(git rev-parse "$SEIT_OFFEN")" != "$(git rev-parse HEAD)" ]; then
+              python3 .agents/gemeinsam/scripts/pruefen.py --seit "$SEIT_OFFEN" --zurueckhalten "$RUNNER_TEMP/zurueckgehalten.txt"
+            fi
+          fi
+
+      - name: Prüfen, Handbuch und Vorschau erneuern (Einzelbetrieb)
+        if: steps.profil.outputs.braucht_umgebung == 'nein' && github.event_name == 'push'
+        run: |
+          python3 .agents/gemeinsam/scripts/pruefen.py --seit "${{ steps.basis.outputs.seit_offen }}" --erneuern \
+            --zurueckhalten "$RUNNER_TEMP/zurueckgehalten.txt" \
+            --aktueller-push "${{ github.event.before }}..${{ github.sha }}"
+
+      - name: Erneuertes committen (Einzelbetrieb)
+        if: steps.profil.outputs.braucht_umgebung == 'nein' && github.event_name == 'push'
+        env:
+          SEIT: ${{ steps.basis.outputs.seit_offen }}
+          AKT: "${{ github.event.before }}..${{ github.sha }}"
+        run: |
+          vormerken() {
+            git add -A -- '#Handbuch.html'
+            python3 -c "
+          import os, subprocess
+          z = {x.strip() for x in open(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt', encoding='utf-8') if x.strip()} if os.path.isfile(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt') else set()
+          r = subprocess.run(['git', 'ls-files', '-z', '-m', '-d', '-o', '--exclude-standard', '--', ':(glob)Unterricht/**/Vorschau.html'], stdout=subprocess.PIPE)
+          pfade = [p for p in r.stdout.decode('utf-8').split('\0') if p and not any(p == h or (h.endswith('/') and p.startswith(h)) for h in z)]
+          if pfade: subprocess.run(['git', 'add', '-A', '--'] + pfade, check=True)
+          "
+          }
+          vormerken
+          if git diff --cached --quiet; then echo "Nichts zu committen."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Automatisch: Handbuch und Vorschau erneuert [intern]"
+          for i in 1 2 3; do
+            if git pull --rebase --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git reset --quiet --hard origin/main
+            python3 .agents/gemeinsam/scripts/pruefen.py --seit "$SEIT" --erneuern --zurueckhalten "$RUNNER_TEMP/zurueckgehalten.txt" --aktueller-push "$AKT" || exit 1
+            vormerken
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -qm "Automatisch: Handbuch und Vorschau erneuert [intern]"
+          done
+          echo "::error::Handbuch und Vorschau konnten nicht nach main gepusht werden. Lauf wiederholen (Re-run jobs)."
+          exit 1
+
+      - name: Bauen für den Download (Einzelbetrieb)
+        if: steps.profil.outputs.braucht_umgebung == 'nein'
+        env:
+          WAS: ${{ inputs.was }}
+          PROBE: ${{ inputs.probe }}
+          FREIGEBEN: ${{ inputs.zurueckgehaltenes_freigeben }}
+          SEIT_ZUGESTELLT: ${{ steps.basis.outputs.zugestellt_bis }}
+          SEIT_OFFEN: ${{ steps.basis.outputs.seit_offen }}
+        run: |
+          set -f
+          skript=.agents/skills/baue-lernpaket/scripts/paket-zustellen.py
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python3 "$skript" --ausgabe "$RUNNER_TEMP/pakete" --seit "$SEIT_ZUGESTELLT" \
+              --vorher-zurueck "$RUNNER_TEMP/vorher-zurueck.txt" --ohne "$RUNNER_TEMP/zurueckgehalten.txt"
+          else
+            if [ "$PROBE" = "true" ]; then probe=--probe; else probe=; fi
+            if [ "$FREIGEBEN" = "true" ]; then ohne=; else ohne="--ohne $RUNNER_TEMP/zurueckgehalten.txt"; fi
+            python3 "$skript" --ausgabe "$RUNNER_TEMP/pakete" $probe $ohne $WAS
+          fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          tmp = os.environ['RUNNER_TEMP']
+          kopf = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          z_pfad = os.path.join(tmp, 'zurueckgehalten.txt')
+          zurueck = sorted({x.strip() for x in open(z_pfad, encoding='utf-8') if x.strip()}) if os.path.isfile(z_pfad) else []
+          if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch' and os.environ.get('PROBE') == 'true':
+              sys.exit(0) if 'sys' in globals() else None
+          else:
+              stand_dir = os.path.join(tmp, 'stand')
+              os.makedirs(stand_dir, exist_ok=True)
+              seit_neu = os.environ['SEIT_OFFEN'] if zurueck else kopf
+              with open(os.path.join(stand_dir, 'zustellung-stand.json'), 'w', encoding='utf-8') as f:
+                  json.dump({'zugestellt_bis': kopf, 'seit_offen': seit_neu, 'zurueckgehalten': zurueck, 'pushes': ''}, f)
+          PY
+
+      - name: Pakete zum Herunterladen (Einzelbetrieb)
+        if: always() && steps.profil.outputs.braucht_umgebung == 'nein'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: Pakete-${{ github.run_number }}
+          path: ${{ runner.temp }}/pakete
+          if-no-files-found: ignore
+
+      - name: Zustell-Stand merken (Einzelbetrieb)
+        if: always() && steps.profil.outputs.braucht_umgebung == 'nein'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: zustellung-stand
+          path: ${{ runner.temp }}/stand/zustellung-stand.json
+          if-no-files-found: ignore
+          overwrite: true
+
+      - name: Zurückgehalten? (Einzelbetrieb)
+        if: steps.profil.outputs.braucht_umgebung == 'nein' && github.event_name == 'push'
+        run: python3 .agents/gemeinsam/scripts/pruefen.py --abschluss-zurueckgehalten "$RUNNER_TEMP/zurueckgehalten.txt" --aktueller-push "${{ github.event.before }}..${{ github.sha }}"
+
   zustellen:
+    needs: vorbereiten
+    if: needs.vorbereiten.outputs.braucht_umgebung == 'ja'
     runs-on: ubuntu-latest
     environment: zustellung
     timeout-minutes: 30
@@ -46,53 +320,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Seit wann? (letzter grüner Lauf nach einem Push)
-        if: github.event_name == 'push'
-        id: basis
+      - name: Vorherigen Stand übernehmen
         env:
-          GH_TOKEN: ${{ github.token }}
-          VORHER: ${{ github.event.before }}
+          VZ_B64: ${{ needs.vorbereiten.outputs.vorher_zurueck_b64 }}
         run: |
-          # Fail-closed: Liest GitHub die früheren Läufe nicht (vollständig), wird der Lauf rot, statt Pushes falsch zuzuordnen.
-          stopp() { echo "::error::$1 Es wird nichts zugestellt. Lösung: den Lauf wiederholen (Re-run jobs). Gibt es unter den 100 neuesten Läufen keinen grünen, hilft nur ein Lauf von Hand der Werkzeug-Verantwortlichen."; exit 1; }
-          basis=$(gh run list --workflow paket-zustellen.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""') \
-            || stopp "GitHub hat den letzten grünen Lauf nicht geliefert."
-          # Noch nie grün (neues Repo, auch nach roten Läufen): mit dem ersten Commit vergleichen, nie mit einem roten Push.
-          # Davor galt nie ein Schutz. Grüner Lauf auf einem unbekannten Commit: mit dem Stand vor diesem Push.
-          wurzel=$(git rev-list --max-parents=0 HEAD | tail -n 1)
-          if [ -z "$basis" ]; then basis="$wurzel"
-          elif ! git cat-file -e "$basis^{commit}" 2>/dev/null; then basis="$VORHER"; fi
-          if ! git cat-file -e "$basis^{commit}" 2>/dev/null; then basis="$wurzel"; fi
-          echo "Verglichen wird mit $basis"
-          echo "seit=$basis" >> "$GITHUB_OUTPUT"
-          # Pushes seit dem letzten grünen Lauf, älteste zuerst: "<Commit>:<wer gepusht hat>" (für den Schutz in pruefen.py).
-          # Kein grüner Lauf unter den 100 neuesten, obwohl es mehr gibt: Die Liste wäre unvollständig, also rot.
-          pushes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/paket-zustellen.yml/runs?branch=main&event=push&per_page=100" --jq '.total_count as $n | (.workflow_runs | length) as $l | [.workflow_runs[] | select(.run_number < '"$GITHUB_RUN_NUMBER"')] | (map(.conclusion) | index("success")) as $i | if $i == null and $n > $l then error("unvollständig") else .[0:($i // length)] | reverse | map(.head_sha + ":" + .actor.login) | join(" ") end') \
-            || stopp "GitHub hat die früheren Läufe nicht vollständig geliefert (wer was gepusht hat), der Schutz kann sie nicht zuordnen."
-          echo "Frühere Pushes seit dem letzten grünen Lauf: ${pushes:-keine}"
-          echo "pushes=$pushes" >> "$GITHUB_OUTPUT"
-
-      # Schulprofil (schule.txt): Schutz "teams" oder "aus" (eine Lehrkraft allein), Zustellung "power-automate" oder
-      # "download". Den Schutz in der Fassung des letzten grünen Laufs (wie schutz.txt): Ein Push kann ihn nicht für sich
-      # selbst abschalten. Im Zweifel (kein Profil, unlesbar) gilt er.
-      - name: Schulprofil (Schutz und Zustellung)
-        id: profil
-        env:
-          SEIT: ${{ steps.basis.outputs.seit }}
-        run: |
-          schutz=$(git show "${SEIT:-HEAD}:.agents/gemeinsam/data/schule.txt" 2>/dev/null | python3 -c "
-          import sys; sys.path.insert(0, '.agents/gemeinsam/scripts'); import profil
-          w = [v for k, v, _ in profil.zerlegen(sys.stdin.read()) if k == 'Schutz']
-          print('aus' if w and w[0][:1] == ['aus'] else 'teams')" 2>/dev/null) || schutz=teams
-          [ "$schutz" = aus ] || schutz=teams
-          zustellung=$(python3 .agents/gemeinsam/scripts/profil.py --wert Zustellung)
-          echo "Schutz: $schutz, Zustellung: ${zustellung:-power-automate}"
-          echo "schutz=$schutz" >> "$GITHUB_OUTPUT"
-          echo "zustellung=${zustellung:-power-automate}" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = push ] && [ "${{ github.run_attempt }}" -gt 1 ]; then
+            if git merge-base --is-ancestor HEAD origin/main && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+              git checkout -B main origin/main
+            fi
+          fi
+          python3 -c "import base64, os; d = base64.b64decode(os.environ.get('VZ_B64', '')).decode('utf-8'); open(os.environ['RUNNER_TEMP'] + '/vorher-zurueck.txt', 'w', encoding='utf-8').write(d + ('\n' if d else ''))"
 
       # Zugang zum Lesen der Teams. Scheitert er (Secrets fehlen, App entfernt), meldet pruefen.py den Fehler verständlich.
       - name: Zugang zu den Teams (GitHub-App)
-        if: steps.profil.outputs.schutz == 'teams'
+        if: needs.vorbereiten.outputs.schutz == 'teams'
         id: teams
         continue-on-error: true
         uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547   # v1.12.0
@@ -103,33 +344,58 @@ jobs:
 
       # Sperrt GitHub, was laut schutz.txt gesperrt sein soll? Sonst nichts zustellen (auch ohne Zugang: rot).
       - name: Rulesets passen zu schutz.txt?
-        if: steps.profil.outputs.schutz == 'teams'
+        if: needs.vorbereiten.outputs.schutz == 'teams'
         env:
           SCHUTZ_TOKEN: ${{ github.token }}
         run: python3 .agents/gemeinsam/scripts/schutz-github.py --pruefen
 
-      - name: Von Hand nur für Werkzeug-Verantwortliche
+      - name: Von Hand nur für Werkzeug-Verantwortliche (mit Vorprüfung)
         if: github.event_name == 'workflow_dispatch'
         env:
           TEAM_TOKEN: ${{ steps.teams.outputs.token }}
-        run: python3 .agents/gemeinsam/scripts/pruefen.py --von-hand
+          UNTERRICHT_PUSHES: ${{ needs.vorbereiten.outputs.pushes }}
+          SEIT_OFFEN: ${{ needs.vorbereiten.outputs.seit_offen }}
+          FREIGEBEN: ${{ inputs.zurueckgehaltenes_freigeben }}
+        run: |
+          python3 .agents/gemeinsam/scripts/pruefen.py --von-hand
+          : > "$RUNNER_TEMP/zurueckgehalten.txt"
+          if [ "$FREIGEBEN" = "true" ]; then
+            echo "Hinweis: 'zurueckgehaltenes_freigeben' ist aktiv – auch bisher zurückgehaltene Pfade werden mit zugestellt."
+          else
+            python3 .agents/gemeinsam/scripts/kette-pruefen.py
+            if [ "$(git rev-parse "$SEIT_OFFEN")" != "$(git rev-parse HEAD)" ]; then
+              python3 .agents/gemeinsam/scripts/pruefen.py --seit "$SEIT_OFFEN" --zurueckhalten "$RUNNER_TEMP/zurueckgehalten.txt"
+            fi
+          fi
 
       - name: Prüfen, Handbuch und Vorschau erneuern
         if: github.event_name == 'push'
         env:
           TEAM_TOKEN: ${{ steps.teams.outputs.token }}
-          UNTERRICHT_PUSHES: ${{ steps.basis.outputs.pushes }}
-        run: python3 .agents/gemeinsam/scripts/pruefen.py --seit "${{ steps.basis.outputs.seit }}" --erneuern --zurueckhalten "$RUNNER_TEMP/zurueckgehalten.txt"
+          UNTERRICHT_PUSHES: ${{ needs.vorbereiten.outputs.pushes }}
+        run: |
+          python3 .agents/gemeinsam/scripts/pruefen.py --seit "${{ needs.vorbereiten.outputs.seit_offen }}" --erneuern \
+            --zurueckhalten "$RUNNER_TEMP/zurueckgehalten.txt" \
+            --aktueller-push "${{ github.event.before }}..${{ github.sha }}"
 
       - name: Erneuertes committen
         if: github.event_name == 'push'
         env:
-          SEIT: ${{ steps.basis.outputs.seit }}
+          SEIT: ${{ needs.vorbereiten.outputs.seit_offen }}
           TEAM_TOKEN: ${{ steps.teams.outputs.token }}
-          UNTERRICHT_PUSHES: ${{ steps.basis.outputs.pushes }}
+          UNTERRICHT_PUSHES: ${{ needs.vorbereiten.outputs.pushes }}
+          AKT: "${{ github.event.before }}..${{ github.sha }}"
         run: |
-          # Auch ohne eine einzige Vorschau.html im Repo (git add bricht bei einem Muster ohne Treffer ab)
-          vormerken() { git add -A -- '#Handbuch.html'; git ls-files -z -m -d -o --exclude-standard -- ':(glob)Unterricht/**/Vorschau.html' | xargs -0 -r git add -A --; }
+          vormerken() {
+            git add -A -- '#Handbuch.html'
+            python3 -c "
+          import os, subprocess
+          z = {x.strip() for x in open(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt', encoding='utf-8') if x.strip()} if os.path.isfile(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt') else set()
+          r = subprocess.run(['git', 'ls-files', '-z', '-m', '-d', '-o', '--exclude-standard', '--', ':(glob)Unterricht/**/Vorschau.html'], stdout=subprocess.PIPE)
+          pfade = [p for p in r.stdout.decode('utf-8').split('\0') if p and not any(p == h or (h.endswith('/') and p.startswith(h)) for h in z)]
+          if pfade: subprocess.run(['git', 'add', '-A', '--'] + pfade, check=True)
+          "
+          }
           vormerken
           if git diff --cached --quiet; then echo "Nichts zu committen."; exit 0; fi
           git config user.name "github-actions[bot]"
@@ -137,10 +403,9 @@ jobs:
           git commit -qm "Automatisch: Handbuch und Vorschau erneuert [intern]"
           for i in 1 2 3; do
             if git pull --rebase --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
-            # Jemand hat inzwischen gepusht: auf den neuen Stand setzen, neu prüfen und neu erzeugen
             git rebase --abort 2>/dev/null || true
             git reset --quiet --hard origin/main
-            python3 .agents/gemeinsam/scripts/pruefen.py --seit "$SEIT" --erneuern --zurueckhalten "$RUNNER_TEMP/zurueckgehalten.txt" || exit 1
+            python3 .agents/gemeinsam/scripts/pruefen.py --seit "$SEIT" --erneuern --zurueckhalten "$RUNNER_TEMP/zurueckgehalten.txt" --aktueller-push "$AKT" || exit 1
             vormerken
             if git diff --cached --quiet; then exit 0; fi
             git commit -qm "Automatisch: Handbuch und Vorschau erneuert [intern]"
@@ -155,36 +420,66 @@ jobs:
           UNTERRICHT_LINKSEITE: ${{ secrets.UNTERRICHT_LINKSEITE }}
           WAS: ${{ inputs.was }}
           PROBE: ${{ inputs.probe }}
-          SEIT: ${{ steps.basis.outputs.seit }}
-          ZUSTELLUNG: ${{ steps.profil.outputs.zustellung }}
+          FREIGEBEN: ${{ inputs.zurueckgehaltenes_freigeben }}
+          SEIT_ZUGESTELLT: ${{ needs.vorbereiten.outputs.zugestellt_bis }}
+          SEIT_OFFEN: ${{ needs.vorbereiten.outputs.seit_offen }}
+          PUSHES_VORHER: ${{ needs.vorbereiten.outputs.pushes }}
+          URSPRUNG_SHA: ${{ github.sha }}
+          ZUSTELLUNG: ${{ needs.vorbereiten.outputs.zustellung }}
         run: |
           set -f
           skript=.agents/skills/baue-lernpaket/scripts/paket-zustellen.py
-          # Zustellung "download": in einen Ordner statt an den Flow, danach als Download des Laufs (nächster Schritt)
           if [ "$ZUSTELLUNG" = download ]; then ausgabe="--ausgabe $RUNNER_TEMP/pakete"; else ausgabe=; fi
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            python3 "$skript" $ausgabe --seit "$SEIT" --ohne "$RUNNER_TEMP/zurueckgehalten.txt"
+            python3 "$skript" $ausgabe --seit "$SEIT_ZUGESTELLT" \
+              --vorher-zurueck "$RUNNER_TEMP/vorher-zurueck.txt" --ohne "$RUNNER_TEMP/zurueckgehalten.txt"
           else
             if [ "$PROBE" = "true" ]; then probe=--probe; else probe=; fi
-            python3 "$skript" $ausgabe $probe $WAS
+            if [ "$FREIGEBEN" = "true" ]; then ohne=; else ohne="--ohne $RUNNER_TEMP/zurueckgehalten.txt"; fi
+            python3 "$skript" $ausgabe $probe $ohne $WAS
           fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch' and os.environ.get('PROBE') == 'true':
+              raise SystemExit(0)
+          tmp = os.environ['RUNNER_TEMP']
+          kopf = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          z_pfad = os.path.join(tmp, 'zurueckgehalten.txt')
+          zurueck = sorted({x.strip() for x in open(z_pfad, encoding='utf-8') if x.strip()}) if os.path.isfile(z_pfad) else []
+          if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch' and os.environ.get('FREIGEBEN') == 'true' and os.environ.get('WAS', '').strip().lower() == 'alle':
+              zurueck = []
+          seit_neu = os.environ['SEIT_OFFEN'] if zurueck else kopf
+          pushes = [x for x in os.environ.get('PUSHES_VORHER', '').split() if ':' in x]
+          actor = os.environ.get('GITHUB_ACTOR', '').strip().lower()
+          sha = os.environ.get('URSPRUNG_SHA', '').strip()
+          if zurueck and os.environ.get('GITHUB_EVENT_NAME') == 'push' and sha and actor:
+              eintrag = f'{sha}:{actor}'
+              if not pushes or pushes[-1] != eintrag:
+                  pushes.append(eintrag)
+          stand_dir = os.path.join(tmp, 'stand')
+          os.makedirs(stand_dir, exist_ok=True)
+          with open(os.path.join(stand_dir, 'zustellung-stand.json'), 'w', encoding='utf-8') as f:
+              json.dump({'zugestellt_bis': kopf, 'seit_offen': seit_neu, 'zurueckgehalten': zurueck,
+                         'pushes': ' '.join(pushes) if zurueck else ''}, f)
+          PY
 
-      # Nur bei Zustellung "download": Was dieser Lauf gebaut hat (nach einem Push nur das Geänderte; alles: Run workflow
-      # mit "alle"), liegt unter Actions > Lauf > Artifacts. GitHub löscht es nach 90 Tagen.
       - name: Pakete zum Herunterladen
-        if: always() && steps.profil.outputs.zustellung == 'download'
+        if: always() && needs.vorbereiten.outputs.zustellung == 'download'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: Pakete-${{ github.run_number }}
           path: ${{ runner.temp }}/pakete
           if-no-files-found: ignore
 
+      - name: Zustell-Stand merken
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: zustellung-stand
+          path: ${{ runner.temp }}/stand/zustellung-stand.json
+          if-no-files-found: ignore
+          overwrite: true
+
       - name: Zurückgehalten?
         if: github.event_name == 'push'
-        run: |
-          datei="$RUNNER_TEMP/zurueckgehalten.txt"
-          if [ -s "$datei" ]; then
-            echo "::error::Zurückgehalten, nicht zugestellt: $(tr '\n' ' ' < "$datei")(siehe Fehler im Schritt Prüfen). Alles andere ist zugestellt. Freigeben: ein Mitglied des genannten Teams oder Werkzeug-Verantwortliche sehen die Änderung an und wiederholen den Lauf (Re-run jobs), oder die Änderung wird zurückgenommen."
-            exit 1
-          fi
-          echo "Nichts zurückgehalten."
+        run: python3 .agents/gemeinsam/scripts/pruefen.py --abschluss-zurueckgehalten "$RUNNER_TEMP/zurueckgehalten.txt" --aktueller-push "${{ github.event.before }}..${{ github.sha }}"

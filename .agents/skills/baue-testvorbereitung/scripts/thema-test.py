@@ -25,10 +25,14 @@ import tempfile
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc'
 
 STUB = r'''
-var window = this, location = { pathname: '/x' }, addEventListener = function () {};
-var sessionStorage = { getItem: function () { return null; }, setItem: function () {} };
-var document = { body: { classList: { contains: function () { return false; } }, insertAdjacentHTML: function () {} },
+var window = typeof globalThis !== 'undefined' ? globalThis : this;
+window.window = window;
+window.location = { pathname: '/x' };
+window.addEventListener = function () {};
+window.sessionStorage = { getItem: function () { return null; }, setItem: function () {} };
+window.document = { body: { classList: { contains: function () { return false; } }, insertAdjacentHTML: function () {} },
   querySelector: function () { return null; }, querySelectorAll: function () { return []; } };
+var location = window.location, addEventListener = window.addEventListener, sessionStorage = window.sessionStorage, document = window.document;
 var __out = typeof print === 'function' ? print : function (s) { console.log(s); };
 '''
 
@@ -96,14 +100,22 @@ def block(s, name):
 
 def maschine():
     if os.path.exists(JSC):
-        return [JSC]
+        return [JSC], None
     n = shutil.which('node')
     if n:
-        return [n]
-    return None
+        return [n], None
+    for p in (os.path.expandvars(r'%LOCALAPPDATA%\Programs\Microsoft VS Code\Code.exe'),
+              r'C:\Program Files\Microsoft VS Code\Code.exe',
+              '/Applications/Visual Studio Code.app/Contents/MacOS/Electron'):
+        if p and os.path.isfile(p):
+            return [p], dict(os.environ, ELECTRON_RUN_AS_NODE='1')
+    return None, None
 
 
 def main():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), 'gemeinsam', 'scripts'))
+    import profil
+    profil.utf8_ausgabe()
     args = sys.argv[1:]
     if not args:
         raise SystemExit(__doc__)
@@ -114,7 +126,7 @@ def main():
         del args[k:k + 2]
     with open(args[0], encoding='utf-8-sig') as f:
         s = f.read()
-    m = maschine()
+    m, m_env = maschine()
     if not m:
         print('Hinweis: keine JavaScript-Maschine gefunden (jsc oder node). Test übersprungen, Übungen im Browser durchklicken.')
         return 0
@@ -122,7 +134,7 @@ def main():
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as t:
         t.write(code)
     try:
-        r = subprocess.run(m + [t.name], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(m + [t.name], env=m_env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
     finally:
         os.unlink(t.name)
     zeilen = [z for z in r.stdout.splitlines() if z.startswith('{')]

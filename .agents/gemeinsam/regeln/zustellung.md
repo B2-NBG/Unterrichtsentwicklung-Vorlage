@@ -44,7 +44,10 @@ Zustellweg laut Schulprofil (`schule.txt`, `Zustellung`): **<!-- AUTO:zustellung
 - `tmp/` im Projektordner ist der lokale Arbeitsordner (Entwürfe, Auszüge), in Git ausgenommen (nur `tmp/.gitkeep`).
   Lokal Gebautes landet im Temp-Ordner und ist nur zum Ansehen.
 - **Paketnamen ändern:** nur die Groß-/Kleinschreibung ohne Rückfrage (die Datei im Teamordner wird an Ort und Stelle
-  ersetzt, der Link bleibt). Jede andere Änderung am Namen oder Ort legt im Teamordner eine neue Datei mit neuem Link
-  an: vorher fragen.
+  ersetzt, der Link bleibt). Jede andere Änderung am Namen oder Ort legt eine neue Datei mit neuem Link an: vorher fragen.
+  Die Links hängen **nicht am Teamordner, sondern an der Kopie (Spiegel) im OneDrive des Dienstkontos**. Beim Umzug von Fachordnern
+  (`faecher.txt`) benennt `python .agents/gemeinsam/scripts/teamordner-umbenennen.py` nur den Teamordner um. Vorher muss der
+  Spiegel dasselbe umbenennen (Flow B aus, Ablauf im Notizbuch der Werkzeug-Verantwortlichen, "Spiegel-Flows"), sonst
+  entstehen neue Links und Flow B löscht die alten Dateien.
 - **Themenordner umbenennen:** erst bauen und committen, dann umbenennen. Sonst findet `version.py` den Commit zu
   "Commit folgt" nicht und zählt die Version nicht hoch.

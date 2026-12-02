@@ -14,22 +14,24 @@ Aus pruefen.py herausgelöst (24.11.2026), ohne das Verhalten zu ändern; die Te
      sonst git config unterricht.werkzeug); ohne GitHub Hinweis aus teams_aus_geschichte.
    - Auf GitHub (_auf_github): pushes_im_lauf (UNTERRICHT_PUSHES), freigeber (Re-run), mitglieder_von (TEAM_TOKEN der
      GitHub-App), --zurueckhalten (zurueck_pfad), --von-hand (von_hand).
-   - Notizbücher in ToDo/ (notizbuch): Ein Team-Notizbuch ToDo/<Teamname>-NOTIZEN.md gehört dem Team (Regeln.team,
+   - Notizbücher in Notizen/ (notizbuch): Ein Team-Notizbuch Notizen/<Teamname>-NOTIZEN.md gehört dem Team (Regeln.team,
      geprüft wie der Unterricht eines Teams). Notizschutz gilt für das gemeinsame Notizbuch ALLE: todo_fehler und
      notizen_fehler prüfen den Inhalt; wem ein Eintrag gehört, sagen ersteller (Name, @login) und Ich (Login zählt,
-     ältere Einträge ohne Login: der Name; mein_login am Rechner). Alles andere in ToDo/ ist ein Fehler.
-   - Vorlagen der Teams (vorlagen_team): Vorlagen/<team>/ gehört dem Team (Regeln.team), Dateien direkt in
-     Vorlagen/ sind Werkzeug.
-     Geänderte Vorlagen prüft vorlage-pruefen.py (Schritt 1).
+     ältere Einträge ohne Login: der Name; mein_login am Rechner). Alles andere in Notizen/ ist ein Fehler.
+   - Abteilungs-Baukasten der Teams (custom_team): Custom/<team>/ gehört dem Team (Regeln.team), Dateien direkt in
+     Custom/ sind Werkzeug. Geänderte Vorlagen prüft vorlage-pruefen.py, Custom/ prüft custom_pruefen() (pruefen.py).
    - Tests: handbuch.test.py ersetzt GitHub durch eine Teams-Datei (UNTERRICHT_TEAMS_TEST, am Rechner dazu UNTERRICHT_ICH).
 Nur Python-Standardbibliothek (Windows, Mac, GitHub).
 """
+import collections
 import fnmatch
 import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -55,9 +57,17 @@ try:   # GitHub-Team: darf das Werkzeug und jeden Unterricht ändern. Auf GitHub
 except Exception:   # unlesbares Profil: kein Absturz beim Import, pruefen.py meldet den Fehler im Profil selbst
     TEAM_WERKZEUG = TEAM_STANDARD
 PROFIL_DATEI = '.agents/gemeinsam/data/schule.txt'
-# Notizbücher in ToDo/: das gemeinsame für alle (Notizschutz am Inhalt) und je Team eines (schreibt nur das Team)
-ALLE = 'ToDo/Alle-NOTIZEN.md'
-NOTIZBUCH = re.compile(r'ToDo/([A-Za-z0-9][A-Za-z0-9-]*)-NOTIZEN\.md', re.I)   # ohne Groß/Klein, wie die Rulesets
+# Listen unter Frei, in denen ohne Werkzeugrecht nur neue Zeilen ergänzt, aber keine bestehenden gelöscht/geändert werden
+FREI_LISTEN = (
+    '.agents/gemeinsam/data/berufe.txt',
+    '.agents/gemeinsam/data/faecher.txt',
+    '.agents/handbuch/neuigkeiten.txt',
+    '.agents/handbuch/fragen.txt',
+)
+BOT_NAME = 'github-actions[bot]'
+# Notizbücher in Notizen/: das gemeinsame für alle (Notizschutz am Inhalt) und je Team eines (schreibt nur das Team)
+ALLE = 'Notizen/Alle-NOTIZEN.md'
+NOTIZBUCH = re.compile(r'Notizen/([A-Za-z0-9][A-Za-z0-9-]*)-NOTIZEN\.md', re.I)   # ohne Groß/Klein, wie die Rulesets
 EINGANG, ERLEDIGT = 'Eingang (unsortiert)', 'Erledigt'
 ERSTELLER = re.compile(r'Ersteller:\s*([^)\n]*)')   # "Ersteller: Vorname Nachname, @login" (ältere: nur der Name)
 LOGIN = re.compile(r'@([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)')
@@ -70,8 +80,8 @@ ZURUECK = (' Zurückgehalten wird nur das Betroffene (%s), alles andere wird zug
            'freigegeben ist.')
 LOESEN = (' %s: Änderung ansehen, dann den Lauf wiederholen (Re-run jobs), oder die Änderung zurücknehmen (git revert) '
           'und pushen.')
-NOTIZ = ('Notizschutz: %s Ohne Werkzeugrecht in ToDo/ erlaubt: im gemeinsamen Notizbuch ' + ALLE + ' ein neuer '
-         'Eintrag im Eingang und eigene Einträge abhaken, im Notizbuch des eigenen Teams (ToDo/<Teamname>-NOTIZEN.md) '
+NOTIZ = ('Notizschutz: %s Ohne Werkzeugrecht in Notizen/ erlaubt: im gemeinsamen Notizbuch ' + ALLE + ' ein neuer '
+         'Eintrag im Eingang und eigene Einträge abhaken, im Notizbuch des eigenen Teams (Notizen/<Teamname>-NOTIZEN.md) '
          'alles (Skill notizen). Sonst den Wunsch an die Werkzeug-Verantwortlichen weitergeben '
          '(.agents/gemeinsam/regeln/schutz.md, "Notizschutz").')
 
@@ -83,14 +93,27 @@ def git(*args):
     return r.returncode, ([z for z in aus.split('\0') if z] if '-z' in args else aus)
 
 
+def lokal_seit():
+    """Am Rechner: gemeinsamer Vorfahr mit dem Stand auf GitHub (@{u}, sonst origin/main), damit bereits lokal
+    committete, noch nicht gepushte Änderungen vor dem Push mitgeprüft werden. Fallback: HEAD."""
+    for ref in ('@{u}', 'origin/main'):
+        if git('rev-parse', '--verify', '-q', ref)[0] == 0:
+            code, mb = git('merge-base', 'HEAD', ref)
+            if code == 0 and mb.strip():
+                return mb.strip()
+    return 'HEAD'
+
+
 def geaenderte_dateien(seit=None, auch_geloeschte=False):
     """Geänderte und neue Dateien (ab Projektordner), mit auch_geloeschte auch gelöschte (Umbenennen = alter Name
-    gelöscht, neuer Name neu). Ohne seit: Arbeitsstand gegen HEAD. None, wenn Git den Commit nicht kennt."""
+    gelöscht, neuer Name neu). Ohne seit: Arbeitsstand gegen lokal_seit() (inkl. lokaler Vor-Commits).
+    None, wenn Git den Commit nicht kennt."""
     auswahl = '--no-renames' if auch_geloeschte else '--diff-filter=ACMR'
     if seit:
         code, d = git('diff', '--name-only', '-z', auswahl, seit, 'HEAD')
         return sorted(d) if code == 0 else None
-    _, d = git('diff', '--name-only', '-z', auswahl, 'HEAD')
+    basis = lokal_seit()
+    _, d = git('diff', '--name-only', '-z', auswahl, basis)
     _, neu = git('ls-files', '-z', '--others', '--exclude-standard')
     return sorted(set(d) | set(neu))
 
@@ -102,22 +125,29 @@ def kurz(dateien):
 
 
 def notizbuch(pfad):
-    """Team (klein), dem das Notizbuch ToDo/<Teamname>-NOTIZEN.md gehört. '' für alles andere, auch für ALLE."""
+    """Team (klein), dem das Notizbuch Notizen/<Teamname>-NOTIZEN.md gehört. '' für alles andere, auch für ALLE."""
     m = NOTIZBUCH.fullmatch(pfad)
     return m.group(1).lower() if m and pfad.lower() != ALLE.lower() else ''
 
 
-def vorlagen_team(pfad):
-    """Team (klein), dem Vorlagen/<team>/… gehört. '' für alles andere, auch für Dateien direkt in Vorlagen/."""
+def custom_team(pfad):
+    """Team (klein), dem Custom/<team>/… gehört. '' für alles andere, auch für Dateien direkt in Custom/."""
     t = pfad.split('/')
-    return t[1].lower() if len(t) > 2 and t[0].lower() == 'vorlagen' else ''
+    return t[1].lower() if len(t) > 2 and t[0].lower() == 'custom' else ''
+
+
+vorlagen_team = custom_team
 
 
 def bereich(dateien):
-    """Wie der Bereich eines Teams in einer Meldung heißt: Notizbuch, Vorlagen oder Unterricht."""
+    """Wie der Bereich eines Teams in einer Meldung heißt: Notizbuch, Vorlagen, Regeln, Skills, Custom-Bereich oder Unterricht."""
     if all(notizbuch(p) for p in dateien):
         return 'Notizbuch'
-    return 'Vorlagen' if all(vorlagen_team(p) for p in dateien) else 'Unterricht'
+    if all(custom_team(p) for p in dateien):
+        unter = {p.split('/')[2].lower() for p in dateien if len(p.split('/')) > 3}
+        return {'vorlagen': 'Vorlagen', 'regeln': 'Regeln', 'skills': 'Skills'}.get(
+            next(iter(unter)) if len(unter) == 1 else '', 'Custom-Bereich')
+    return 'Unterricht'
 
 
 class Regeln:
@@ -157,8 +187,8 @@ class Regeln:
             return False
         if notizbuch(pfad) == TEAM_WERKZEUG:   # Notizbuch der Werkzeug-Verantwortlichen
             return True
-        if pfad.lower().startswith('vorlagen/'):   # Vorlagen/<team>/ gehört dem Team, der Rest ist Werkzeug
-            return vorlagen_team(pfad) in ('', TEAM_WERKZEUG)
+        if pfad.lower().startswith('custom/'):   # Custom/<team>/ gehört dem Team, der Rest ist Werkzeug
+            return custom_team(pfad) in ('', TEAM_WERKZEUG)
         if any(self._passt(pfad, m) for m in self.werkzeug):
             return True
         # Alles außerhalb der Arbeitsordner ist Werkzeug (ohne Groß/Klein, wie die Rulesets auf GitHub)
@@ -167,7 +197,7 @@ class Regeln:
     def team(self, pfad):
         """Zuständiges Team: '' = frei (kein Unterricht oder "Frei"), None = Unterricht ohne Zuordnung.
         Ein Team-Notizbuch (notizbuch) gehört seinem Team, das der Werkzeug-Verantwortlichen ist Werkzeug."""
-        eigen = notizbuch(pfad) or vorlagen_team(pfad)   # Notizbuch oder Vorlagen eines Teams
+        eigen = notizbuch(pfad) or custom_team(pfad)   # Notizbuch oder Custom-Bereich eines Teams
         if eigen:
             return '' if self.ist_frei(pfad) or self.ist_werkzeug(pfad) else eigen
         t = pfad.split('/')
@@ -175,6 +205,15 @@ class Regeln:
             return ''
         fach = self.faecher.get(t[2].lower()) if len(t) > 3 else None   # Kursplan direkt in der Klasse: kein Fach
         return fach or self.klassen.get(t[1].lower())
+
+    def team_vorschau(self, pfad):
+        """Zuständiges Team einer Vorschau.html unter Unterricht/ (in schutz.txt für den Bot-Commit als Frei ausgenommen,
+        menschliche Änderungen gehören aber dem Team des Fachbereichs bzw. der Klasse; Offen/ bleibt frei)."""
+        t = pfad.split('/')
+        if t[0] != 'Unterricht' or len(t) < 4 or t[-1] != 'Vorschau.html' or t[1] == 'Offen':
+            return ''
+        fach = self.faecher.get(t[2].lower())
+        return fach or self.klassen.get(t[1].lower()) or ''
 
     def bedarf(self, dateien):
         """({Team: [Dateien]}, {Ordner ohne Zuordnung}) für geänderte Pfade."""
@@ -225,17 +264,26 @@ def schutz_an(commit='HEAD'):
     return not (werte and werte[0][:1] == ['aus'])
 
 
-def _api(url, zugang, timeout=20):
-    """GET bei der GitHub-API: (Status, Daten). Status 0 = keine Verbindung. Der Zugang wird nie ausgegeben."""
+def _api_mit_koepfen(url, zugang, timeout=20):
+    """GET bei der GitHub-API: (Status, Daten, {Header-klein: Wert}). Status 0 = keine Verbindung.
+    Der Zugang wird nie ausgegeben."""
     anfrage = urllib.request.Request(url, headers={
         'Authorization': 'Bearer ' + zugang, 'Accept': 'application/vnd.github+json', 'User-Agent': 'pruefen.py'})
     try:
         with urllib.request.urlopen(anfrage, timeout=timeout) as r:
-            return r.status, json.loads(r.read().decode('utf-8'))
+            koepfe = {k.lower(): v for k, v in r.headers.items()}
+            return r.status, json.loads(r.read().decode('utf-8')), koepfe
     except urllib.error.HTTPError as e:
-        return e.code, None
+        koepfe = {k.lower(): v for k, v in e.headers.items()} if e.headers else {}
+        return e.code, None, koepfe
     except (OSError, ValueError):   # auch URLError
-        return 0, None
+        return 0, None, {}
+
+
+def _api(url, zugang, timeout=20):
+    """GET bei der GitHub-API: (Status, Daten). Status 0 = keine Verbindung. Der Zugang wird nie ausgegeben."""
+    status, daten, _ = _api_mit_koepfen(url, zugang, timeout=timeout)
+    return status, daten
 
 
 def _github(pfad):
@@ -358,16 +406,92 @@ def notizen_teile(text):
     return koepfe, fest, [(a, t, ersteller(t.split('\n', 1)[0])) for a, t in eintraege]
 
 
-def notizen_fehler(alt_commit, ich):
+def _listen_zeilen(commit, pfad):
+    """Nicht-leere Zeilen (rechts gestrippt) von pfad in commit (None = Arbeitsstand), None wenn Datei fehlt."""
+    if commit is None:
+        voll = os.path.join(ROOT, *pfad.split('/'))
+        if not os.path.isfile(voll):
+            return None
+        with open(voll, encoding='utf-8') as f:
+            text = f.read()
+    else:
+        code, text = git('show', '%s:%s' % (commit, pfad))
+        if code != 0:
+            return None
+    return [z.rstrip() for z in text.splitlines() if z.strip()]
+
+
+def frei_listen_fehler(pfad, alt_commit, neu_commit=None, erlaubt_weg=()):
+    """Prüft für eine Frei-Liste, dass ohne Werkzeugrecht keine bestehenden Zeilen gelöscht oder geändert wurden.
+    Rückgabe: Fehlertext oder None."""
+    alt = _listen_zeilen(alt_commit, pfad)
+    if alt is None:
+        return None
+    neu = _listen_zeilen(neu_commit, pfad)
+    if neu is None:
+        return '%s wurde gelöscht (ohne Werkzeugrecht dürfen dort nur neue Einträge ergänzt werden).' % pfad
+    fehlt = collections.Counter(alt) - collections.Counter(neu) - collections.Counter(erlaubt_weg)
+    if not fehlt:
+        return None
+    beispiele = '; '.join('"%s"' % z[:70] for z in list(fehlt)[:3])
+    return ('%s: Bestehende Zeilen geändert oder gelöscht (%s). Ohne Werkzeugrecht dürfen in den gemeinsamen Listen '
+            'nur neue Einträge ergänzt werden; Korrekturen oder Löschungen übernehmen Werkzeug-Verantwortliche.'
+            % (pfad, beispiele))
+
+
+def _vorschau_vom_bot(pfad, von, bis):
+    """True, wenn pfad zwischen von und bis ausschließlich von github-actions[bot] committet wurde und exakt der
+    automatischen Vorschau der danebenliegenden Fragen-XML im Stand bis entspricht."""
+    _, autoren = git('log', '-z', '--format=%an', '%s..%s' % (von, bis), '--', pfad)
+    if not autoren or set(autoren) != {BOT_NAME}:
+        return False
+    code, vorschau = git('show', '%s:%s' % (bis, pfad))
+    if code != 0:
+        return False
+    ordner = pfad.rsplit('/', 1)[0]
+    if not ordner.rsplit('/', 1)[-1].startswith('Test-'):
+        return False
+    _, baum = git('ls-tree', '--name-only', '-z', bis, '--', ordner + '/')
+    xmls = [x for x in baum if x.lower().endswith('.xml') and x.count('/') == pfad.count('/')]
+    if len(xmls) != 1:
+        return False
+    code, xml_bytes = git('show', '%s:%s' % (bis, xmls[0]))
+    if code != 0:
+        return False
+    skript = os.path.join(ROOT, '.agents', 'skills', 'moodle-fragenersteller', 'scripts', 'quiz-vorschau.py')
+    if not os.path.isfile(skript):
+        return False
+    tmp = tempfile.mkdtemp(prefix='vorschau-bot-')
+    try:
+        spec = importlib.util.spec_from_file_location('quiz_vorschau_bot', skript)
+        qv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(qv)
+        xml_pfad = os.path.join(tmp, xmls[0].rsplit('/', 1)[-1])
+        with open(xml_pfad, 'wb') as f:
+            f.write(xml_bytes.encode('utf-8'))
+        from pathlib import Path
+        return vorschau.replace('\r\n', '\n') == qv.bauen(Path(xml_pfad)).replace('\r\n', '\n')
+    except Exception:
+        return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def notizen_fehler(alt_commit, ich, neu_commit=None):
     """Was am gemeinsamen Notizbuch ALLE ohne Werkzeugrecht nicht erlaubt ist (Liste von Texten, leer = in Ordnung)."""
     code, alt = git('show', '%s:%s' % (alt_commit, ALLE))
     if code != 0:
         return ['%s ist neu. Das gemeinsame Notizbuch legen nur Werkzeug-Verantwortliche an.' % ALLE]
-    try:
-        with open(os.path.join(ROOT, ALLE), encoding='utf-8') as f:
-            neu = f.read()
-    except OSError:
-        return ['%s ist gelöscht. Das gemeinsame Notizbuch löschen nur Werkzeug-Verantwortliche.' % ALLE]
+    if neu_commit is not None:
+        c, neu = git('show', '%s:%s' % (neu_commit, ALLE))
+        if c != 0:
+            return ['%s ist gelöscht. Das gemeinsame Notizbuch löschen nur Werkzeug-Verantwortliche.' % ALLE]
+    else:
+        try:
+            with open(os.path.join(ROOT, ALLE), encoding='utf-8') as f:
+                neu = f.read()
+        except OSError:
+            return ['%s ist gelöscht. Das gemeinsame Notizbuch löschen nur Werkzeug-Verantwortliche.' % ALLE]
     k_alt, f_alt, e_alt = notizen_teile(alt)
     k_neu, f_neu, e_neu = notizen_teile(neu)
     fehler = []
@@ -416,22 +540,22 @@ def notizen_fehler(alt_commit, ich):
 
 
 def notizschutz_pfade(regeln, dateien):
-    """Geänderte Pfade in ToDo/, für die der Notizschutz gilt: alles außer den Team-Notizbüchern (die gehören ihrem
+    """Geänderte Pfade in Notizen/, für die der Notizschutz gilt: alles außer den Team-Notizbüchern (die gehören ihrem
     Team, Regeln.team) und dem, was SCHUTZ als Werkzeug oder Frei nennt."""
-    return sorted(p for p in dateien if p.lower().startswith('todo/') and not notizbuch(p)
+    return sorted(p for p in dateien if p.lower().startswith('notizen/') and not notizbuch(p)
                   and not regeln.ist_werkzeug(p) and not regeln.ist_frei(p))
 
 
-def todo_fehler(pfade, alt_commit, ich):
+def todo_fehler(pfade, alt_commit, ich, neu_commit=None):
     """Notizschutz für die geänderten Pfade aus notizschutz_pfade (Liste von Texten, leer = in Ordnung). ich: Ich."""
     fehler, fremd = [], []
     for p in pfade:
         if p.lower() == ALLE.lower():
-            fehler += notizen_fehler(alt_commit, ich)
+            fehler += notizen_fehler(alt_commit, ich, neu_commit=neu_commit)
         else:
             fremd.append(p)
     if fremd:
-        fehler.append('In ToDo/ liegen nur Notizbücher (%s und je Team ToDo/<Teamname>-NOTIZEN.md), keine anderen '
+        fehler.append('In Notizen/ liegen nur Notizbücher (%s und je Team Notizen/<Teamname>-NOTIZEN.md), keine anderen '
                       'Dateien und keine Ordner: %s. Material gehört nach Ressourcen/.' % (ALLE, kurz(fremd)))
     return fehler
 
@@ -449,18 +573,46 @@ _ANMELDUNG = []   # gespeicherte Git-Anmeldung für github.com, einmal je Aufruf
 
 
 def _anmeldung():
-    """Am Rechner: Zugang aus der gespeicherten Git-Anmeldung (dieselbe wie beim Push, git credential fill, ohne
-    Rückfrage). '' wenn keine da ist. Wird nie ausgegeben oder gespeichert."""
+    """Am Rechner: Zugang aus der gespeicherten Git-Anmeldung (git credential fill, ohne Rückfrage; Fallback bei
+    SSH-Klon: gh auth token, falls GitHub CLI angemeldet ist). '' wenn keine da ist. Wird nie ausgegeben oder gespeichert."""
     if not _ANMELDUNG:
-        umgebung = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='never')
+        umgebung = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='never', GH_PROMPT_DISABLED='1')
+        pw = ''
         try:
             r = subprocess.run(['git', 'credential', 'fill'], cwd=ROOT, input=b'protocol=https\nhost=github.com\n\n',
                                env=umgebung, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
             werte = dict(z.split('=', 1) for z in r.stdout.decode('utf-8', 'replace').splitlines() if '=' in z)
-            _ANMELDUNG.append(werte.get('password', '') if r.returncode == 0 else '')
+            pw = werte.get('password', '').strip() if r.returncode == 0 else ''
         except (OSError, subprocess.SubprocessError):
-            _ANMELDUNG.append('')
+            pw = ''
+        if not pw and not AUF_GITHUB and os.environ.get('UNTERRICHT_ICH') is None and shutil.which('gh'):
+            try:
+                r = subprocess.run(['gh', 'auth', 'token', '--hostname', 'github.com'], cwd=ROOT,
+                                   env=umgebung, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
+                if r.returncode == 0:
+                    pw = r.stdout.decode('utf-8', 'replace').strip()
+            except (OSError, subprocess.SubprocessError):
+                pw = ''
+        _ANMELDUNG.append(pw)
     return _ANMELDUNG[0]
+
+
+def repo_admin_status():
+    """Am Rechner: True wenn die angemeldete Person Admin am GitHub-Repo ist, False wenn nachweislich nicht,
+    None wenn nicht prüfbar (offline, keine Anmeldung, Test ohne SCHUTZ_ADMIN_TEST)."""
+    test = os.environ.get('SCHUTZ_ADMIN_TEST', '').strip().lower()
+    if test in ('ja', 'nein'):
+        return test == 'ja'
+    if os.environ.get('UNTERRICHT_ICH') is not None:
+        return None
+    zugang = _anmeldung()
+    m = re.search(r'github\.com[:/]+([^/\s]+/[^/\s]+?)(?:\.git)?/?\s*$', git('remote', 'get-url', 'origin')[1])
+    if not zugang or not m:
+        return None
+    status, daten = _api('https://api.github.com/repos/%s' % m.group(1), zugang, timeout=10)
+    if status == 200 and isinstance(daten, dict) and isinstance(daten.get('permissions'), dict):
+        return bool(daten['permissions'].get('admin'))
+    return None
 
 
 def mein_login():
@@ -476,47 +628,80 @@ def mein_login():
     return login or None
 
 
-def meine_teams():
-    """Am Rechner: Teams der Organisation, in denen die angemeldete Person ist (Menge der Kürzel, klein).
-    Fragt GitHub mit der gespeicherten Git-Anmeldung (git credential fill, ohne Rückfrage). Die Anmeldung bleibt nur
-    im Speicher, sie wird nie ausgegeben oder gespeichert. None, wenn das nicht geht (offline, keine Anmeldung, die
-    Anmeldung darf keine Teams lesen). Nie eine leere Menge: Ein Zugang ohne read:org (Cloud-Sitzung, App-Token)
-    bekommt von GitHub oft 200 mit leerer Liste statt 403, darum heißt "kein Team der Organisation" auch None
-    (Teams unbekannt, verbindlich prüft GitHub nach dem Push)."""
+def teams_status():
+    """Am Rechner: (Zustand, Teams-Menge oder None) mit 4 klaren Zuständen bei aktivem Schutz:
+      - 'schutz_aus':     Schutz | aus in schule.txt -> ('schutz_aus', set())
+      - 'offline':        keine Verbindung oder keine gespeicherte Anmeldung -> ('offline', None)
+      - 'kein_leserecht': Anmeldung vorhanden, darf aber keine Org-Teams lesen (z. B. Cloud-Sitzung ohne read:org)
+                          -> ('kein_leserecht', None)
+      - 'keine_teams':    Anmeldung hat read:org, die Person ist aber in KEINEM Team der Organisation -> ('keine_teams', set())
+      - 'teams_geladen':  Mitgliedschaften geladen -> ('teams_geladen', {team, ...})"""
+    if not schutz_an():
+        return 'schutz_aus', set()
     ich = os.environ.get('UNTERRICHT_ICH')   # nur für handbuch.test.py: GitHub-Name aus UNTERRICHT_TEAMS_TEST, "-" = nicht erreichbar
     if ich is not None:
         test = _test_teams()
-        if ich.strip() == '-' or test is None:
-            return None
-        return {team for team, namen in test.items() if ich.strip().lower() in namen} or None
+        if ich.strip() in ('', '-') or test is None:
+            return 'offline', None
+        gefunden = {team for team, namen in test.items() if ich.strip().lower() in namen}
+        if gefunden:
+            return 'teams_geladen', gefunden
+        scopes = {s.strip() for s in os.environ.get('SCHUTZ_SCOPES_TEST', '').split(',') if s.strip()}
+        if scopes & {'read:org', 'write:org', 'admin:org'}:
+            return 'keine_teams', set()
+        return 'kein_leserecht', None
     org, zugang = organisation(), _anmeldung()
     if not org or not zugang:
-        return None
-    status, daten = _api('https://api.github.com/user/teams?per_page=100', zugang, timeout=10)
+        return 'offline', None
+    status, daten, koepfe = _api_mit_koepfen('https://api.github.com/user/teams?per_page=100', zugang, timeout=10)
+    if status == 0 or status >= 500:
+        return 'offline', None
     if status != 200 or not isinstance(daten, list):
-        return None
-    return {str(t.get('slug', '')).lower() for t in daten if isinstance(t, dict)
-            and str((t.get('organization') or {}).get('login', '')).lower() == org.lower()} - {''} or None
+        return 'kein_leserecht', None
+    gefunden = {str(t.get('slug', '')).lower() for t in daten if isinstance(t, dict)
+                and str((t.get('organization') or {}).get('login', '')).lower() == org.lower()} - {''}
+    if gefunden:
+        return 'teams_geladen', gefunden
+    if 'x-oauth-scopes' in koepfe:
+        scopes = {s.strip() for s in koepfe['x-oauth-scopes'].split(',') if s.strip()}
+        if scopes & {'read:org', 'write:org', 'admin:org'}:
+            return 'keine_teams', set()
+    return 'kein_leserecht', None
+
+
+def meine_teams():
+    """Am Rechner: Teams der Organisation, in denen die angemeldete Person ist (Menge der Kürzel, klein; leere Menge bei
+    nachweislichem 'keine_teams'; None bei 'offline' oder 'kein_leserecht')."""
+    _, meine = teams_status()
+    return meine
 
 
 def rechte():
     """Am Rechner: (Werkzeug-Verantwortliche?, woher das stammt, eigene Teams oder None, unterricht.werkzeug "ja"?).
-    GitHub geht vor (meine_teams). Nur wenn GitHub nicht erreichbar ist, entscheidet git config unterricht.werkzeug."""
+    GitHub geht vor (teams_status). Nur wenn GitHub die Teams nicht liefern kann, entscheidet git config unterricht.werkzeug."""
     eingerichtet = git('config', '--get', 'unterricht.werkzeug')[1].strip().lower() == 'ja'
-    if not schutz_an():   # eine Lehrkraft allein (schule.txt: "Schutz | aus"): Sie darf alles
+    zustand, meine = teams_status()
+    if zustand == 'schutz_aus':   # eine Lehrkraft allein (schule.txt: "Schutz | aus"): Sie darf alles
         return True, 'Schutz aus laut schule.txt', set(), eingerichtet
-    meine = meine_teams()
     if meine is not None:
         return TEAM_WERKZEUG in meine, 'laut GitHub', meine, eingerichtet
+    if zustand == 'kein_leserecht':
+        return eingerichtet, 'GitHub-Teams mit dieser Anmeldung nicht lesbar, laut git config unterricht.werkzeug', None, eingerichtet
     return eingerichtet, 'GitHub nicht erreichbar, laut git config unterricht.werkzeug', None, eingerichtet
 
 
 def rechte_zeigen():
     """Ausgabe für --rechte."""
+    zustand, _ = teams_status()
     werkzeug, quelle, meine, eingerichtet = rechte()
     print('Werkzeug-Verantwortliche: %s (%s)' % ('ja' if werkzeug else 'nein', quelle))
-    print('Teams: %s' % (', '.join(sorted(meine)) or 'keine') if meine is not None else
-          'Teams: unbekannt (GitHub nicht erreichbar oder Teams nicht lesbar, verbindlich prüft GitHub nach dem Push)')
+    if meine is not None:
+        print('Teams: %s' % (', '.join(sorted(meine)) if meine else
+                             'keine (laut GitHub in keinem Team der Organisation – bitte Werkzeug-Verantwortliche um Aufnahme bitten)'))
+    elif zustand == 'kein_leserecht':
+        print('Teams: unbekannt (Anmeldung ohne Leserecht für Teams, z. B. Cloud-Sitzung; verbindlich prüft GitHub nach dem Push)')
+    else:
+        print('Teams: unbekannt (GitHub nicht erreichbar oder Teams nicht lesbar, verbindlich prüft GitHub nach dem Push)')
     name, login = git('config', '--get', 'user.name')[1].strip(), mein_login()
     print('Name: %s (git config user.name)' % (name or 'fehlt'))
     print('Login: @%s (laut GitHub)' % login if login else
@@ -606,62 +791,96 @@ def von_hand():
 
 def zurueck_pfad(p):
     """Was für eine geänderte Datei zurückgehalten wird: ihr Themen- bzw. Test-Ordner (Unterricht/<Klasse>/<Fach>/
-    <Abschnitt>/<Ordner>/, wird als Ganzes gebaut und zugestellt), sonst die Datei selbst (z. B. ein Kursplan)."""
-    t = p.split('/')
-    return '/'.join(t[:5]) + '/' if t[0] == 'Unterricht' and len(t) > 5 else p
+    <Abschnitt>/<Ordner>/, wird als Ganzes gebaut und zugestellt), ein Skill-/Vorlagen-Ordner in Custom/<team>/,
+    sonst die Datei selbst (z. B. ein Kursplan oder eine Regeldatei)."""
+    t = p.rstrip('/').split('/')
+    if t[0] == 'Unterricht' and (len(t) > 5 or (len(t) == 5 and (
+            os.path.isdir(os.path.join(ROOT, *t[:5])) or not os.path.splitext(t[4])[1]))):
+        return '/'.join(t[:5]) + '/'
+    if t[0].lower() == 'custom' and len(t) >= 4:
+        if t[2].lower() == 'skills' and len(t) >= 5:
+            return '/'.join(t[:4]) + '/'
+        if t[2].lower() == 'vorlagen':
+            return '/'.join(t[:3]) + '/'
+    return p
 
 
 def geschuetzt(hb, seit=None, zurueckhalten=False):
     """Werkzeug-, Abteilungs- und Notizschutz. Rückgabe: (Fehler, Warnungen, zurückgehaltene Pfade).
-    Am Rechner: Arbeitsstand gegen HEAD, Regeln aus HEAD. Auf GitHub (seit): alles seit dem letzten grünen Lauf, Regeln
+    Am Rechner: Arbeitsstand gegen lokal_seit(), Regeln aus lokal_seit(). Auf GitHub (seit): alles seit dem letzten grünen Lauf, Regeln
     in dessen Fassung. Mit zurueckhalten (nur GitHub) halten Fehler im Abteilungs- und Notizschutz nur ihren Bereich an."""
-    if not schutz_an(seit or 'HEAD'):   # eine Lehrkraft allein: kein Werkzeug-, Abteilungs- und Notizschutz
+    basis = seit or lokal_seit()
+    if not schutz_an(basis):   # eine Lehrkraft allein: kein Werkzeug-, Abteilungs- und Notizschutz
         return [], [], set()
-    regeln = schutzregeln(seit or 'HEAD')
+    regeln = schutzregeln(basis)
     if seit:   # auf GitHub: das Team aus dem letzten grünen Lauf, nie aus dem Push selbst
         global TEAM_WERKZEUG
         TEAM_WERKZEUG = team_werkzeug(seit)
     d = set(geaenderte_dateien(seit, auch_geloeschte=True) or [])
     werkzeug = sorted(p for p in d if regeln.ist_werkzeug(p)
-                      and (p != hb.DATEI or handbuch_von_hand(hb, seit or 'HEAD')))   # Handbuch: nur von Hand
+                      and (p != hb.DATEI or handbuch_von_hand(hb, basis)))   # Handbuch: nur von Hand
     if seit:
         return _auf_github(hb, regeln, d, werkzeug, seit, zurueckhalten)
-    return _am_rechner(regeln, d, werkzeug) + (set(),)
+    return _am_rechner(regeln, d, werkzeug, basis) + (set(),)
 
 
-def _am_rechner(regeln, d, werkzeug):
+def _am_rechner(regeln, d, werkzeug, basis='HEAD'):
     """Vor dem Commit, für alle außer Werkzeug-Verantwortliche (rechte). Rückgabe: (Fehler, Warnungen).
     Die eigenen Teams kommen von GitHub (verbindlich: Fehler). Ist GitHub nicht erreichbar, gibt es für den
     Abteilungsschutz nur einen Hinweis aus der Git-Geschichte (teams_aus_geschichte). Verbindlich prüft GitHub."""
     bedarf, _ = regeln.bedarf(d)
+    for p in sorted(d):
+        tv = regeln.team_vorschau(p)
+        if tv:
+            bedarf.setdefault(tv, []).append(p)
     notizen = notizschutz_pfade(regeln, d)
-    if not (werkzeug or bedarf or notizen):
+    frei_geaendert = sorted(p for p in d if p in FREI_LISTEN)
+    if not (werkzeug or bedarf or notizen or frei_geaendert):
         return [], []
-    recht, _, meine, eingerichtet = rechte()   # meine None = GitHub nicht erreichbar
+    recht, _, meine, eingerichtet = rechte()   # meine None = GitHub nicht erreichbar / ohne read:org
     if recht:
+        if SCHUTZ in d:
+            ist_admin = repo_admin_status()
+            if ist_admin is False:
+                return ['%s geändert, du hast auf GitHub aber kein Admin-Recht am Repo. Nach jeder Änderung an %s muss '
+                        'vor dem Push "python .agents/gemeinsam/scripts/schutz-github.py --anwenden" laufen (nur Repo-Admins), '
+                        'sonst schlägt die Prüfung der Rulesets fehl. Bitte eine Person mit Repo-Admin-Recht, die Änderung '
+                        'vorzunehmen (.agents/gemeinsam/regeln/schutz-admin.md).' % (SCHUTZ, SCHUTZ)], []
+            return [], ['%s ist geändert: Direkt nach dem Commit und VOR git push '
+                        '"python .agents/gemeinsam/scripts/schutz-github.py --anwenden" ausführen, damit die Rulesets auf '
+                        'GitHub mitziehen.' % SCHUTZ]
         return [], []
     warnungen = ['Auf diesem Rechner steht unterricht.werkzeug "ja", laut GitHub bist du aber nicht im Team "%s". '
                  'Werkzeug-, Notiz- und Abteilungsschutz gelten deshalb wie für alle.' % TEAM_WERKZEUG] if eingerichtet else []
     fehler = ['Werkzeug geändert (%s). Das Werkzeug (Skills, Vorlagen, Skripte, Regeln, Einstellungen, Handbuch und '
-              'alles außerhalb der Arbeitsordner Unterricht/, ToDo/, Ressourcen/ und Vorlagen/<Teamname>/, auch neue Dateien und Ordner ganz '
+              'alles außerhalb der Arbeitsordner Unterricht/, Notizen/, Ressourcen/ und Custom/<Teamname>/, auch neue Dateien und Ordner ganz '
               'oben im Repo) ändern nur Werkzeug-Verantwortliche. Änderung zurücknehmen und den Wunsch an die Werkzeug-Verantwortlichen '
               'weitergeben. Eigene Skills gehören in den eigenen Skill-Ordner deines Werkzeugs, nicht ins Projekt. '
               'Werkzeug-Verantwortliche: .agents/gemeinsam/regeln/schutz.md, "Werkzeugschutz".' % kurz(werkzeug)] if werkzeug else []
+    for p in frei_geaendert:
+        fl = frei_listen_fehler(p, basis)
+        if fl:
+            fehler.append('Werkzeugschutz: ' + fl)
     if notizen:
         login = mein_login()
         ich = Ich({_name(git('config', '--get', 'user.name')[1])}, {login} if login else None)
-        fehler += [NOTIZ % t for t in todo_fehler(notizen, 'HEAD', ich)]
+        fehler += [NOTIZ % t for t in todo_fehler(notizen, basis, ich)]
     if meine is not None:
-        fehler += ['%s des Teams "%s" geändert (%s), du bist laut GitHub aber nicht in diesem Team. Nach dem Push '
+        hinweis_keine = (' (du bist auf GitHub noch in keinem Team der Organisation eingetragen – bitte '
+                         'Werkzeug-Verantwortliche um Aufnahme bitten)' if not meine else '')
+        fehler += ['%s des Teams "%s" geändert (%s), du bist laut GitHub aber nicht in diesem Team%s. Nach dem Push '
                    'würde nichts zugestellt. Änderung zurücknehmen oder ein Mitglied des Teams "%s" bzw. die '
                    'Werkzeug-Verantwortlichen bitten (.agents/gemeinsam/regeln/schutz.md, "Abteilungsschutz").'
-                   % (bereich(dateien), team, kurz(dateien), team) for team, dateien in sorted(bedarf.items())
+                   % (bereich(dateien), team, kurz(dateien), hinweis_keine, team) for team, dateien in sorted(bedarf.items())
                    if team not in meine]
     elif bedarf:
+        zustand, _ = teams_status()
+        grund = ('GitHub war nicht erreichbar (oder die Anmeldung darf keine Teams lesen)'
+                 if zustand == 'kein_leserecht' else 'GitHub war nicht erreichbar')
         bekannt = teams_aus_geschichte(regeln)
-        warnungen += ['GitHub war nicht erreichbar, die Teams sind nicht geprüft. Im %s des Teams "%s" (%s) gibt es '
+        warnungen += ['%s, die Teams sind nicht geprüft. Im %s des Teams "%s" (%s) gibt es '
                       'noch keine Änderung von dir. Bist du nicht in diesem Team, hält GitHub nach dem Push die Zustellung an.'
-                      % (bereich(dateien), team, kurz(dateien)) for team, dateien in sorted(bedarf.items())
+                      % (grund, bereich(dateien), team, kurz(dateien)) for team, dateien in sorted(bedarf.items())
                       if team not in bekannt]
     return fehler, warnungen
 
@@ -678,16 +897,23 @@ def _auf_github(hb, regeln, d, werkzeug, seit, zurueckhalten):
     # Je Push: welches Team braucht er für welche Dateien? Es zählt nur, was sich seit dem letzten grünen Lauf wirklich
     # geändert hat (Zurückgenommenes nicht), das Handbuch nur, wenn dieser Push es von Hand geändert hat.
     noetig = {}   # Team -> {Person: [Dateien]}
+    frei_pushes = []   # [(von, bis, person, p)] für Änderungen an FREI_LISTEN
     for von, bis, person, dateien in pushes:
         dateien &= d
         for team, liste in regeln.bedarf(dateien)[0].items():
             noetig.setdefault(team, {}).setdefault(person, []).extend(liste)
+        for p in sorted(dateien):
+            tv = regeln.team_vorschau(p)
+            if tv and not _vorschau_vom_bot(p, von, bis):
+                noetig.setdefault(tv, {}).setdefault(person, []).append(p)
+            if p in FREI_LISTEN:
+                frei_pushes.append((von, bis, person, p))
         wz = sorted(p for p in dateien if p in werkzeug and (p != hb.DATEI or handbuch_von_hand(hb, von, bis)))
         if wz:
             noetig.setdefault(TEAM_WERKZEUG, {}).setdefault(person, []).extend(wz)
     notizen = notizschutz_pfade(regeln, d)
     todo = sorted({person for _, _, person, dateien in pushes if dateien & set(notizen)})
-    if not noetig and not todo:
+    if not noetig and not todo and not frei_pushes:
         return [], warnungen, set()
     frei = freigeber()
     alle = {person for _, _, person, _ in pushes} | ({frei} - {''})
@@ -705,17 +931,46 @@ def _auf_github(hb, regeln, d, werkzeug, seit, zurueckhalten):
     def anhalten(text, pfade, wer):
         """Fehler im Abteilungs- oder Notizschutz: mit zurueckhalten nur den Bereich anhalten, sonst alles."""
         if zurueckhalten:
-            bereich = sorted({zurueck_pfad(p) for p in pfade})
-            zurueck.update(bereich)
-            warnungen.append('ZURUECK:' + text + ZURUECK % kurz(bereich) + LOESEN % wer)
+            bereich_pfade = sorted({zurueck_pfad(p) for p in pfade})
+            zurueck.update(bereich_pfade)
+            warnungen.append('ZURUECK:' + text + ZURUECK % kurz(bereich_pfade) + LOESEN % wer)
         else:
             fehler.append(text + STOPP + LOESEN % wer)
 
-    if todo and not set(todo) <= chefs:   # Notizschutz: eigene Logins = wer in ToDo/ gepusht hat (bestätigt GitHub),
-        _, autoren = git('log', '-z', '--format=%an', '%s..HEAD' % seit, '--', 'ToDo/')   # Namen nur für ältere Einträge
-        for t in todo_fehler(notizen, seit, Ich({_name(a) for a in autoren}, todo)):
-            anhalten((NOTIZ % t) + ' Gepusht von %s.' % ', '.join(p for p in todo if p not in chefs),
-                     notizen, 'Werkzeug-Verantwortliche')
+    # Frei-Listen: ohne Werkzeugrecht dürfen nur neue Zeilen ergänzt, aber keine bestehenden gelöscht/geändert werden
+    eigene_neu = {}   # (person, p) -> Counter eigener seit `seit` neu eingefügter Zeilen (Tippfehler im eigenen Folge-Push korrigierbar)
+    for von, bis, person, p in frei_pushes:
+        if person in chefs:
+            continue
+        alt_z, neu_z = _listen_zeilen(von, p) or [], _listen_zeilen(bis, p) or []
+        fl = frei_listen_fehler(p, von, bis, erlaubt_weg=list((eigene_neu.get((person, p)) or collections.Counter()).elements()))
+        eigene_neu[(person, p)] = (eigene_neu.get((person, p)) or collections.Counter()) + (collections.Counter(neu_z) - collections.Counter(alt_z))
+        if fl and frei_listen_fehler(p, von, 'HEAD', erlaubt_weg=list(eigene_neu[(person, p)].elements())):
+            fehler.append('Werkzeugschutz (%s): %s' % (person, fl) + STOPP + LOESEN % 'Werkzeug-Verantwortliche')
+
+    if todo and not set(todo) <= chefs:
+        fremd_todo = [p for p in notizen if p.lower() != ALLE.lower()]
+        if fremd_todo:
+            wer_fremd = sorted({person for _, _, person, dateien in pushes if person not in chefs and (dateien & set(fremd_todo))})
+            if wer_fremd:
+                for t in todo_fehler(fremd_todo, seit, Ich(set(), set())):
+                    anhalten((NOTIZ % t) + ' Gepusht von %s.' % ', '.join(wer_fremd), fremd_todo, 'Werkzeug-Verantwortliche')
+        if any(p.lower() == ALLE.lower() for p in notizen):
+            # Jeder Push in Alle-NOTIZEN.md wird für sich geprüft (benachbarte Pushes derselben Person zusammengefasst,
+            # damit eigene Korrektur-Pushes zählen und Sortierungen durch Werkzeug-Verantwortliche niemanden blockieren).
+            zusammen = []
+            for von, bis, person, dateien in pushes:
+                if any(p.lower() == ALLE.lower() for p in dateien):
+                    if zusammen and zusammen[-1][2] == person:
+                        zusammen[-1] = (zusammen[-1][0], bis, person)
+                    else:
+                        zusammen.append((von, bis, person))
+            for von, bis, person in zusammen:
+                if person in chefs:
+                    continue
+                _, autoren = git('log', '-z', '--format=%an', '%s..%s' % (von, bis), '--', ALLE)
+                for t in notizen_fehler(von, Ich({_name(a) for a in autoren}, {person}), neu_commit=bis):
+                    anhalten((NOTIZ % t) + ' Gepusht von %s.' % person, [ALLE], 'Werkzeug-Verantwortliche')
     for team, wer_was in sorted(noetig.items()):
         fremde = {person: dateien for person, dateien in wer_was.items() if person not in chefs}
         if not fremde:

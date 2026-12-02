@@ -6,7 +6,7 @@ description: Erstellt ein Kursbanner (1600x900) für einen Kurs in der Lernplatt
 # kursbanner
 
 Erzeugt ein PNG-Kursbild für die Lernplattform (Moodle) im einheitlichen Look der Schule. Alle Banner sollen gleich
-aussehen, nur Text und Bild wechseln.
+aussehen, nur Text und Bild wechseln. Fach- und Abteilungsregeln (`faecher.md`) beachten.
 
 ## Schritt 1 – Angaben klären (nur was fehlt)
 - **Titel** (groß, Versalien), z. B. `METALL`, `ETHIK`

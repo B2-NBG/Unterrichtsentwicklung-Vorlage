@@ -48,8 +48,33 @@ BROWSER = (
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 )
 BLANK_ALT = 'try { window.print(); } finally { endBlank(); }'
+PASSWORT_DATEI = '.agents/gemeinsam/data/solution-password.txt'
 _SYNC = []
 _BAUEN = []
+_BAUSTEINE = []
+
+ENUM_WERTE = {
+    'data-rolle': frozenset({'einstieg', 'info', 'material', 'fakt', 'position', 'quelle', 'uebung', 'aufgabe',
+                             'streitfrage', 'sicherung', 'pruefung', 'warnung', 'fall', 'merke', 'warn'}),
+    'data-typ': frozenset({'auswahl', 'zuordnung', 'lueckentext', 'rechnung', 'freitext', 'markieren', 'skizze', 'simulation'}),
+    'data-form': frozenset({'einzel', 'partner', 'gruppe', 'plenum', 'wahl'}),
+    'data-wertung': frozenset({'wissen', 'bearbeitet', 'meinung', 'uebung'}),
+    'data-niveau': frozenset({'einsteiger', 'pruefung', 'profi', 'foundation', 'core', 'challenge'}),
+    'data-afb': frozenset({'1', '2', '3', 'i', 'ii', 'iii'}),
+    'data-ort': frozenset({'klassenzimmer', 'pc', 'werkstatt', 'hausaufgabe'}),
+}
+
+
+def bausteine():
+    """bausteine.py als Modul (DOM-Parser und Datumshilfe)."""
+    if not _BAUSTEINE:
+        import importlib.util
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location('bausteine', os.path.join(HIER, 'bausteine.py'))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _BAUSTEINE.append(mod)
+    return _BAUSTEINE[0]
 
 
 def sync():
@@ -98,6 +123,16 @@ def ist_uebungs_app(s):
 def lesen(p):
     with open(p, 'rb') as f:
         return f.read().decode('utf-8-sig')
+
+
+def loesung_hash_soll():
+    """Konfigurierter SHA-256-Hash aus solution-password.txt, '' wenn Datei oder Eintrag fehlt."""
+    voll = os.path.join(ROOT, *PASSWORT_DATEI.split('/'))
+    if not os.path.isfile(voll):
+        return ''
+    m = re.search(r'^hash=(\S*)', lesen(voll), re.M)
+    h = m.group(1).strip() if m else ''
+    return h if re.fullmatch(r'[0-9a-f]{64}', h) else ''
 
 
 # ---------- WOFF: Zeichen in der Schrift (cmap) ----------
@@ -157,6 +192,191 @@ def sichtbarer_text(s):
 
 # ---------- statische Prüfungen ----------
 
+def modul_pruefen(s, ohne):
+    """Prüft modulare data-*-Attribute, Lernpfade, Sprunglinks und didaktische Kennzahlen in E-Learnings."""
+    import datetime
+    fehler, hinweise = [], []
+    bs = bausteine()
+    parser = bs._BaumParser()
+    parser.feed(s)
+    parser.close()
+    wurzel = parser.wurzel
+    haupt = wurzel.finde_erste(lambda k: k.tag == 'main') or wurzel.finde_erste(lambda k: k.tag == 'body') or wurzel
+
+    # Alle IDs und Klassennamen in der gesamten Seite (ohne script/Kommentare) für Verweis-Prüfung
+    alle_ids = set(re.findall(r'\bid\s*=\s*"([^"]+)"', ohne))
+    alle_klassen = set()
+    for m in re.finditer(r'\bclass\s*=\s*"([^"]+)"', ohne):
+        alle_klassen.update(m.group(1).split())
+
+    # Kapitel, Schritte, Aufgaben und Hilfsmittel im Schriftfeld sammeln
+    schritte = [k for k in haupt.kinder if isinstance(k, bs._Knoten) and k.tag == 'section' and 'step' in k.klassen]
+    kapitel = [k for k in haupt.kinder if isinstance(k, bs._Knoten) and k.tag == 'section' and 'ch' in k.klassen]
+    alle_tasks = haupt.finde_alle(lambda k: 'task' in k.klassen)
+    task_nummern = []
+    for tk in alle_tasks:
+        tt_k = tk.finde_erste(lambda k: 'tt' in k.klassen)
+        if tt_k is not None:
+            task_nummern.append(tt_k.text())
+
+    hilfsmittel_text = None
+    tb_voll = wurzel.finde_erste(lambda k: 'tb' in k.klassen and 'kurz' not in k.klassen)
+    if tb_voll is not None:
+        for zelle in tb_voll.kinder:
+            if not isinstance(zelle, bs._Knoten):
+                continue
+            sm = zelle.finde_erste(lambda k: k.tag == 'small')
+            if sm is not None and 'hilfsmittel' in sm.text().lower():
+                hilfsmittel_text = zelle.text().lower()
+                break
+
+    pfad_gruppen = {}
+    heute = datetime.date.today()
+    gemeldete_mat = set()
+
+    # Alle Knoten in <main> prüfen
+    for kn in haupt.finde_alle(lambda _: True):
+        for attr, erlaubt in ENUM_WERTE.items():
+            if attr in kn.attrs:
+                w = kn.attr(attr).strip()
+                if not w or w.lower() not in erlaubt:
+                    fehler.append('ungültiger Wert %s="%s" (Zeile %d)' % (attr, w, kn.zeile))
+        if 'data-min' in kn.attrs:
+            w = kn.attr('data-min').strip()
+            z = bs._zahl(w, als_float=True)
+            if z is None or z <= 0:
+                fehler.append('ungültige Zeitangabe data-min="%s" (muss Zahl > 0 sein, Zeile %d)' % (w, kn.zeile))
+        if 'data-stand' in kn.attrs:
+            st = kn.attr('data-stand').strip()
+            parsed = bs.parse_datum_stand(st)
+            if parsed is None:
+                fehler.append('ungültiges Datum data-stand="%s" (erwartet JJJJ-MM oder JJJJ-MM-TT, Zeile %d)' % (st, kn.zeile))
+            else:
+                monate = (heute.year - parsed[0]) * 12 + (heute.month - parsed[1])
+                if monate > 6:
+                    hinweise.append('Aktualität prüfen: data-stand="%s" ist älter als 6 Monate (Zeile %d)' % (st, kn.zeile))
+        if 'data-pfad' in kn.attrs:
+            pf = kn.attr('data-pfad').strip()
+            if ':' not in pf:
+                fehler.append('ungültiger Lernpfad data-pfad="%s" (erwartet <gruppe>:<zweig>, Zeile %d)' % (pf, kn.zeile))
+            else:
+                grp, zw = [x.strip() for x in pf.split(':', 1)]
+                if not grp or not zw:
+                    fehler.append('ungültiger Lernpfad data-pfad="%s" (erwartet <gruppe>:<zweig>, Zeile %d)' % (pf, kn.zeile))
+                else:
+                    pfad_gruppen.setdefault(grp, set()).add(zw)
+        if 'data-bezug' in kn.attrs:
+            for ref in bs._liste_komma(kn.attr('data-bezug')):
+                roh_id = ref.split(':', 1)[0].strip()
+                ziel_id = roh_id[1:].strip() if roh_id.startswith('#') else roh_id
+                if not ziel_id or ziel_id not in alle_ids:
+                    fehler.append('toter Verweis in data-bezug="%s": Ziel #%s existiert nicht (Zeile %d)'
+                                  % (kn.attr('data-bezug'), ziel_id, kn.zeile))
+        if kn.tag == 'a' and 'sprung-link' in kn.klassen:
+            dz = kn.attr('data-ziel').strip()
+            href = kn.attr('href').strip()
+            if dz:
+                art, wert = (dz.split(':', 1) if ':' in dz else ('sel', dz))
+                art, wert = art.strip(), wert.strip()
+                if art == 'schritt':
+                    nr = int(wert) if wert.isdigit() else 0
+                    if nr < 1 or nr > len(schritte):
+                        fehler.append('toter Sprunglink data-ziel="%s": Schritt %s existiert nicht (Zeile %d)' % (dz, wert, kn.zeile))
+                elif art == 'kapitel':
+                    nr = int(wert) if wert.isdigit() else 0
+                    if nr < 1 or nr > len(kapitel):
+                        fehler.append('toter Sprunglink data-ziel="%s": Kapitel %s existiert nicht (Zeile %d)' % (dz, wert, kn.zeile))
+                elif art == 'task':
+                    if wert not in alle_ids and not any(('Aufgabe ' + wert) in t for t in task_nummern):
+                        fehler.append('toter Sprunglink data-ziel="%s": Aufgabe %s existiert nicht (Zeile %d)' % (dz, wert, kn.zeile))
+                elif art == 'sel':
+                    if wert.startswith('#'):
+                        if wert[1:] not in alle_ids:
+                            fehler.append('toter Sprunglink data-ziel="%s": ID %s existiert nicht (Zeile %d)' % (dz, wert, kn.zeile))
+                    elif wert.startswith('.'):
+                        kl_name = re.split(r'[\s>+~:\[.]', wert[1:], 1)[0]
+                        if kl_name and kl_name not in alle_klassen:
+                            fehler.append('toter Sprunglink data-ziel="%s": Klasse .%s existiert nicht (Zeile %d)' % (dz, kl_name, kn.zeile))
+                    elif not wert:
+                        fehler.append('leerer Sprunglink data-ziel="" (Zeile %d)' % kn.zeile)
+                else:
+                    fehler.append('unbekannte Sprunglink-Art data-ziel="%s" (Zeile %d)' % (dz, kn.zeile))
+            elif href.startswith('#') and len(href) > 1:
+                if href[1:] not in alle_ids:
+                    fehler.append('toter Sprunglink href="%s": ID existiert nicht (Zeile %d)' % (href, kn.zeile))
+            else:
+                fehler.append('Sprunglink ohne gültiges Ziel (data-ziel oder href="#id", Zeile %d)' % kn.zeile)
+        if hilfsmittel_text is not None and 'data-material' in kn.attrs:
+            for mat in bs._liste_komma(kn.attr('data-material')):
+                if mat in gemeldete_mat:
+                    continue
+                woerter = [w.lower() for w in re.findall(r'[A-Za-zÄÖÜäöüß]{4,}', mat)]
+                if woerter and not any(w in hilfsmittel_text for w in woerter):
+                    gemeldete_mat.add(mat)
+                    hinweise.append('Material aus data-material fehlt im Schriftfeld (Hilfsmittel): ' + mat)
+
+    for grp, zweige in sorted(pfad_gruppen.items()):
+        if len(zweige) < 2:
+            fehler.append('data-pfad-Gruppe "%s" hat nur einen Zweig (%s) – Wahlpfade brauchen mindestens 2 Zweige'
+                          % (grp, ', '.join(sorted(zweige))))
+
+    # Interaktive Aufgaben (data-typ=simulation|markieren) ohne .print-alt (im ungefilterten HTML prüfen, da _BaumParser .print-alt auslässt)
+    for m in re.finditer(r'<div\b[^>]*class="[^"]*\btask\b[^"]*"[^>]*>', ohne):
+        tag_str = m.group(0)
+        tm = re.search(r'\bdata-typ\s*=\s*"(simulation|markieren)"', tag_str, re.I)
+        if not tm:
+            continue
+        e = ohne.find('<div class="task', m.end())
+        teil = ohne[m.start():e if e > 0 else len(ohne)]
+        if 'print-alt' not in teil and 'data-score' not in teil:
+            tt = re.search(r'class="tt">([^<]*)', teil)
+            hinweise.append('Interaktive Aufgabe (data-typ="%s") ohne Papierfassung (.print-alt) für den Leerdruck: %s'
+                            % (tm.group(1).lower(), tt.group(1) if tt else '?'))
+
+    # Stundenbudget (> 45 min je data-lesson) und Methodenmonotonie (>= 3 gleiche Phasen hintereinander)
+    lesson_min = {}
+    lesson_reihenfolge = []
+    for st in schritte:
+        lesson = bs._ws(st.attr('data-lesson'))
+        if not lesson or re.search(r'überblick|ergebnis', lesson, re.I):
+            continue
+        st_daten = bs.lese_seite('', html_text='<main>' + _knoten_html_zeit(st) + '</main>')
+        if st_daten['dauer_min']:
+            if lesson not in lesson_min:
+                lesson_reihenfolge.append(lesson)
+                lesson_min[lesson] = 0
+            lesson_min[lesson] += st_daten['dauer_min']
+    for lesson in lesson_reihenfolge:
+        if lesson_min[lesson] > 45:
+            hinweise.append('Stundenbudget > 45 min (%s: %s min)' % (lesson, bs._fmt_zahl(lesson_min[lesson])))
+
+    seiten_daten = bs.lese_seite('', html_text=s)
+    lauf_key, lauf_len = None, 0
+    for ph in seiten_daten['phasen']:
+        if not ph['form']:
+            lauf_key, lauf_len = None, 0
+            continue
+        key = (ph['form'], (ph['methode'] or '').lower())
+        if key == lauf_key:
+            lauf_len += 1
+            if lauf_len == 3:
+                hinweise.append('Methodenwechsel prüfen: 3 Phasen hintereinander mit gleicher Sozialform/Methode (%s%s)'
+                                % (ph['form'], ', ' + ph['methode'] if ph['methode'] else ''))
+        else:
+            lauf_key, lauf_len = key, 1
+
+    return fehler, hinweise
+
+
+def _knoten_html_zeit(kn):
+    """Minimale Rekonstruktion eines Schritt-Knotens für die Phasendauer-Berechnung in bausteine.lese_seite."""
+    attrs = ' '.join('%s="%s"' % (k, html.escape(v, quote=True)) for k, v in kn.attrs.items())
+    if kn.tag in bausteine().VOID_TAGS:
+        return '<%s%s>' % (kn.tag, (' ' + attrs if attrs else ''))
+    inner = ''.join(html.escape(c) if isinstance(c, str) else _knoten_html_zeit(c) for c in kn.kinder)
+    return '<%s%s>%s</%s>' % (kn.tag, (' ' + attrs if attrs else ''), inner, kn.tag)
+
+
 def statisch(p, s, quelle=None):
     """s: gebaute Fassung, quelle: Text der Seite im Projektordner (None: wie s)."""
     fehler, hinweise = [], []
@@ -212,12 +432,29 @@ def statisch(p, s, quelle=None):
             tt = re.search(r'class="tt">([^<]*)', teil)
             hinweise.append('Ergebnis einer interaktiven Aufgabe ohne Papierfassung (.print-alt) für den Leerdruck: ' + (tt.group(1) if tt else '?'))
     vorlage, frei = sync().vorlage_von(s), sync().ist_frei(s)
-    if vorlage and not os.path.isfile(os.path.join(ROOT, 'Vorlagen', *vorlage.split('/'))):
-        fehler.append('Vorlage Vorlagen/%s (aus <meta name="vorlage">) gibt es nicht' % vorlage)
+    if vorlage:
+        vt = vorlage.split('/')
+        v_pfad = os.path.join(ROOT, 'Custom', vt[0], 'vorlagen', *vt[1:]) if len(vt) >= 2 else ''
+        if not v_pfad or not os.path.isfile(v_pfad):
+            fehler.append('Vorlage Custom/%s/vorlagen/%s (aus <meta name="vorlage">) gibt es nicht'
+                          % (vt[0] if vt else '?', '/'.join(vt[1:])))
+    if not ist_test_anleitung(p) and os.path.basename(p) != 'Vorschau.html':
+        hashes = re.findall(r'<meta\s+name="loesung-hash"\s+content="([^"]*)"', ohne)
+        ungueltig = [h for h in hashes if h and not re.fullmatch(r'[0-9a-f]{64}', h)]
+        if ungueltig:
+            fehler.append('<meta name="loesung-hash"> enthält keinen SHA-256-Hash (nie ein Passwort im Klartext)')
+        else:
+            soll_hash = loesung_hash_soll()
+            hat_loesung = bool(re.search(r'class="[^"]*\b(?:sol|answers)\b', ohne))
+            if soll_hash and (os.path.basename(p) == 'index.html' or hashes or hat_loesung):
+                if not hashes or hashes == ['']:
+                    fehler.append('<meta name="loesung-hash"> fehlt oder ist leer (erwartet wird der Hash aus %s)' % PASSWORT_DATEI)
+                elif hashes != [soll_hash]:
+                    fehler.append('<meta name="loesung-hash"> passt nicht zu %s (pw-hash.py --uebertragen)' % PASSWORT_DATEI)
     if frei:
         if not vorlage:
             fehler.append('Seite aus einer freien Vorlage ohne <meta name="vorlage" content="<team>/<Name>.html">')
-        if re.search(r'class="[^"]*\b(?:sol|answers)\b', s) and not re.search(
+        if not loesung_hash_soll() and re.search(r'class="[^"]*\b(?:sol|answers)\b', s) and not re.search(
                 r'<meta\s+name="loesung-hash"\s+content="[0-9a-f]{64}"', s):
             fehler.append('Lösungen ohne Lösungssperre: <meta name="loesung-hash"> ist leer (seite.md)')
         hinweise.append('Seite aus einer freien Vorlage: ohne Bewertung, Vorlagenblöcke, Leerdruck und PDF-Export nicht geprüft')
@@ -234,6 +471,10 @@ def statisch(p, s, quelle=None):
         except ValueError as e:
             fehler.append('Übungs-App: Die Einträge (JSON in app-data) sind kaputt: %s' % e)
         hinweise.append('Übungs-App (Skill uebungs-app): Leerdruck und PDF-Export gibt es dort nicht, nicht geprüft')
+    if not frei and not ist_test_anleitung(p) and not ist_uebungs_app(s):
+        f_mod, h_mod = modul_pruefen(s, ohne)
+        fehler += f_mod
+        hinweise += h_mod
     if ZEICHNEN(s):
         if '@font-face{font-family:"Zeichenschrift"' not in s:
             fehler.append('Schriften fürs Zeichnen fehlen: sync-vorlage.py --datei <Seite> --schreiben ausführen')

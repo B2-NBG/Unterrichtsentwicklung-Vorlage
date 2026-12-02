@@ -7,7 +7,7 @@ description: Gibt freundliches, konkretes Feedback zu anonymisierten Schülerarb
 
 ## Zuerst die Regeln
 - Die Arbeit muss anonymisiert sein. Siehst du einen echten Namen, ersetze ihn durch "Schülerin oder Schüler A" und erinnere die Lehrkraft in einer Zeile daran.
-- Die KI schlägt vor; die **Lehrkraft entscheidet**. Nie eine endgültige Note als Tatsache darstellen. Sage "vorgeschlagenes Niveau".
+- Die KI schlägt vor; die **Lehrkraft entscheidet**. Nie eine endgültige Note als Tatsache darstellen. Sage "vorgeschlagenes Niveau". Fach- und Abteilungsregeln (`faecher.md`) beachten.
 
 ## Schritt 1 – Angaben klären (Bewertungsraster)
 - Hat die Lehrkraft ein Raster angegeben, verwende es genau so.

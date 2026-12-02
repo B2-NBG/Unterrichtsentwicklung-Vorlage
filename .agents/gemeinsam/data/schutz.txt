@@ -17,8 +17,8 @@
 # Muster: mit / am Ende ein Ordner samt allem darin, sonst ein Pfad; * steht für beliebige Zeichen, auch über Ordner
 # hinweg (für die Rulesets nur als ganzer Ordnername, wie in Unterricht/*/Vorschau.html). Ohne Zuordnung ist ein Unterrichtsordner für alle frei (GitHub gibt einen Hinweis). Lernfelder haben keinen
 # Fachbereich und gehören der Abteilung. Neue Klasse oder neues Fach: hier eine Zeile ergänzen.
-# Notizbücher (ToDo/): Das Notizbuch eines Teams, ToDo/<Teamname>-NOTIZEN.md, schreibt nur dieses Team (folgt aus dem
-# Dateinamen, steht nicht hier; das Notizbuch der Werkzeug-Verantwortlichen zählt als Werkzeug). Den Notizschutz im gemeinsamen Notizbuch ToDo/Alle-NOTIZEN.md prüft pruefen.py am Inhalt.
+# Notizbücher (Notizen/): Das Notizbuch eines Teams, Notizen/<Teamname>-NOTIZEN.md, schreibt nur dieses Team (folgt aus dem
+# Dateinamen, steht nicht hier; das Notizbuch der Werkzeug-Verantwortlichen zählt als Werkzeug). Den Notizschutz im gemeinsamen Notizbuch Notizen/Alle-NOTIZEN.md prüft pruefen.py am Inhalt.
 
 # Werkzeug. Beim Handbuch zählt nur das von Hand Geschriebene, die automatischen Teile dürfen sich bei allen ändern.
 Werkzeug | AGENTS.md
@@ -35,11 +35,11 @@ Werkzeug | Unterricht/*/.gitkeep
 # Arbeitsordner: Nur hier legen alle Dateien und Ordner an. Alles andere ganz oben im Repo (README.md, .vscode/,
 # tmp/.gitkeep und alles Neue) ändern und erstellen nur Werkzeug-Verantwortliche.
 Arbeitsordner | Unterricht/
-Arbeitsordner | ToDo/
+Arbeitsordner | Notizen/
 Arbeitsordner | Ressourcen/
-# Vorlagen der Teams: Vorlagen/<Teamname>/ ändert nur dieses Team (folgt aus dem Ordnernamen). Dateien direkt in
-# Vorlagen/ sind Werkzeug.
-Arbeitsordner | Vorlagen/
+# Eigene Vorlagen, Regeln und Skills der Teams: Custom/<Teamname>/ ändert nur dieses Team (folgt aus dem Ordnernamen).
+# Dateien direkt in Custom/ sind Werkzeug.
+Arbeitsordner | Custom/
 
 # Listen, die bei der normalen Arbeit fortgeschrieben werden (Auswahldialog, Neuigkeiten, Häufige Fragen)
 Frei | .agents/gemeinsam/data/berufe.txt

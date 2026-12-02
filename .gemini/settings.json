@@ -1,5 +1,35 @@
 {
   "context": {
-    "fileName": ["AGENTS.md"]
+    "fileName": [
+      "AGENTS.md"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "name": "aktueller-stand",
+            "type": "command",
+            "command": "python .agents/gemeinsam/scripts/pruefen.py --start-pull --hook gemini",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "aktueller-stand",
+            "type": "command",
+            "command": "python .agents/gemeinsam/scripts/pruefen.py --start-pull --hook gemini --hoechstens-alle 5",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
   }
 }

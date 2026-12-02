@@ -17,8 +17,8 @@ Rulesets:
   "Schutz: Werkzeug"  Push-Ruleset: Werkzeug-Muster gesperrt, Frei-Muster ausgenommen; vorbei: werkzeug-verantwortliche.
                       Nennt schutz.txt Arbeitsordner, ist alles gesperrt ("*", "**/*") außer den Arbeitsordnern,
                       den Frei-Mustern und #Handbuch.html: auch neue Dateien und Ordner ganz oben im Repo.
-  "Schutz: <team>"    Push-Ruleset je Team: seine Klassen und Fächer, sein Notizbuch (ToDo/<team>-NOTIZEN.md) und
-                      seine Vorlagen (Vorlagen/<team>/) gesperrt; ausgenommen Frei-Muster und in den
+  "Schutz: <team>"    Push-Ruleset je Team: seine Klassen und Fächer, sein Notizbuch (Notizen/<team>-NOTIZEN.md) und
+                      seinen Custom-Bereich (Custom/<team>/) gesperrt; ausgenommen Frei-Muster und in den
                       eigenen Klassen die Fächer anderer Teams (Fachbereich vor Abteilung); vorbei: das Team und
                       werkzeug-verantwortliche.
   "Schutz: main"      Branch-Ruleset: kein Force-Push, kein Löschen, ohne Ausnahme.
@@ -105,10 +105,10 @@ def soll_rulesets(regeln):
     # Werkzeug-Muster in einem Arbeitsordner brauchen ein eigenes Ruleset: Im Ruleset Werkzeug sind die Arbeitsordner
     # als Ganzes ausgenommen, eine Ausnahme von der Ausnahme kennt GitHub nicht.
     innen = [m for m in regeln.werkzeug if any(m.lower().startswith(a.lower()) for a in regeln.arbeit)]
-    innen.append('ToDo/%s-NOTIZEN.md' % p.TEAM_WERKZEUG)   # Notizbuch der Werkzeug-Verantwortlichen (schutz.py)
-    # Vorlagen/: Dateien direkt im Ordner und der Ordner der Werkzeug-Verantwortlichen sind Werkzeug (schutz.py:
-    # vorlagen_team). Schon als GitHub-Muster: "Vorlagen/*" trifft nur Dateien direkt im Ordner.
-    innen_github = {'Vorlagen/*', 'Vorlagen/%s/**/*' % p.TEAM_WERKZEUG}
+    innen.append('Notizen/%s-NOTIZEN.md' % p.TEAM_WERKZEUG)   # Notizbuch der Werkzeug-Verantwortlichen (schutz.py)
+    # Custom/: Dateien direkt im Ordner und der Ordner der Werkzeug-Verantwortlichen sind Werkzeug (schutz.py:
+    # custom_team). Schon als GitHub-Muster: "Custom/*" trifft nur Dateien direkt im Ordner.
+    innen_github = {'Custom/*', 'Custom/%s/**/*' % p.TEAM_WERKZEUG}
     gesperrt, ausnahmen = {muster(m) for m in regeln.werkzeug if m != HANDBUCH and m not in innen}, set(frei)
     if regeln.arbeit:   # alles außerhalb der Arbeitsordner: "*" = Dateien ganz oben, "**/*" = alles, auch in Ordnern
         gesperrt |= {'*', '**/*'}
@@ -126,8 +126,8 @@ def soll_rulesets(regeln):
         eigene = [k for k in sorted(klassen) if regeln.klassen[k] == team]
         gesperrt = ['Unterricht/%s/**/*' % klassen[k] for k in eigene]
         gesperrt += ['Unterricht/*/%s/**/*' % faecher[f] for f in sorted(faecher) if regeln.faecher[f] == team]
-        gesperrt.append('ToDo/%s-NOTIZEN.md' % team)   # Notizbuch des Teams (schutz.py: notizbuch)
-        gesperrt.append('Vorlagen/%s/**/*' % team)     # Vorlagen des Teams (schutz.py: vorlagen_team)
+        gesperrt.append('Notizen/%s-NOTIZEN.md' % team)   # Notizbuch des Teams (schutz.py: notizbuch)
+        gesperrt.append('Custom/%s/**/*' % team)       # Custom-Bereich des Teams (schutz.py: custom_team)
         fremd = ['Unterricht/%s/%s/**/*' % (klassen[k], faecher[f]) for k in eigene
                  for f in sorted(faecher) if regeln.faecher[f] != team]
         liste.append({'name': PRAEFIX + team, 'target': 'push', 'regeln': ['file_path_restriction'],

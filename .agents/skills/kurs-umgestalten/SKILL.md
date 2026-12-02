@@ -10,7 +10,7 @@ Aktivitäten). Inhalte bleiben, wie sie sind. Geändert werden nur Freigaben (Bl
 Abschnittsflächen, Kursbild, Kursbeginn und Name. Neue Kurse aus `Unterricht/` baut der Skill **baue-kurs**.
 
 Skripte in `.agents/skills/kurs-umgestalten/scripts/` (nur Standardbibliothek, am Mac `python3`). Kursbild und
-Baukasten brauchen Chrome oder Edge.
+Baukasten brauchen Chrome oder Edge. Fach- und Abteilungsregeln (`faecher.md`) beachten.
 
 **Ablage:** Sicherungen, Baukasten und Anleitungen nur lokal in `Ressourcen/Kurssicherungen-Moodle/` (`.gitignore`, sie
 enthalten Fragen und Lösungen). In Git: der Kursplan `Ressourcen/Kursumbau/Kursumbau-<Kurs>.json` und der Blockplan

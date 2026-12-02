@@ -1,2 +1,2 @@
-.agents/gemeinsam/templates/Allgemeinbildung.html | 30088ab6e44590a3222bf993e9d8cb270f6ec6649bfef34ed9b0dd76d281884e
-.agents/gemeinsam/templates/Fachunterricht.html | 905a2edfd27d3e08a44849c294350981735825b7151a6f1e4164ca2e8e69d5e0
+.agents/gemeinsam/templates/Allgemeinbildung.html | 57d687e517e9cdd1e235fa15f24438c02a6ea07e92c07d5ce409b636d5244b1c
+.agents/gemeinsam/templates/Fachunterricht.html | 32e4e708739dc9d686a6de2a51062aa1e7e0cfcb5a785121a2e529052ab9cf93

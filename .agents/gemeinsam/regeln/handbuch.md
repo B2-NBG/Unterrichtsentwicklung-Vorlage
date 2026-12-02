@@ -20,7 +20,7 @@ wird nicht als Paket gebaut. Bausteine: Kommentar am Anfang der Datei.
   Werkzeug-Verantwortliche, `.agents/handbuch/fragen.txt` dürfen alle ändern. Darum:
   1. Die Frage sofort im Chat beantworten (aus Handbuch und Regeln).
   2. Beantwortet das Handbuch sie schon: Zeile in `fragen.txt` (`Frage | id des Abschnitts`).
-  3. Sonst (und bei einem Fehler im Handbuch) mit dem Skill notizen einen Eintrag in `ToDo/Alle-NOTIZEN.md`:
+  3. Sonst (und bei einem Fehler im Handbuch) mit dem Skill notizen einen Eintrag in `Notizen/Alle-NOTIZEN.md`:
      Kurztitel beginnt mit `Handbuch-Frage:` bzw. `Handbuch-Fehler:`, Text ist die Frage wörtlich, darunter ein
      Unterpunkt mit der id des passenden Abschnitts und einem kurzen Antwortvorschlag.
   4. Mit "Werkzeug-Verantwortliche: ja" stattdessen gleich den Abschnitt ergänzen und die Zeile in `fragen.txt`

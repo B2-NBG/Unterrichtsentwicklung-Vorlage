@@ -10,7 +10,7 @@ Du baust eine kleine Lern-App, die Schülerinnen und Schüler in jedem Browser �
 Du trägst nur Titel, Passwort-Hash und die Fragen ein. So bleibt die App heil.
 
 ## Schritt 1 – Angaben klären (nur was fehlt)
-**Klasse, Beruf, Fach und Abschnitt, Niveaus** per Auswahldialog nach `dialog.md` (nie raten; Niveaus im ersten Dialog, `dialog-niveaus.md`, Fall A). Fragen, Hinweise und Rückmeldungen nach `sprache.md` schreiben (Pflicht in BVJ, BIK und BFS, sonst Richtschnur; nach Sprachhilfen nicht fragen). Bei allgemeinbildenden Fächern bleiben die JSON-Felder `beruf`, `jahr`, `lernfeld` und `hilfsmittel` leer.
+**Klasse, Beruf, Fach und Abschnitt, Niveaus** per Auswahldialog nach `dialog.md` (nie raten; Niveaus im ersten Dialog, `dialog-niveaus.md`, Fall A). Fach- und Abteilungsregeln (`faecher.md`) beachten. Fragen, Hinweise und Rückmeldungen nach `sprache.md` schreiben (Pflicht in BVJ, BIK und BFS, sonst Richtschnur; nach Sprachhilfen nicht fragen). Bei allgemeinbildenden Fächern bleiben die JSON-Felder `beruf`, `jahr`, `lernfeld` und `hilfsmittel` leer.
 **Thema und Art** in einer Nachricht im Chat:
 1. **Quiz mit Hinweisen** (`"type": "quiz"`): Hinweis nach dem ersten Fehlversuch, Erklärung nach der Antwort
 2. **Lernkarten** (`"type": "flashcards"`): umdrehen, "Wusste ich" / "Nochmal üben"

@@ -55,12 +55,12 @@ def main():
     try:
         b.ROOT = tmp
         b.KERN_TPL = os.path.join(tmp, '.agents', 'gemeinsam', 'templates', 'kern')
-        b.VORLAGEN = os.path.join(tmp, 'Vorlagen')
+        b.CUSTOM = os.path.join(tmp, 'Custom')
         css, js1, js2 = 'body { color: red; }\n.a { b: c }', 'var a = 1;\nvar x = "</b>";', 'function f() {\n  return 2;\n}'
         schreibe(os.path.join(b.KERN_TPL, 'Fachunterricht.head.css'), '\n' + css + '\n')
         schreibe(os.path.join(b.KERN_TPL, 'Fachunterricht.scripts-1.js'), '\n' + js1 + '\n')
         schreibe(os.path.join(b.KERN_TPL, 'Fachunterricht.scripts-2.js'), '\n' + js2 + '\n')
-        schreibe(os.path.join(tmp, 'Vorlagen', 'team', 'kern', 'Name.stil.css'), '\n.t { u: v }\n')
+        schreibe(os.path.join(tmp, 'Custom', 'team', 'vorlagen', 'kern', 'Name.stil.css'), '\n.t { u: v }\n')
         fehler_script = '<script>\n  window.addEventListener("error", function(){});\n</script>'
         quelle = ('<!doctype html>\n<html><head><title>T</title>\n<!-- Fachunterricht.html:head -->\n' + fehler_script +
                   '\n<style>\n' + css + '\n</style>\n<style id="zeichen-schriften"></style>\n<!-- /Fachunterricht.html:head -->\n'
@@ -92,7 +92,7 @@ def main():
             pruefe(status == 'ausgelagert', 'Status ausgelagert: ' + status)
             pruefe('<link rel="stylesheet" href="%sFachunterricht.head.css">' % KERN in neu, 'Stil als relativer Verweis')
             pruefe('<script src="%sFachunterricht.scripts-2.js"></script>' % KERN in neu, 'Script als relativer Verweis')
-            pruefe('href="../../../../Vorlagen/team/kern/Name.stil.css"' in neu, 'Kern der Team-Vorlage')
+            pruefe('href="../../../../Custom/team/vorlagen/kern/Name.stil.css"' in neu, 'Kern der Team-Vorlage')
             pruefe('window.addEventListener' in neu and 'zeichen-schriften' in neu, 'Fehler-Script und Platzhalter der Schrift fürs Zeichnen bleiben')
             pruefe(b.auslagern(seite)[0] == 'schon ausgelagert', 'zweiter Lauf: schon ausgelagert')
             gebaut = b.gebaut(seite)
@@ -153,14 +153,14 @@ def main():
         schreibe(seite, quelle)
         b.auslagern(seite, schreiben=True)
         pruefe(b.ist_kern_datei('.agents/gemeinsam/templates/kern/Fachunterricht.head.css')
-               and b.ist_kern_datei('Vorlagen/team/kern/Name.stil.css')
+               and b.ist_kern_datei('Custom/team/vorlagen/kern/Name.stil.css')
                and not b.ist_kern_datei('.agents/gemeinsam/templates/Fachunterricht.html')
                and not b.ist_kern_datei('Unterricht/A/B/C/T/index.html'), 'ist_kern_datei')
         pruefe(len(b.kern_dateien(seite)) == 4, 'kern_dateien: vier Verweise (Stil, zwei Scripte, Team-Stil)')
         pruefe(b.themen_mit_kern(['.agents/gemeinsam/templates/kern/Fachunterricht.scripts-2.js']) == ['Unterricht/A/B/T'],
                'themen_mit_kern findet die Seite')
-        pruefe(b.themen_mit_kern(['Vorlagen/team/kern/Name.stil.css']) == ['Unterricht/A/B/T'], 'themen_mit_kern: Kern der Team-Vorlage')
-        pruefe(b.themen_mit_kern(['Vorlagen/team/kern/Andere.stil.css', 'Unterricht/A/B/T/index.html']) == [],
+        pruefe(b.themen_mit_kern(['Custom/team/vorlagen/kern/Name.stil.css']) == ['Unterricht/A/B/T'], 'themen_mit_kern: Kern der Team-Vorlage')
+        pruefe(b.themen_mit_kern(['Custom/team/vorlagen/kern/Andere.stil.css', 'Unterricht/A/B/T/index.html']) == [],
                'themen_mit_kern: andere Kern-Datei und Seite selbst zählen nicht')
         pruefe(b.quelle_fehler(lies(seite).decode('utf-8'), seitenordner) == [], 'Quelle mit Verweisen auf kern/ ist in Ordnung')
         gut = lies(seite).decode('utf-8')

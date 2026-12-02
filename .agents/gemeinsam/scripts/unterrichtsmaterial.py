@@ -8,7 +8,7 @@ Paket:    FREIGABE-SYNC/Pakete/<Klasse>/<Fach>/<Klasse>_<Fach>_<Abschnitt>_<Them
 Kurs:     Unterricht/<Klasse>[/<Fach>]/Kurs-<Klasse>[-<Fach>][-<Zusatz>].json  ->  FREIGABE-SYNC/Kurse/<Klasse>[/<Fach>]/<gleicher Name>.mbz
 
   Klasse     Klassenkürzel oder Sammelname in Großbuchstaben: MGF10, BFS11, ALLE10, ALLE
-  Fach       Kürzel aus .agents/gemeinsam/data/faecher.txt: LF1, Eth, PuG
+  Fach       Kürzel aus .agents/gemeinsam/data/faecher.txt: LF1-FT, LF4-IH, Eth, PuG
   Abschnitt  BW<n> Blockwoche, LS<n> Lernsituation, M-<Name> Modul, R-<Name> Themenreihe
   Thema      sprechend und ungekürzt, Wörter mit - verbunden; die Art steht im Namen (-Arbeitsblatt, -Uebung,
              -Unterrichtsplan, -Testvorbereitung, -Feedback, Test-<Thema>), ohne Zusatz ist es ein E-Learning
@@ -59,7 +59,7 @@ ABSCHNITTE = [(a[0], a[1], a[2] if len(a) > 2 else 'Nummer') for a in PROFIL.lis
 SAMMELNAMEN = ['%s%d' % (SAMMEL, j) for j in range(JAHRGAENGE[0], JAHRGAENGE[1] + 1)] + [SAMMEL]
 RX_KLASSE = re.compile(r'(?:%s|%s(?:%s)?)$' % (PROFIL.muster('Klassenmuster').pattern, re.escape(SAMMEL),
                                                '|'.join(str(j) for j in range(JAHRGAENGE[0], JAHRGAENGE[1] + 1))))
-RX_FACH = re.compile(r'[A-Za-z][A-Za-z0-9]{0,7}$')
+RX_FACH = re.compile(r'(?:LF[1-9]\d?-[A-Z]{2,4}|[A-Za-z][A-Za-z0-9]{0,7})$')
 RX_ABSCHNITT = re.compile(r'(%s)$' % '|'.join(re.escape(k) + (r'[1-9]\d*' if art == 'Nummer' else r'-[A-Z0-9][A-Za-z0-9]*(-[A-Za-z0-9]+)*')
                                               for k, _, art in ABSCHNITTE))
 RX_THEMA = re.compile(r'[A-Z0-9][A-Za-z0-9]*(-[A-Za-z0-9]+)*$')
@@ -191,7 +191,7 @@ def pruefen(sb):
         f.append('Klasse "%s": erwartet ist ein Klassenkürzel in Großbuchstaben (%s) oder %s, %s.'
                  % (sb['klasse'], ', '.join(BEISPIELE), SAMMELNAMEN[0], SAMMEL))
     if not RX_FACH.match(sb['fach']):
-        f.append('Fach "%s": erwartet ist ein Kürzel aus %s (LF1, Eth, PuG).' % (sb['fach'], FAECHER))
+        f.append('Fach "%s": erwartet ist ein Kürzel aus %s (LF1-FT, LF4-IH, Eth, PuG).' % (sb['fach'], FAECHER))
     elif not fachname(sb['fach'], sb['klasse']):
         f.append('Fach "%s" steht nicht in %s (Zeile "Kürzel | voller Name | Klassen" ergänzen; gibt es das Kürzel für mehrere Klassen, fehlt dort %s).'
                  % (sb['fach'], FAECHER, sb['klasse']))
@@ -371,6 +371,33 @@ def kursdatei(plan):
 # ---------------------------------------------------------------------------
 # Aufruf
 
+def custom_dateien(klasse='', fach=''):
+    """(Teamname, [relative Pfade in Custom/<team>/]) für eine Klasse/Fach-Kombination (Fachbereich vor Abteilung).
+    Bei Schutz 'aus' gilt Custom/Eigene/."""
+    try:
+        spec = importlib.util.spec_from_file_location('schutz', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'schutz.py'))
+        sz = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sz)
+        if not sz.schutz_an():
+            team = 'Eigene'
+        else:
+            regeln = sz.schutzregeln('HEAD')
+            if not regeln.klassen and not regeln.faecher and os.path.isfile(os.path.join(ROOT, sz.SCHUTZ)):
+                regeln = sz.Regeln(lesen(os.path.join(ROOT, sz.SCHUTZ)))
+            team = regeln.faecher.get(fach.lower()) or regeln.klassen.get(klasse.lower()) or ''
+    except Exception:
+        return '', []
+    if not team:
+        return '', []
+    basis = os.path.join(ROOT, 'Custom', team)
+    if not os.path.isdir(basis):
+        return team, []
+    pfade = (glob.glob(os.path.join(basis, 'vorlagen', '*.html'))
+             + glob.glob(os.path.join(basis, 'regeln', '*.md'))
+             + glob.glob(os.path.join(basis, 'skills', '*', 'SKILL.md')))
+    return team, sorted(os.path.relpath(p, ROOT).replace(os.sep, '/') for p in pfade if os.path.isfile(p))
+
+
 def _liste():
     out = os.path.join(ROOT, ORDNER)
     baum = {}
@@ -383,13 +410,29 @@ def _liste():
                 baum.setdefault(klasse, {})[fach] = sorted(a for a in os.listdir(p) if os.path.isdir(os.path.join(p, a)))
     print('Fächer (%s, nach Abteilung, Klasse, Kürzel):' % FAECHER)
     for f in faecher():
-        print('  %-6s %s%s' % (f['kuerzel'], f['name'], '  [%s]' % ', '.join(f['klassen']) if f['klassen'] else ''))
+        print('  %-8s %s%s' % (f['kuerzel'], f['name'], '  [%s]' % ', '.join(f['klassen']) if f['klassen'] else ''))
     bekannt = sorted({k for f in faecher() for k in f['klassen']} | set(baum))
     print('Klassen: %s (Sammelnamen: %s)' % (', '.join(bekannt) or 'noch keine', ', '.join(SAMMELNAMEN)))
     print('Vorhandene Abschnitte:')
     for klasse in sorted(baum):
         for fach, abschnitte in sorted(baum[klasse].items()):
             print('  %s/%s/%s: %s' % (ORDNER, klasse, fach, ', '.join(abschnitte) or 'leer'))
+    custom_root = os.path.join(ROOT, 'Custom')
+    if os.path.isdir(custom_root):
+        eintraege = []
+        for team in sorted(os.listdir(custom_root)):
+            tb = os.path.join(custom_root, team)
+            if not os.path.isdir(tb):
+                continue
+            ps = (glob.glob(os.path.join(tb, 'vorlagen', '*.html'))
+                  + glob.glob(os.path.join(tb, 'regeln', '*.md'))
+                  + glob.glob(os.path.join(tb, 'skills', '*', 'SKILL.md')))
+            if ps:
+                eintraege.append((team, sorted(os.path.relpath(p, ROOT).replace(os.sep, '/') for p in ps)))
+        if eintraege:
+            print('Custom der Teams:')
+            for team, ps in eintraege:
+                print('  %-14s %s' % (team + ':', ', '.join(ps)))
     return 0
 
 
@@ -419,6 +462,9 @@ def main(argv=None):
                     sb['klasse'], ausbildungsjahr(sb['klasse']), sb['fach'], fachname(sb['fach'], sb['klasse']) or 'unbekannt',
                     sb['abschnitt'], sb['thema'], art(sb['thema'])))
                 print('  Paket: ' + paketpfad(sb))
+                team, c_pfade = custom_dateien(sb['klasse'], sb['fach'])
+                if c_pfade:
+                    print('  Custom (%s): %s' % (team, ', '.join(c_pfade)))
                 for t in fehler:
                     print('  FEHLER: ' + t)
                 code = code or (1 if fehler else 0)

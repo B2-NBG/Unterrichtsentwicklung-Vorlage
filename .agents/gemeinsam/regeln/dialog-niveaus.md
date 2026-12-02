@@ -11,9 +11,10 @@ Per Auswahldialog fragen (`werkzeuge.md`, Header "Niveaus"), bei neuem Unterrich
   nicht eingeteilt, selbst eine Einteilung vorschlagen (leichte Wiedergabe = Einsteigerniveau blau, Anwenden =
   Prüfungsniveau rot, Transfer/Knobeln = Profiniveau schwarz) und als Vorschau zeigen. Optionen: "Drei Niveaus, so
   übernehmen", "Drei Niveaus, ändern", "Ohne Niveaus".
-- **Empfehlung:** "Drei Niveaus". Ausnahmen: Ethik, wenn das Material keine Niveaus vorgibt ("Ohne Niveaus" oben, keine
+- **Empfehlung:** "Drei Niveaus". Ausnahmen: anderes Ethik-Material als E-Learnings, wenn es keine Niveaus vorgibt ("Ohne Niveaus" oben, keine
   Einteilung vorschlagen, in Fall B ohne "ändern"), und die Testvorbereitung ("Ohne Niveaus", eine Prüfungssimulation
-  für alle). **Nie fragen:** Fragen und Tests für die Lernplattform sind immer "Ohne Niveaus", raster-feedback hat keine Niveaus.
+  für alle). **Nie fragen:** Fragen und Tests für die Lernplattform sind immer "Ohne Niveaus", raster-feedback hat keine Niveaus,
+  E-Learnings in Ethik haben nie Niveaus (Regel des Ethik-Teams: `Custom/ethik/skills/baue-e-learning/SKILL.md`).
 - Bei "Ohne Niveaus" stehen die Aufgaben direkt im Kapitel (`section.ch`) bzw. in der Phase, ohne `level`-Blöcke.
 
 ## Sprachhilfen (ein Ablauf für alle Skills)

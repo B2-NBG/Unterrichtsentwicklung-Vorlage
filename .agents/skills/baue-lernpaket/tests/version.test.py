@@ -206,6 +206,19 @@ try:
     check('Kern geändert: V1.1, keine Hauptversion', r['Version'] == '1.1' and r['Neu'] and not r['Haupt'])
     commit('Kern geändert'); ver2(); commit('Commit eingetragen')
     check('Kern unverändert: keine neue Version', not ver2()['Neu'])
+
+    print('Ordner-Umbenennung (z. B. LF1 -> LF1-FT)')
+    d2_neu = os.path.join(repo, 'Unterricht', '10', 'LF1-FT', 'BW1', 'Thema2')
+    os.makedirs(os.path.dirname(d2_neu), exist_ok=True)
+    run_git('mv', d2, d2_neu)
+    commit('Ordner umbenannt')
+    page2 = os.path.join(d2_neu, 'index.html')
+    check('reine Ordner-Umbenennung ohne Inhaltsänderung: keine neue Version', not ver2()['Neu'])
+    inhalt_neu = seite2().replace('Aufgabe 1 - Bauteil', 'Aufgabe 1 - Bauteil (aktualisiert)')
+    with open(page2, 'wb') as f:
+        f.write(inhalt_neu.encode('utf-8'))
+    r = ver2('Steckbrief nach Ordner-Umbenennung')
+    check('nach Ordner-Umbenennung Nebenversion V1.2 (nicht fälschlich Hauptversion)', r['Version'] == '1.2' and r['Neu'] and not r['Haupt'])
 except GitFehler as e:
     bad += 1
     print('   FEHLER Test abgebrochen, Git im Test-Repo: %s' % e)

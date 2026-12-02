@@ -44,3 +44,5 @@ Wann fragt die KI vor dem Pushen, und wann pusht die KI selbst? | zusammenarbeit
 Mein Hochladen (Push) wird von GitHub abgewiesen, was nun? | eigene-skills
 Warum sieht eine Seite außerhalb des Projektordners kaputt aus? | probleme
 Kann ich statt einer KI eine andere nutzen (ChatGPT/Codex, Copilot, Gemini)? | einrichten
+Kann meine Abteilung eigene Vorlagen, Regeln oder Erweiterungen zu den Skills anlegen? | eigene-skills
+Warum habe ich in VS Code einen alten Stand? | einrichten

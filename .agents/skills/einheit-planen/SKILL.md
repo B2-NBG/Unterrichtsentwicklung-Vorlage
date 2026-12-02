@@ -19,7 +19,7 @@ Der Rest in EINER Nachricht im Chat:
 - Unterrichtstage und -zeiten (z. B. "Mo 08:00 und Do 09:45, 45 Minuten")
 - Anzahl der Stunden (Standard: 8)
 
-Ablageort: `Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>-Unterrichtsplan/` (`ablage.md`).
+Ablageort: `Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>-Unterrichtsplan/` (`ablage.md`). Fach- und Abteilungsregeln (`faecher.md`) beachten.
 
 Gib den Auftrag in 3 Zeilen wieder, dann starte.
 

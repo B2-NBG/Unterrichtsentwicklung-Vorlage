@@ -19,7 +19,7 @@ Du baust aus Unterrichtsmaterial ein E-Learning, das genauso aussieht und funkti
 
 Beide haben dieselben Funktionen (gleiche Style- und Script-Blöcke). Alles hier gilt für beide, die Unterschiede stehen in Schritt 4c und Schritt 5.
 
-**Vorlagen der Teams** (`Vorlagen/<Teamname>/<Name>.html`, Auswahl im Dialog, Regeln in `seite.md`): Eine Layout-Vorlage wird genauso kopiert und gefüllt wie die beiden oben, ihre Bausteine stehen im Kommentar am Anfang der Vorlage. Eine freie Vorlage hat keine Bewertung, keinen Leerdruck und keinen PDF-Export: Das vor dem Bau sagen und im Bericht nennen.
+**Vorlagen der Teams** (`Custom/<Teamname>/vorlagen/<Name>.html`, Auswahl im Dialog, Regeln in `seite.md`): Eine Layout-Vorlage wird genauso kopiert und gefüllt wie die beiden oben, ihre Bausteine stehen im Kommentar am Anfang der Vorlage. Eine freie Vorlage hat keine Bewertung, keinen Leerdruck und keinen PDF-Export: Das vor dem Bau sagen und im Bericht nennen.
 
 **Vorlage geändert?** Ablauf in `seite.md` (Abschnitt Vorlage). Markierte Bereiche nie von Hand ändern.
 
@@ -61,6 +61,7 @@ Ablauf, Fragen, Listen und Ablageort: **`dialog.md`** (vorher lesen). Fehlende P
 ## Schritt 4 – Umbau in Bausteine der Vorlage
 - Bausteine, Lösungsvorschläge, Bewertung (`data-ok`, `data-keys`, `data-score`), Punkte (`data-gewicht`), Speicherschlüssel (`data-k`), Abbildungen, Formeln: **`bausteine.md`**.
 - Allgemeinbildung-Vorlage (Schritte, Phasen, Karten): **`bausteine.md`, Schritt 4c**.
+- Modul-Attribute (Pflicht an jeder Aufgabe), Kapitel-Reiter, Sprunglinks: **`bausteine.md`, Schritt 4e**.
 - Interaktive Module übernehmen (4a), eigene Interaktivität bei neuen E-Learnings (4b), alte Grafiken neu zeichnen oder putzen (4d): **`module-grafiken.md`**.
 - **Jede Aufgabe muss sich auf Papier lösen lassen** (leeres Arbeitsblatt): Interaktive Teile bekommen `screen-only` und eine Papierfassung `div.print-alt` nach dem Katalog in **`druckfassung.md`**, Textfelder genug Schreiblinien (`data-zeilen`).
 - Neuerer Quelltext für vorhandene Abschnitte (z. B. ein Skript für mehrere Kapitel): **`skript-uebernahme.md`**.
@@ -71,7 +72,7 @@ Vorgehen nach `seite.md`:
 2. `<title>`, Schriftfeld (Titel, Untertitel, Beruf, Ausbildungsjahr, Lernfeld · Blockwoche, Hilfsmittel) füllen. Der `<title>` ergibt auch den Namen der PDF-Datei ("Als PDF speichern"): Bei Kapiteln `<Kapitel> – <Thema> – <Titel im Schriftfeld>`, z. B. `Werkstück 4 – Formelemente, Bemaßung und Oberflächen – Technisches Zeichnen 1`; der Titel aus dem Schriftfeld am Ende entfällt im Dateinamen. Name-Zelle und `<span class="ver">` bleiben, wie sie sind (`seite.md`). Bei `Allgemeinbildung.html` zusätzlich die Zeile über dem Titel füllen (z. B. `Ethik · 10. Klasse · <Kurzname der Schule>`, `schule.txt`); das Logo bleibt.
 3. Lösungssperre: `<meta name="loesung-hash">` nach `seite.md` füllen (ein Hash für alles, nie ein Passwort im Klartext oder im Chat). Übernommene Module mit eigener Passwortabfrage prüfen ebenfalls gegen diesen Hash.
 4. `<main>` mit den Bausteinen aus Schritt 4 füllen.
-5. Speichern als **`Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/index.html`** (z. B. `Unterricht/MGF10/LF1/BW4/Pythagoras-1-Grundlagen/index.html`, siehe Schritt 1). Der Ordner ist direkt als Quelle für baue-lernpaket geeignet. Bilder stehen als `data:`-Adressen in der Seite; `bauen.py --bilder <Seite> --schreiben` legt sie als Dateien in `bilder/` ab (`seite.md`). Nur große Medien (Video, 3D-Modell) liegen als Datei im selben Ordner.
+5. Speichern als **`Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/index.html`** (z. B. `Unterricht/MGF10/LF1-FT/BW4/Pythagoras-1-Grundlagen/index.html`, siehe Schritt 1). Der Ordner ist direkt als Quelle für baue-lernpaket geeignet. Bilder stehen als `data:`-Adressen in der Seite; `bauen.py --bilder <Seite> --schreiben` legt sie als Dateien in `bilder/` ab (`seite.md`). Nur große Medien (Video, 3D-Modell) liegen als Datei im selben Ordner.
 
 ## Schritt 6 – Prüfen (Pflicht)
 1. `python .agents/gemeinsam/scripts/seite-pruefen.py <Seite> --arbeitsordner <Arbeitsordner>/pruefen` (Prüfung aus `abschluss.md` plus Browser-Test). Screenshot und Leerdruck ansehen (PDF-Seiten im Arbeitsordner mit pypdfium2 in Bilder umwandeln). Hinweise beheben oder im Bericht nennen.

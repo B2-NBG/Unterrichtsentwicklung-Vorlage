@@ -108,6 +108,9 @@ def aktualisieren(seiten):
 
 
 def main():
+    sys.path.insert(0, os.path.join(ELEARN, 'scripts'))
+    import profil
+    profil.utf8_ausgabe()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('ziel', nargs='*', help='Zielordner (neu) bzw. Seiten (--aktualisieren)')
     ap.add_argument('--aktualisieren', action='store_true')

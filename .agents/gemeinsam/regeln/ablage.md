@@ -1,15 +1,15 @@
 # Ablage und Namen
 
-Gilt für alles in `Unterricht/`, `FREIGABE-SYNC/` (Gebautes, `zustellung.md`), `ToDo/` und `Ressourcen/`. Die Regel steht als Code in
+Gilt für alles in `Unterricht/`, `FREIGABE-SYNC/` (Gebautes, `zustellung.md`), `Notizen/` und `Ressourcen/`. Die Regel steht als Code in
 `.agents/gemeinsam/scripts/unterrichtsmaterial.py`, `pruefen.py` prüft sie vor jedem Commit und auf GitHub.
 
 ## Ordnerschema
-`Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/index.html`, z. B. `Unterricht/MGF10/LF1/BW2/Toleranzen-1-Pruefen-Messen-Lehren/`.
+`Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/index.html`, z. B. `Unterricht/MGF10/LF1-FT/BW2/Toleranzen-1-Pruefen-Messen-Lehren/`.
 
 | Ebene | Regel | Beispiele |
 |---|---|---|
 | Klasse | Klassenkürzel in Großbuchstaben oder Sammelname | `MGF10`, `BFS11`, `ALLE10`, `ALLE11`, `ALLE` |
-| Fach | Kürzel aus `.agents/gemeinsam/data/faecher.txt`. Der volle Name steht nur im Schriftfeld und im Handbuch. | `LF1`, `Eth`, `PuG` |
+| Fach | Kürzel aus `.agents/gemeinsam/data/faecher.txt` (Lernfelder `LF<Nr>-<Fach>`). Der volle Name steht nur im Schriftfeld und im Handbuch. | `LF1-FT`, `LF4-IH`, `Eth`, `PuG` |
 | Abschnitt | `BW<n>` Blockwoche, `LS<n>` Lernsituation, `M-<Name>` Modul, `R-<Name>` Themenreihe | `BW2`, `LS3`, `M-3D-Druck` |
 | Thema | sprechend, nie gekürzt, nie mit `_` | `Toleranzen-1-Pruefen-Messen-Lehren` |
 

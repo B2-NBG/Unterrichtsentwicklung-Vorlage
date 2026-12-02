@@ -10,7 +10,7 @@ Aufruf hat höchstens vier Fragen: Wären es fünf, kommt "Hilfsmittel" in den z
 **Allgemeinbildende Fächer** (Ethik, Politik und Gesellschaft, Deutsch, Englisch, Religion, Sport): Beruf und
 Hilfsmittel nicht fragen, Kurzkopf (`seite.md`); Klasse, Fach und Abschnitt schon (`Unterricht/ALLE10/Eth/BW1/`).
 
-**Nach dem Dialog:** Steht das Fach fest, `faecher.md` lesen. Steht die Klasse fest, gilt `sprache.md` (<!-- AUTO:sprache -->Pflicht in BVJ, BIK und BFS, sonst Richtschnur<!-- /AUTO:sprache -->). Vor dem Dialog lesen: `dialog-niveaus.md`, `.agents/gemeinsam/data/berufe.txt` und die Ausgabe von
+**Nach dem Dialog:** Steht Klasse oder Fach fest, `faecher.md` lesen. Steht die Klasse fest, gilt `sprache.md` (<!-- AUTO:sprache -->Pflicht in BVJ, BIK und BFS, sonst Richtschnur<!-- /AUTO:sprache -->). Vor dem Dialog lesen: `dialog-niveaus.md`, `.agents/gemeinsam/data/berufe.txt` und die Ausgabe von
 `python .agents/gemeinsam/scripts/unterrichtsmaterial.py --liste` (Fächer mit Kürzel aus `faecher.txt` nach Abteilung,
 Klasse, Kürzel; bekannte Klassen; vorhandene Abschnitte je Klasse und Fach).
 
@@ -32,8 +32,8 @@ Fragen im Dialog:
 
 Nach der Antwort:
 - **Vorlage** für Schritt 4 und 5 merken, im Bericht nennen. **Listen fortschreiben:** Einen neuen Beruf in `berufe.txt`, ein neues Fach in `faecher.txt` eintragen und die Liste
-  sortieren (Regeln im Kopf der Dateien, Zahlen natürlich: LF1, LF3, LF10). Kürzel eines neuen Fachs: Lernfelder `LF<Nummer>` mit der Klasse dahinter
-  (dieselbe Nummer bedeutet in jedem Beruf etwas anderes), sonst kurz wie `Eth`, `PuG`, `D`, `E`. Im Bericht nennen.
+  sortieren (Regeln im Kopf der Dateien, Zahlen natürlich: LF1-FT, LF3-BE, LF10-FT). Kürzel eines neuen Fachs: Lernfelder `LF<Nummer>-<Fach>` mit der Klasse dahinter
+  (z. B. `LF4-IH` für Instandhaltung; dieselbe Nummer bedeutet in jedem Beruf etwas anderes), sonst kurz wie `Eth`, `PuG`, `D`, `E`. Im Bericht nennen.
 - **Schriftfeld:** Zelle "Lernfeld · Blockwoche" mit dem vollen Namen des Fachs: `<voller Name> · Blockwoche <n>` (bei
   `LS<n>`: `· Lernsituation <n>`, bei `M-`/`R-`: `· <Name>`). **Ablageort:** nach `ablage.md` (`<Fach>` ist das Kürzel).
 - Bricht die Lehrkraft ab oder bleibt eine Angabe offen: alles andere fertig bauen, in der Zelle "offen" eintragen,

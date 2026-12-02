@@ -2,7 +2,7 @@
 bauen.py - setzt aus einer Quellseite (kleine index.html mit verlinktem Kern) die eine eigenständige Seite zusammen.
 
 Die Quelle liegt in Git und lässt sich per Doppelklick im Projektordner öffnen: Stil und Script der Vorlage stehen
-einmal in einem Ordner kern/ (.agents/gemeinsam/templates/kern/ und Vorlagen/<Teamname>/kern/) und werden mit
+einmal in einem Ordner kern/ (.agents/gemeinsam/templates/kern/ und Custom/<Teamname>/vorlagen/kern/) und werden mit
 relativen Adressen geladen. Nur die gebaute Fassung (Kern eingebettet, Bilder aus bilder/ als data:-Adresse) geht ins
 Lernpaket und zu den Schülerinnen und Schülern. Eine Seite ohne solche Verweise kommt unverändert zurück.
 Die Schrift fürs Technische Zeichnen liegt ebenso einmal in kern/schrift-zeichnen.css (sync-vorlage.py schreibt sie aus
@@ -32,7 +32,7 @@ SKILL = os.path.dirname(HIER)
 ROOT = os.path.dirname(os.path.dirname(SKILL))
 TPL = os.path.join(SKILL, 'templates')
 KERN_TPL = os.path.join(TPL, 'kern')
-VORLAGEN = os.path.join(ROOT, 'Vorlagen')
+CUSTOM = os.path.join(ROOT, 'Custom')
 ALLG_NAME = 'Allgemeinbildung.html'
 FACH_NAME = 'Fachunterricht.html'
 
@@ -78,7 +78,7 @@ def kern_ordner(kennung):
     team = kennung.split('/')[0]
     if '/' not in kennung or team in ('', '.', '..'):
         raise BauFehler('Unbekannte Vorlage in der Markierung: ' + kennung)
-    return os.path.join(VORLAGEN, team, 'kern')
+    return os.path.join(CUSTOM, team, 'vorlagen', 'kern')
 
 
 def stuecke(block, kennung, name):
@@ -247,10 +247,10 @@ def _norm(p):
 
 
 def ist_kern_datei(rel):
-    """True für eine Datei in einem Ordner kern/ (.agents/gemeinsam/templates/kern/ oder Vorlagen/<Teamname>/kern/)."""
+    """True für eine Datei in einem Ordner kern/ (.agents/gemeinsam/templates/kern/ oder Custom/<Teamname>/vorlagen/kern/)."""
     t = rel.replace('\\', '/').split('/')
     return (t[:4] == ['.agents', 'gemeinsam', 'templates', 'kern'] and len(t) == 5) or (
-        t[0] == 'Vorlagen' and len(t) == 4 and t[2] == 'kern')
+        t[0] == 'Custom' and len(t) == 5 and t[2] == 'vorlagen' and t[3] == 'kern')
 
 
 def kern_verweise(s, seitenordner):

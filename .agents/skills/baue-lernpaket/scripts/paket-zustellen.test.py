@@ -114,6 +114,14 @@ def main():
         pruefe(k == [] and weg == [kurs], 'mitgeliefertes Paket zurückgehalten: Kurs bleibt auch weg', (k, weg))
         _, k, _, _ = pz.ohne_zurueckgehaltene(m, [], [kurs], [], {'Unterricht/ALLE10/Eth/BW7/Anderes/'})
         pruefe(k == [kurs], 'anderer Ordner zurückgehalten: Kurs wird gebaut', k)
+        os.makedirs(os.path.join(tmp, 'Unterricht', 'ALLE10', 'Eth', 'BW7', 'Testpaket'), exist_ok=True)
+        with open(os.path.join(tmp, seite), 'w', encoding='utf-8') as f:
+            f.write('<html></html>')
+        nach = pz.freigegebene_aus_liste(m, {'Unterricht/ALLE10/Eth/BW7/Testpaket/'}, set())
+        pruefe(nach == [seite], 'freigegebener Ordner aus vorher-zurueck wird beim nächsten Lauf nachgeholt', nach)
+        pruefe(pz.freigegebene_aus_liste(m, {'Unterricht/ALLE10/Eth/BW7/Testpaket/'},
+                                         {'Unterricht/ALLE10/Eth/BW7/Testpaket/'}) == [],
+               'weiterhin zurückgehaltener Ordner wird noch nicht nachgeholt')
     finally:
         m.ROOT = alt_root
         shutil.rmtree(tmp, ignore_errors=True)

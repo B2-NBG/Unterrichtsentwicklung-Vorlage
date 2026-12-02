@@ -132,6 +132,22 @@ def kurse_geaendert(unterrichtsmaterial, liste):
     return kurse
 
 
+def freigegebene_aus_liste(unterrichtsmaterial, vorher_zurueck, aktuell_zurueck):
+    """Pfade, die im vorigen Lauf zurückgehalten waren, jetzt aber freigegeben/repariert sind, als geänderte Dateien."""
+    frei = sorted(set(vorher_zurueck) - set(aktuell_zurueck))
+    dateien = []
+    for p in frei:
+        voll = os.path.join(unterrichtsmaterial.ROOT, *p.strip('/').split('/'))
+        if p.endswith('/'):
+            if os.path.isdir(voll):
+                for wurzel, _, fs in os.walk(voll):
+                    for n in fs:
+                        dateien.append(os.path.relpath(os.path.join(wurzel, n), unterrichtsmaterial.ROOT).replace(os.sep, '/'))
+        elif os.path.isfile(voll):
+            dateien.append(p)
+    return sorted(set(dateien))
+
+
 def gehalten(p, zurueck):
     """True, wenn die Datei oder der Ordner p (mit / am Ende) zurückgehalten ist oder Zurückgehaltenes enthält."""
     return any(p == h or (h.endswith('/') and p.startswith(h)) or (p.endswith('/') and h.startswith(p)) for h in zurueck)
@@ -268,6 +284,7 @@ def main(argv=None):
     ap.add_argument('--probe', action='store_true', help='unter <Bereich>/%s/ ablegen statt am echten Ort' % PROBE)
     ap.add_argument('--trocken', action='store_true', help='nur bauen, nichts schicken')
     ap.add_argument('--ohne', metavar='DATEI', help='zurückgehaltene Pfade auslassen (aus pruefen.py --zurueckhalten)')
+    ap.add_argument('--vorher-zurueck', metavar='DATEI', help='im vorigen Lauf zurückgehaltene Pfade (Freigegebenes daraus wird nachgeholt)')
     ap.add_argument('--ausgabe', metavar='ORDNER', help='in diesen Ordner schreiben statt an den Flow schicken')
     a = ap.parse_args(argv)
 
@@ -290,6 +307,17 @@ def main(argv=None):
             print('FEHLER: Den Commit %s kennt Git hier nicht (z. B. nach einem erzwungenen Push). '
                   'Das Geänderte von Hand zustellen (Werkzeug-Verantwortliche): Actions > "Bauen und zustellen" > Run workflow.' % a.seit)
             return 1
+        if a.vorher_zurueck and os.path.isfile(a.vorher_zurueck):
+            with open(a.vorher_zurueck, encoding='utf-8') as f:
+                vorher_z = {z.strip() for z in f if z.strip()}
+            jetzt_z = set()
+            if a.ohne and os.path.isfile(a.ohne):
+                with open(a.ohne, encoding='utf-8') as f:
+                    jetzt_z = {z.strip() for z in f if z.strip()}
+            nachholen = freigegebene_aus_liste(unterrichtsmaterial, vorher_z, jetzt_z)
+            if nachholen:
+                print('Freigegeben/repariert seit dem vorigen Lauf (wird nachgeholt): %s' % ', '.join(sorted(vorher_z - jetzt_z)))
+                liste = sorted(set(liste) | set(nachholen))
         liste = mit_kern(liste, a.seit)
         themen, kurse, dateien = lernpakete_geaendert(unterrichtsmaterial, liste), kurse_geaendert(unterrichtsmaterial, liste), git_dateien(unterrichtsmaterial, liste)
     else:

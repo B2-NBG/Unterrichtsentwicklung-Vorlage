@@ -11,7 +11,7 @@ Die Adresse der Linkseite enthält einen Schlüssel. Sie steht nur an einer Stel
   2. git config unterricht.linkseite   (nur wenn von Hand gesetzt)
   3. der Verknüpfung "# Paket-Links.url" im Teamordner FREIGABE-SYNC (liegt dort für alle Kolleg/innen)
 Die Linkseite verlangt außerdem ein Passwort (seit 13.11.2026). Auf GitHub steht es in der Adresse im Secret (…&pw=…). Am Rechner
-fragt das Skript einmal in einem Fenster danach und merkt es in .git/config (git config unterricht.linkpasswort), nie im Repo, nie im Chat.
+fragt das Skript einmal in einem Fenster danach und merkt es im Anmeldespeicher von Git (git credential), nie in .git/config, nie im Repo, nie im Chat.
 
 Aufruf im Projektordner (am Mac python3 statt python):
   python .agents/gemeinsam/scripts/linkseite.py             Abgleich: welches Paket hat einen Link, welches nicht
@@ -88,6 +88,8 @@ def _git_config(name):
 
 def teamordner():
     """Pfad des Teamordners FREIGABE-SYNC auf diesem Rechner, '' wenn er nicht synchronisiert ist."""
+    if not SYNC:
+        return ''
     z = _git_config('unterricht.ziel')
     if z:
         m = re.match(r'/([A-Za-z])/(.*)$', z) if os.name == 'nt' else None   # Git-Bash-Pfad /c/Users/...
@@ -98,6 +100,11 @@ def teamordner():
                    '*/%s' % ORDNER, 'Library/CloudStorage/*/%s' % ORDNER):
         for z in sorted(glob.glob(os.path.join(basis, *muster.split('/')))):
             if os.path.isdir(z):
+                return z
+    # "Verknüpfung zu Meine Dateien hinzufügen" in OneDrive legt <SYNC> direkt im eigenen OneDrive-Ordner an
+    for muster in ('OneDrive*/%s' % SYNC, 'Library/CloudStorage/OneDrive*/%s' % SYNC):
+        for z in sorted(glob.glob(os.path.join(basis, *muster.split('/')))):
+            if os.path.isdir(z) and (os.path.isfile(os.path.join(z, VERKNUEPFUNG)) or os.path.isdir(os.path.join(z, 'Pakete'))):
                 return z
     return ''
 
@@ -174,8 +181,62 @@ def _mit_passwort(a, pw):
     return a + ('&' if '?' in a else '?') + 'pw=' + urllib.parse.quote(pw, safe='')
 
 
+def _cred_host(a):
+    u = urllib.parse.urlsplit(a)
+    return (u.scheme or 'https'), (u.netloc or 'linkseite.local')
+
+
+def _cred_lesen(a):
+    """Liest das gemerkte Passwort der Linkseite aus dem Anmeldespeicher von Git (migriert Alt-Eintrag aus .git/config)."""
+    alt = _git_config(PASSWORT)
+    if alt:
+        _cred_speichern(a, alt)
+        subprocess.run(['git', 'config', '--local', '--unset-all', PASSWORT],
+                       cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return alt
+    if os.environ.get('GITHUB_ACTIONS') or os.environ.get('CI'):
+        return ''
+    prot, host = _cred_host(a)
+    umgebung = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='never')
+    try:
+        eingabe = ('protocol=%s\nhost=%s\nusername=linkseite\n\n' % (prot, host)).encode('utf-8')
+        r = subprocess.run(['git', 'credential', 'fill'], cwd=ROOT, input=eingabe,
+                           env=umgebung, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15)
+        if r.returncode != 0:
+            return ''
+        werte = dict(z.split('=', 1) for z in r.stdout.decode('utf-8', 'replace').splitlines() if '=' in z)
+        return werte.get('password', '')
+    except (OSError, subprocess.SubprocessError):
+        return ''
+
+
+def _cred_speichern(a, pw):
+    """Merkt das Passwort der Linkseite im Anmeldespeicher des Betriebssystems (git credential approve)."""
+    if os.environ.get('GITHUB_ACTIONS') or os.environ.get('CI') or not pw:
+        return
+    prot, host = _cred_host(a)
+    try:
+        eingabe = ('protocol=%s\nhost=%s\nusername=linkseite\npassword=%s\n\n' % (prot, host, pw)).encode('utf-8')
+        subprocess.run(['git', 'credential', 'approve'], cwd=ROOT, input=eingabe,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def _cred_verwerfen(a):
+    if os.environ.get('GITHUB_ACTIONS') or os.environ.get('CI'):
+        return
+    prot, host = _cred_host(a)
+    try:
+        eingabe = ('protocol=%s\nhost=%s\nusername=linkseite\n\n' % (prot, host)).encode('utf-8')
+        subprocess.run(['git', 'credential', 'reject'], cwd=ROOT, input=eingabe,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def _fragen(falsch):
-    """Fragt die Lehrkraft nach dem Passwort der Linkseite: Fenster, sonst Terminal. None: Fragen geht hier nicht oder abgebrochen.
+    """Fragt die Lehrkraft nach dem Passwort der Linkseite: Fenster (am Mac auch osascript), sonst Terminal.
 
     Das Fenster erscheint auch, wenn die KI das Skript startet. So kommt das Passwort nie in den Chat."""
     if os.environ.get('GITHUB_ACTIONS') or os.environ.get('CI'):
@@ -187,12 +248,23 @@ def _fragen(falsch):
         w = tkinter.Tk()
         w.withdraw()
         w.attributes('-topmost', True)
+        w.lift()
+        w.focus_force()
         try:
             return simpledialog.askstring('Paket-Links', text, show='*', parent=w) or None
         finally:
             w.destroy()
     except Exception:                                # kein tkinter oder kein Bildschirm
         pass
+    if sys.platform == 'darwin':
+        try:
+            skript = 'text returned of (display dialog %s default answer "" with hidden answer with title "Paket-Links")' % (
+                '"' + text.replace('\\', '\\\\').replace('"', '\\"') + '"')
+            r = subprocess.run(['osascript', '-e', skript], capture_output=True, text=True, timeout=120)
+            if r.returncode == 0:
+                return r.stdout.rstrip('\r\n') or None
+        except Exception:
+            pass
     if sys.stdin and sys.stdin.isatty():
         import getpass
         try:
@@ -203,27 +275,33 @@ def _fragen(falsch):
 
 
 def _anmelden(a):
-    """Die Linkseite verlangt ein Passwort: gemerktes nehmen (Umgebung UNTERRICHT_LINKPASSWORT, git config unterricht.linkpasswort),
-    sonst fragen und in .git/config dieses Rechners merken. Gibt den Text der Seite zurück."""
+    """Die Linkseite verlangt ein Passwort: gemerktes nehmen (Umgebung UNTERRICHT_LINKPASSWORT, Anmeldespeicher von Git),
+    sonst fragen und im Anmeldespeicher dieses Rechners merken. Gibt den Text der Seite zurück."""
     if re.search(r'[?&]pw=', a):
         raise LinkFehler('Das Passwort in der gespeicherten Adresse der Linkseite stimmt nicht mehr '
                          '(GitHub: Secret UNTERRICHT_LINKSEITE, am Rechner: git config unterricht.linkseite).')
-    pw = os.environ.get('UNTERRICHT_LINKPASSWORT', '').strip() or _git_config(PASSWORT)
+    aus_umgebung = os.environ.get('UNTERRICHT_LINKPASSWORT', '').strip()
+    gemerkt = '' if aus_umgebung else _cred_lesen(a)
+    pw = aus_umgebung or gemerkt
     falsch = False
     for _ in range(4):
         if pw:
             text = _abruf(_mit_passwort(a, pw))
             if LOGIN not in text:
-                if pw != _git_config(PASSWORT) and not os.environ.get('UNTERRICHT_LINKPASSWORT'):
-                    subprocess.run(['git', 'config', '--local', PASSWORT, pw], cwd=ROOT)
+                if not aus_umgebung and pw != gemerkt:
+                    _cred_speichern(a, pw)
                 return text
+            if gemerkt and pw == gemerkt:
+                _cred_verwerfen(a)
+                gemerkt = ''
             falsch = True
         pw = _fragen(falsch)
         if not pw:
             break
     raise LinkFehler(('Das Passwort der Linkseite ist falsch.' if falsch else 'Die Linkseite verlangt ein Passwort.')
-                     + ' Einmal im eigenen Terminal eintragen (nie im Chat): git config %s "<Passwort>". '
-                       'Kurse baut auch GitHub nach dem Push, dafür braucht es das nicht.' % PASSWORT)
+                     + ' Einmal im eigenen Terminal aufrufen (fragt verdeckt ab, nie im Chat): '
+                       'python .agents/gemeinsam/scripts/linkseite.py. '
+                       'Kurse baut auch GitHub nach dem Push, dafür braucht es das nicht.')
 
 
 def holen():

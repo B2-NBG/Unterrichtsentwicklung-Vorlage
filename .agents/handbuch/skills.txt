@@ -5,7 +5,7 @@
 
 baue-e-learning | Macht aus Aufgaben-PDF und Musterlösung ein E-Learning, baut eine vorhandene HTML-Seite auf die Vorlage um oder arbeitet ein neueres Skript (z. B. fürs Technische Zeichnen) in vorhandene E-Learnings ein, mit Papierfassung für das leere Arbeitsblatt | Mach aus diesem PDF ein E-Learning (PDFs dazulegen)
 baue-testvorbereitung | Testvorbereitung zu einem Thema aus deinen Unterlagen: Lernskript, Übungen mit immer neuen Aufgaben, Prüfungssimulation mit Note und Papierversion mit Lösungsblatt | /baue-testvorbereitung Toleranzen (Unterlagen dazulegen)
-baue-lernpaket | Packt ein E-Learning als SCORM-Paket (ZIP) für die Lernplattform, mit Punkten, Version und Berichten | Erstelle ein Lernpaket aus Unterricht/MGF10/LF1/BW2/Mein-Thema
+baue-lernpaket | Packt ein E-Learning als SCORM-Paket (ZIP) für die Lernplattform, mit Punkten, Version und Berichten | Erstelle ein Lernpaket aus Unterricht/MGF10/LF1-FT/BW2/Mein-Thema
 baue-kurs | Baut aus fertigem Unterrichtsmaterial (Lernpakete, Tests, Dateien) eine gestaltete Kurssicherung (.mbz), die du in der Lernplattform wiederherstellst | Erstelle einen Kurs für die Lernplattform aus BW1 und BW2
 kurs-umgestalten | Gestaltet einen vorhandenen Moodle-Kurs neu: Reiter je Klasse nach Blockplan, Farben aus dem Farbschema-Baukasten, Kursbild, mit farbiger Anleitung zum Wiederherstellen | /kurs-umgestalten MGF10 Fachunterricht
 baue-arbeitsblatt | Arbeitsblatt in drei Niveaus mit Lösung für die Lehrkraft | /baue-arbeitsblatt Kurbeltrieb, Grundbildung Metall

@@ -3,7 +3,7 @@ anbindung.py - erzeugt die Anbindung für KI-Werkzeuge, die die Skills nicht in 
 
 Die Skills liegen als Quelle in .agents/skills/<name>/SKILL.md (offener Standard). Manche Werkzeuge suchen in .claude/skills/.
 Dort liegt je Skill eine erzeugte Verweisdatei: gleicher Kopf (name, description), Text "Lies die Quelle ganz und arbeite danach".
-Zusätzlich gehört .gemini/settings.json dazu (nur context.fileName: AGENTS.md).
+Zusätzlich gehört .gemini/settings.json dazu (context.fileName: AGENTS.md und die Hooks für den aktuellen Stand).
 In AGENTS.md und in jeder .md-Datei unter .agents/ (Regeln, Helfer, Skills) sind die Blöcke zwischen
 <!-- AUTO:<name> … --> und <!-- /AUTO:<name> --> erzeugt, aus dem Schulprofil (.agents/gemeinsam/data/schule.txt):
   ich, bewertung          AGENTS.md: Schule, Lehrplan, Auswahldialog, Lernplattform; Niveaus, Punkte, Bestehensgrenze
@@ -20,6 +20,7 @@ Abweichungen (fehlt, weicht ab, überzählig) als Fehler.
 """
 import glob
 import importlib.util
+import json
 import os
 import re
 
@@ -28,7 +29,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 QUELLE = '.agents/skills'
 ZIEL = '.claude/skills'
 GEMINI = '.gemini/settings.json'
-GEMINI_TEXT = '{\n  "context": {\n    "fileName": ["AGENTS.md"]\n  }\n}\n'
+_GEMINI_PULL = 'python .agents/gemeinsam/scripts/pruefen.py --start-pull --hook gemini'   # aktueller Stand (einrichtung.md)
+GEMINI_TEXT = json.dumps({
+    'context': {'fileName': ['AGENTS.md']},
+    'hooks': {
+        'SessionStart': [{'matcher': 'startup', 'hooks': [
+            {'name': 'aktueller-stand', 'type': 'command', 'command': _GEMINI_PULL, 'timeout': 30000}]}],
+        'BeforeAgent': [{'matcher': '*', 'hooks': [
+            {'name': 'aktueller-stand', 'type': 'command', 'command': _GEMINI_PULL + ' --hoechstens-alle 5', 'timeout': 30000}]}],
+    },
+}, indent=2, ensure_ascii=False) + '\n'
 HINWEIS = '<!-- Erzeugt aus %s, nicht von Hand ändern (python .agents/gemeinsam/scripts/pruefen.py --erneuern). -->'
 KOPF = re.compile(r'\A---\n.*?\n---\n', re.S)
 AGENTS = 'AGENTS.md'

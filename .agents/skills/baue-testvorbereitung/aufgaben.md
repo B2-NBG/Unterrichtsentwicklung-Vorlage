@@ -2,7 +2,7 @@
 
 Teil des Skills baue-testvorbereitung (Ablauf in `SKILL.md`). Beispiel für ein fertiges Thema mit Rechenaufgaben,
 interaktiver Tabelle und 3D-Ansicht (ältere Bauweise ohne Baukasten, gleiche Idee):
-`Unterricht/MGF10/LF1/BW2/Toleranzen-6-Testvorbereitung/index.html`.
+`Unterricht/MGF10/LF1-FT/BW2/Toleranzen-6-Testvorbereitung/index.html`.
 
 ## 1. Abschnitte (Block `Testvorbereitung:app`)
 ```html
@@ -91,5 +91,5 @@ Andere Punkte je Feld: `punkte: 3`. `vorzeichen: true` zeigt die Lösung mit `+`
 - **Zufallsbereiche nur dort, wo die Quelle trägt:** Werte nur aus Bereichen, die die Tabellen der Unterlagen abdecken; Ergebnisse sinnvoll (keine negativen Längen, keine 12 Nachkommastellen; mit `TV.runde` arbeiten und `stellen` passend setzen).
 - **Wie der Test, aber nicht der Test:** gleiche Aufgabenarten, gleiche Schwierigkeit, gleiche Hilfsmittel und Zeit wie der echte Test; keine Frage wörtlich oder mit gleichen Zahlen aus dem Test (Skill moodle-fragenersteller, `Test-<Thema>/Fragen-*.xml`).
 - **Falsche Antworten (Distraktoren)** sind typische Schülerfehler (Vorzeichen vergessen, Einheit verwechselt, Begriffe vertauscht), keine Unsinnsantworten.
-- **Sprache:** nach `sprache.md`, Fachbegriffe wie in den Unterlagen. Du-Form, außer die Fachregel sagt es anders (PuG: Sie-Form, `faecher/pug.md`).
+- **Sprache:** nach `sprache.md`, Fachbegriffe wie in den Unterlagen. Du-Form, außer Fach- oder Abteilungsregeln sagen es anders (`faecher.md`).
 - **Prüfung:** Punkte ≈ Zeit des echten Tests (Faustregel 1 Punkt pro Minute bei Rechenaufgaben, 2 Wahlfragen pro Minute). thema-test.py zeigt die Summe.

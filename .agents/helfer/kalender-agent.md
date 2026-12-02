@@ -18,7 +18,7 @@ Ab dem Startdatum über die Unterrichtstage vorwärts gehen. Jeden Ferien- oder 
 Jede Stunde bekommt den nächsten freien Termin, bis alle Stunden ein Datum haben.
 
 ## 3. Kalenderdatei schreiben
-Die Datei unter dem Pfad aus der Eingabe speichern (`.agents/gemeinsam/regeln/ablage.md`, z. B. `Unterricht/MGF10/LF1/BW3/<Thema>-Unterrichtsplan/<Thema>-Stunden.ics`), genau mit dieser Struktur (ein VEVENT pro Stunde):
+Die Datei unter dem Pfad aus der Eingabe speichern (`.agents/gemeinsam/regeln/ablage.md`, z. B. `Unterricht/MGF10/LF1-FT/BW3/<Thema>-Unterrichtsplan/<Thema>-Stunden.ics`), genau mit dieser Struktur (ein VEVENT pro Stunde):
 
 ```
 BEGIN:VCALENDAR

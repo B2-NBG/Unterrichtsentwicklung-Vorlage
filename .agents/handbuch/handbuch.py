@@ -106,7 +106,7 @@ def beispiel(desc, text):   # erster Satz in Anführungszeichen aus "## Auslöse
     return q[0].rstrip(' .') if q else ''
 
 
-def bloecke_skills():
+def bloecke_skills(ohne_pfade=()):
     kurz = {z[0]: z for z in zeilen(SKILLS) if len(z) >= 3}
     alle = {}
     for w in sorted(glob.glob(os.path.join(ROOT, '.agents', 'skills', '*', 'SKILL.md'))):
@@ -120,6 +120,31 @@ def bloecke_skills():
         bsp = kurz[n][2] if n in kurz else (beispiel(d, s) or '/' + n)
         teile.append('<div class="karte"><code class="name">/%s</code><p>%s</p><p class="prompt">%s</p></div>' % (html.escape(n), html.escape(was), html.escape(bsp)))
     teile.append('</div>')
+    custom_karten = []
+    rx_verboten = re.compile(r'\bClaude\b|\[(?:Titel|Untertitel|Beruf|Thema)[^\]]*\]|\bTODO\b|\*\*|(?:^|\s)##\s')
+    for w in sorted(glob.glob(os.path.join(ROOT, 'Custom', '*', 'skills', '*', 'SKILL.md'))):
+        if os.path.islink(w):
+            continue
+        rel = os.path.relpath(w, ROOT).replace(os.sep, '/')
+        if any(rel == h or (h.endswith('/') and rel.startswith(h)) for h in ohne_pfade):
+            continue
+        t = rel.split('/')
+        team, sname = t[1], t[3]
+        if team.lower() == 'werkzeug-verantwortliche':
+            continue
+        k, s = kopf(rel)
+        erw, desc = k.get('erweitert', '').strip(), k.get('description', '').strip()
+        if k.get('name') != sname or not desc or not erw:
+            continue
+        was = wofuer(desc)
+        bsp = beispiel(desc, s) or (('/' + erw) if sname == erw else ('Nutze unsere Variante ' + sname))
+        if rx_verboten.search(was) or rx_verboten.search(bsp):
+            continue
+        titel = '%s · /%s' % (team, sname) if sname == erw else '%s · %s (erweitert /%s)' % (team, sname, erw)
+        custom_karten.append('<div class="karte"><code class="name">%s</code><p>%s</p><p class="prompt">%s</p></div>' % (
+            html.escape(titel), html.escape(was), html.escape(bsp)))
+    if custom_karten:
+        teile += ['<details class="aelter"><summary>Skills und Erweiterungen der Abteilungen</summary><div class="karten">'] + custom_karten + ['</div></details>']
     return '\n'.join(teile), len(alle), [n for n in alle if n not in kurz]
 
 
@@ -250,12 +275,12 @@ def ohne_stand(s):   # Vergleich ohne Datum und ohne Unterschiede im Zeilenende
     return re.sub(r'(<!-- AUTO:stand -->).*?(<!-- /AUTO:stand -->)', r'\1\2', s.replace('\r\n', '\n'), flags=re.S)
 
 
-def erneuern(s):
+def erneuern(s, ohne_pfade=()):
     nl = '\r\n' if '\r\n' in s else '\n'
 
     def block(t):
         return nl + t.replace('\n', nl) + nl
-    skills, n_skills, fehlen = bloecke_skills()
+    skills, n_skills, fehlen = bloecke_skills(ohne_pfade)
     pakete = lernpakete()
     neu = ersetze(s, 'fragen', block(liste_fragen()))
     neu = ersetze(neu, 'skills', block(skills))

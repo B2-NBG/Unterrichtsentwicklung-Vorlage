@@ -1,13 +1,13 @@
 # Eine Seite bauen oder ändern
 
-Gilt für jede `.html`-Seite in `Unterricht/`: E-Learning, Arbeitsblatt, Unterrichtsplan, Feedback, Testvorbereitung.
-Übungs-Apps (Vorlage im Skill uebungs-app) und Test-Anleitungen (erzeugt `build-test-mbz.py`) haben eine eigene Vorlage, der Rest gilt auch für sie.
+Gilt für jede `.html`-Seite in `Unterricht/`: E-Learning, Arbeitsblatt, Unterrichtsplan, Feedback, Testvorbereitung. Übungs-Apps (Vorlage im Skill uebungs-app) und Test-Anleitungen (erzeugt `build-test-mbz.py`) haben eine eigene Vorlage, der Rest gilt auch für sie.
 
 ## Vorlage
 - Jede Seite ist EINE `.html`-Datei und beginnt mit `.agents/gemeinsam/templates/Fachunterricht.html` (Schriftfeld) oder
   `Allgemeinbildung.html` (Layout "Lernschritte": Schritt-Leiste, Phasen mit Timer). Welche, klärt der Auswahldialog
   (`dialog.md`). Alles hier gilt für beide.
-- **Vorlagen der Teams** (`Vorlagen/<Teamname>/<Name>.html`, Aufbau und Prüfung `Vorlagen/LIESMICH.md`): Eine Layout-Vorlage
+- **Modular:** Ab zwei `section.ch` macht `Fachunterricht.html` Kapitel-Reiter (Niveaus gehören ins Kapitel, `section.answers` nie). Jede Aufgabe trägt `data-rolle`, `data-typ`, `data-form`, `data-min`, `data-afb` (Werte: `bausteine.md` im Skill baue-e-learning); Bausteine finden: `python .agents/gemeinsam/scripts/bausteine.py`.
+- **Vorlagen der Teams** (`Custom/<Teamname>/vorlagen/<Name>.html`, Anleitung `Custom/LIESMICH.md`): Eine Layout-Vorlage
   hat die Blöcke aus `Fachunterricht.html` und eigenen Stil und Script in `<Teamname>/<Name>.html:stil|script`. Eine
   **freie Vorlage** (`<meta name="vorlage-art" content="frei">`) hat keinen Kern, keine Bewertung, keinen Leerdruck, keinen
   PDF-Export: Das im Bericht offen sagen.
@@ -51,8 +51,8 @@ Titel, Untertitel, Beruf, Ausbildungsjahr, Lernfeld · Blockwoche, Hilfsmittel.
   (beim Drucken werden Aufgaben ohne Eintrag durch "Hier fehlt noch etwas" ersetzt).
 - **Lösungen** gehören in `<details class="sol">` (Lösungsvorschlag je Aufgabe) oder `<section class="answers">` (nur
   für Lehrkräfte, z. B. Bewertungsraster), gesperrt bis zum Lehrkraft-Passwort. Nach "Abgeben" (ein Versuch) sehen die
-  Schülerinnen und Schüler Bewertung und `details.sol`, auch im PDF-Export; `section.answers` und `.sol-only` nie. Bei
-  versehentlicher Abgabe nimmt die Lehrkraft sie mit "Abgabe zurücknehmen" und ihrem Passwort zurück.
+  Schülerinnen und Schüler Bewertung, `details.sol` und ein eigenes Notizenfeld zum Vergleich (im Druck/PDF nur wenn
+  ausgefüllt); `section.answers` und `.sol-only` nie. "Abgabe zurücknehmen" + Passwort gibt die Felder wieder frei.
 - **Lösungsvorschläge:** Jede inhaltliche Aufgabe bekommt einen kurzen Vorschlag in `details.sol`, nur mit Aussagen mit
   Quelle (Musterlösung, Material der Lehrkraft oder belegte Fundstelle mit Angabe). Für eine Fundstelle darf ohne
   Rückfrage im Web gesucht werden (nur Fachbegriffe, keine Schülerdaten). Ohne Quelle gibt es keinen Vorschlag, die
@@ -69,5 +69,5 @@ Titel, Untertitel, Beruf, Ausbildungsjahr, Lernfeld · Blockwoche, Hilfsmittel.
 - **Module aus einer bestehenden Datei der Lehrkraft** (3D-Ansicht, Simulationen, Spiele) kommen unverändert in zusätzliche
   `<style>`/`<script>` NACH den Blöcken (erlaubte Anpassungen: `module-grafiken.md` im Skill baue-e-learning).
 - **Beim bloßen Umbau** nie von sich aus neuen interaktiven Code schreiben. Bei **neuem E-Learning aus PDFs** und
-  **Testvorbereitung** ist zusätzliches CSS und reines JavaScript für interaktive Aufgaben erlaubt (Sortieren, Zuordnen,
-  Anklicken, Simulationen), in zusätzlichen Blöcken nach den Vorlagenblöcken, offline, ohne Bibliotheken.
+  **Testvorbereitung** sind zusätzliches CSS und reines JavaScript erlaubt (Sortieren, Zuordnen, Anklicken, Simulationen;
+  Ereignisse `leerdruck` und `abgabe` auf `document` mit `detail.an`), in Blöcken nach den Vorlagenblöcken, offline, ohne Bibliotheken.

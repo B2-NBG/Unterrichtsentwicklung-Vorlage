@@ -68,6 +68,9 @@
     Mit der Abgabe: "completed", Punkte, "passed" (ab 70) oder "failed". Danach nimmt die Schnittstelle keine Änderungen mehr an
     (task, saveState), bis die Lehrkraft die Abgabe zurücknimmt (unsubmit). Der Versuch bleibt "suspend", damit die Seite beim erneuten Öffnen den abgegebenen Stand zeigt.
   ScormReport.isSubmitted()                     // true, wenn schon abgegeben (auch aus einer früheren Sitzung)
+  ScormReport.mode()                            // 'normal', 'review' oder 'browse' (aus cmi.mode der Lernplattform)
+  ScormReport.saveNotes(obj)                    // Vergleichs-Notizen nach der Abgabe separat unter n in suspend_data speichern
+  ScormReport.loadNotes()                       // gespeicherte Vergleichs-Notizen holen (oder null)
   ScormReport.passMark()                        // Bestehensgrenze in % (aus cmi.scaled_passing_score der Lernplattform, Manifest 0.7; fehlt der Wert: 70)
   ScormReport.unsubmit()                        // Lehrkraft nimmt die Abgabe zurück: wieder "incomplete", Änderungen erlaubt;
                                                 //   die Punkte laufen danach wieder live mit, die nächste Abgabe entscheidet über bestanden
@@ -89,6 +92,7 @@
   var total = 0, levelN = null, levelOf = {}, answers = {}, pageState = null, icount = 0, wasPassed = false, wasCompleted = false, scoring = true, partial = false;
   var quality = false, done = {}, iIndex = {};   /* quality: bearbeitet (done) und Bewertung (answers) getrennt; iIndex: feste Interaktion je Aufgabe */
   var needSubmit = false, submitted = false;     /* Abgabe-Modus: Punkte und Status erst mit submit() */
+  var lmsMode = 'normal', notesState = null;     /* cmi.mode ('normal'|'review'|'browse') und Vergleichs-Notizen nach der Abgabe */
   var meta = {}, hasMeta = false, levelW = null, ids = {};   /* tasks aus init: Niveau, Gewicht, Kennung je Aufgabe; levelW: Summe der Gewichte je Niveau */
   var pMax = {}, lvMax = {};                                 /* mit tasks: ganze Hoechstpunkte je Aufgabe und je Niveau (Summe 100) */
   var oIdx = {}, ocount = 0, oVal = {};                      /* Ziele: Nummer je Kennung, Anzahl, zuletzt geschriebene Werte */
@@ -223,18 +227,25 @@
     for (k in meta) { if (meta.hasOwnProperty(k)) goal(idOf(k), taskDone(k), withScore ? earned(k) : null, maxPts(k)); }
   }
 
-  /* Enthaelt ein Zustand der Seite Eingaben? Fachunterricht.html: k = { Schluessel: Wert }, altes Format v = [[Position, Wert]]; sonst: nicht leer */
+  /* Enthaelt ein Zustand der Seite Eingaben? Fachunterricht.html: k = { Schluessel: Wert }, p = { Pfadgruppe: Zweig }, altes Format v = [[Position, Wert]]; sonst: nicht leer */
   function hasInput(o) {
     var k;
     if (o === null || o === undefined || o === '') return false;
     if (typeof o !== 'object') return true;
+    if (o.p && typeof o.p === 'object') { for (k in o.p) { if (o.p.hasOwnProperty(k) && o.p[k]) return true; } }
     if (o.k && typeof o.k === 'object') { for (k in o.k) { if (o.k.hasOwnProperty(k)) return true; } return false; }
     if (Object.prototype.toString.call(o.v) === '[object Array]') return o.v.length > 0;
     for (k in o) { if (o.hasOwnProperty(k)) return true; }
     return false;
   }
 
-  /* suspend_data: {"a":{Aufgaben-ID:0/1},"s":<Zustand der Seite>,"t":<letzte Aenderung>}; build() ohne t */
+  function hasNotes(n) {
+    if (!n || typeof n !== 'object') return false;
+    for (var k in n) { if (n.hasOwnProperty(k) && typeof n[k] === 'string' && n[k].replace(/\s+/g, '') !== '') return true; }
+    return false;
+  }
+
+  /* suspend_data: {"a":{Aufgaben-ID:0/1},"s":<Zustand der Seite>,"n":<Vergleichs-Notizen>,"t":<letzte Aenderung>}; build() ohne t */
   function build() {
     var o = {}, k, has = false;
     for (k in answers) { if (answers.hasOwnProperty(k)) { has = true; break; } }
@@ -243,6 +254,7 @@
     if (quality) { o.d = done; o.i = iIndex; }
     if (submitted) o.x = 1;
     if (pageState !== null) o.s = pageState;
+    if (hasNotes(notesState)) o.n = notesState;
     return o;
   }
   /* Stand ohne jede Bearbeitung. Dann wird nichts gemeldet (weder suspend_data noch Status): Hat Moodle einen gespeicherten Stand
@@ -337,9 +349,11 @@
       if (!api) return;
       if (call('Initialize', '') === 'false') { api = null; return; }
       ScormReport.connected = true;
+      var md = get('cmi.mode').trim().toLowerCase();
+      if (md === 'review' || md === 'browse' || md === 'normal') lmsMode = md;
       /* gleich "suspend": Moodle (SCORM 2004, get_scorm_default) laedt die gespeicherten Werte beim naechsten Start NUR bei
          cmi.exit = suspend auf dem Server. Endet die Sitzung ohne sauberes Beenden (Timeout, Absturz), war die Seite sonst leer. */
-      set('cmi.exit', 'suspend');
+      if (lmsMode === 'normal') set('cmi.exit', 'suspend');
       var sp = parseFloat(get('cmi.scaled_passing_score'));   /* Bestehensgrenze der Lernplattform (0..1), sonst bleibt es bei 70 */
       if (sp > 0 && sp <= 1) MASTERY = Math.round(sp * 100);
       var status = get('cmi.completion_status');
@@ -350,7 +364,7 @@
       /* Sicherung im Browser nur nehmen, wenn die Lernplattform seit dem Fehler nichts Neues bekommen hat */
       store = canStore(); bakKey = backupKey(); bak = readBak();
       if (bak && typeof bak.sd === 'string' && bak.b === lmsT) { sd = bak.sd; fromBak = true; } else if (bak) dropBak();
-      if (sd) { try { var o = JSON.parse(sd); if (o && typeof o === 'object') { answers = o.a || {}; levelOf = o.l || {}; done = o.d || {}; iIndex = o.i || {}; submitted = needSubmit && o.x === 1; pageState = (o.s === undefined) ? null : o.s; curT = +o.t || 0; } } catch (e) { answers = {}; done = {}; iIndex = {}; pageState = null; } }
+      if (sd) { try { var o = JSON.parse(sd); if (o && typeof o === 'object') { answers = o.a || {}; levelOf = o.l || {}; done = o.d || {}; iIndex = o.i || {}; submitted = needSubmit && o.x === 1; pageState = (o.s === undefined) ? null : o.s; notesState = (o.n && typeof o.n === 'object') ? o.n : null; curT = +o.t || 0; } } catch (e) { answers = {}; done = {}; iIndex = {}; pageState = null; notesState = null; } }
       if (needSubmit && status === 'completed') submitted = true;   /* im Abgabe-Modus heisst "completed" immer: abgegeben */
       var n = parseInt(get('cmi.interactions._count'), 10);
       icount = isNaN(n) ? 0 : n;
@@ -441,6 +455,7 @@
       update();
     },
     isSubmitted: function () { return submitted; },
+    mode: function () { return lmsMode; },
     passMark: function () { return MASTERY; },   /* Bestehensgrenze in % (Lernplattform, sonst 70): die Seite richtet Ampel und Ergebnis danach aus */
     /* Lehrkraft nimmt die Abgabe zurück: wieder "incomplete", Änderungen erlaubt; die nächste Abgabe entscheidet neu über bestanden */
     unsubmit: function () {
@@ -486,6 +501,26 @@
       return true;
     },
     loadState: function () { return pageState; },
+    /* Vergleichs-Notizen der Lernenden nach der Abgabe separat unter n in suspend_data speichern; Antworten, Punkte,
+       Interaktionen und Abgabe-Status bleiben unverändert gesperrt. */
+    saveNotes: function (obj) {
+      if (!api || lmsMode === 'review' || lmsMode === 'browse') return false;
+      var clean = {}, k, any = false;
+      if (obj && typeof obj === 'object') {
+        for (k in obj) {
+          if (obj.hasOwnProperty(k) && typeof obj[k] === 'string' && obj[k].replace(/\s+/g, '') !== '') {
+            clean[k] = obj[k]; any = true;
+          }
+        }
+      }
+      var next = any ? clean : null, keep = notesState;
+      if (JSON.stringify(next) === JSON.stringify(notesState)) return true;
+      notesState = next;
+      if (!writeSuspend()) { notesState = keep; return false; }
+      commit();
+      return true;
+    },
+    loadNotes: function () { return notesState; },
     beforeFinish: function (fn) { hooks.push(fn); },
     onSaveStatus: function (fn) { onStatus = fn; if (fn && !lastOk) { try { fn(false, lastSafe); } catch (e) { /* still */ } } },
     fromBackup: function () { return fromBak; },

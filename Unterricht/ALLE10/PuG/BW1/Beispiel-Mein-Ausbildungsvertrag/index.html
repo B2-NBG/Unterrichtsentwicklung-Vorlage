@@ -11,7 +11,8 @@
 <meta name="thema" content="Beispiel-Mein-Ausbildungsvertrag">
 <title>Mein Ausbildungsvertrag</title>
 <!-- VERSIONEN: neueste oben. Nur im Quelltext, unsichtbar im Dokument. Pflegt build-scorm.py (Skill baue-lernpaket), nicht von Hand ändern.
-V1.2 | 24.11.2026 | Commit folgt | Technischer Umbau: neue Fassung des Werkzeugs, Inhalt unverändert.
+V1.3 | 02.12.2026 | Commit folgt | Technischer Umbau: neue Fassung des Werkzeugs, Inhalt unverändert.
+V1.2 | 24.11.2026 | Commit 17dc695 | Technischer Umbau: neue Fassung des Werkzeugs, Inhalt unverändert.
 V1.1 | 24.11.2026 | Commit 5502821 | Technischer Umbau: neue Fassung des Werkzeugs, Inhalt unverändert.
 V1.0 | 24.11.2026 | Commit d19950d | Erste Fassung (Beispielseite)
 -->
@@ -34,7 +35,7 @@ V1.0 | 24.11.2026 | Commit d19950d | Erste Fassung (Beispielseite)
 
 <header class="titleblock">
   <div class="tb kurz">
-    <div class="name"><img class="logo" src="bilder/bild-01.png" alt="Logo der Schule"><small>PuG · 10. Klasse · BS Musterstadt<span class="ver" data-datum="24.11.2026">V1.2</span></small><h1>Mein Ausbildungsvertrag</h1><p>Beispielseite: Probezeit, Berufsschule, Rat für Lea</p></div>
+    <div class="name"><img class="logo" src="bilder/bild-01.png" alt="Logo der Schule"><small>PuG · 10. Klasse · BS Musterstadt<span class="ver" data-datum="02.12.2026">V1.3</span></small><h1>Mein Ausbildungsvertrag</h1><p>Beispielseite: Probezeit, Berufsschule, Rat für Lea</p></div>
     <div class="who"><small>Name</small><b id="nameOut">–</b></div>
   </div>
   <!-- Fachunterricht.html:tools -->
@@ -119,6 +120,17 @@ V1.0 | 24.11.2026 | Commit d19950d | Erste Fassung (Beispielseite)
     <div class="err" id="pwErr" role="alert"></div>
     <div class="btnrow"><button class="btn" type="submit">Lösungen freischalten</button><button class="btn alt" type="button" id="pwCancel">Abbrechen</button></div>
   </form>
+</div>
+
+<!-- Leeres Arbeitsblatt: Modul-Auswahl (Lehrkraft-Modus) -->
+<div class="modal" id="blankModal" role="dialog" aria-modal="true" aria-labelledby="blankT" hidden>
+  <div class="modalBox">
+    <h2 id="blankT">Leeres Arbeitsblatt drucken</h2>
+    <p class="hint">Wähle aus, welche Bausteine auf dem Arbeitsblatt stehen sollen (Standard: alles).</p>
+    <div id="blankFilter"></div>
+    <div class="blank-sum" id="blankSum" role="status"></div>
+    <div class="btnrow"><button class="btn" type="button" id="blankGo">Jetzt drucken / als PDF</button><button class="btn alt" type="button" id="blankAll">Alles auswählen</button><button class="btn alt" type="button" id="blankCancel">Abbrechen</button></div>
+  </div>
 </div>
 
 <!-- Abgabe -->

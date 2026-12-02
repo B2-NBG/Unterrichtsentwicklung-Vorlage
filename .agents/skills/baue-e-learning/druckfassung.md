@@ -4,6 +4,10 @@ Teil des Skills baue-e-learning (Ablauf in `SKILL.md`). Vorbild sind die Druckfa
 
 Der Knopf **„Leeres Arbeitsblatt drucken“** (Lehrkraft-Modus) druckt die Seite ohne Einträge und ohne Lösungen. Im Druckdialog lässt sich auch „Als PDF speichern“ wählen.
 
+Vorher öffnet sich ein Auswahlfenster (`#blankModal`, Teil der Vorlage): Kapitel oder Schritte, Niveaus, Lernpfade, Infokarten an oder aus, nur Hausaufgaben (`data-ort="hausaufgabe"`). Standard ist alles. Die Richtzeit im Fenster ist die Summe der `data-min` der gewählten Aufgaben.
+
+Im Lehrkraft-Modus zeigt das **Cockpit** (`#lkCockpit`, unter dem Schriftfeld) Richtzeit, Sozialformen, Anforderungsbereiche, Material, Lernorte und Hinweise (Stunde über 45 Minuten, alter `data-stand`). Beides liest nur die Modul-Attribute (`bausteine.md`, Schritt 4e).
+
 ## 1. Was die Vorlage automatisch macht
 Dafür musst du nichts tun:
 

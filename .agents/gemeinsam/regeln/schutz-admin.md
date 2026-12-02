@@ -10,7 +10,7 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
     `#Handbuch.html` ist nicht gesperrt (automatische Teile, Commit von GitHub), das von Hand Geschriebene prüft
     `pruefen.py` nach dem Push.
   - „Schutz: <team>“ je Team: seine Klassen (`Unterricht/<Klasse>/`), Fächer (`Unterricht/*/<Fach>/`), sein
-    Notizbuch (`ToDo/<team>-NOTIZEN.md`) und seine Vorlagen (`Vorlagen/<team>/`), ausgenommen die Frei-Muster und in den eigenen Klassen die Fächer anderer Teams. Vorbei dürfen das Team und
+    Notizbuch (`Notizen/<team>-NOTIZEN.md`) und seinen Custom-Bereich (`Custom/<team>/`), ausgenommen die Frei-Muster und in den eigenen Klassen die Fächer anderer Teams. Vorbei dürfen das Team und
     `werkzeug-verantwortliche`.
   - „Schutz: main“: kein Force-Push, kein Löschen von `main`, für alle.
   - „Schutz: Dateigröße“: Dateien über 5 MB und `.h5p`/`.zip` (wie `pruefen.py`, steht im Skript, nicht in
@@ -39,19 +39,20 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
   seit dem letzten grünen (`UNTERRICHT_PUSHES`). Liefert GitHub diese Liste nicht vollständig (Fehler der API, kein grüner
   Lauf unter den 100 neuesten), wird der Lauf rot, statt alles dem letzten Push zuzuordnen. Es zählt nur, was sich wirklich geändert hat: Wurde eine Änderung
   zurückgenommen, ist sie erledigt. Ein späterer Push gibt nichts frei, auch nicht von Werkzeug-Verantwortlichen.
-- **Was dann angehalten wird:** Werkzeug ohne Werkzeugrecht, unlesbare Teams und alle übrigen Fehler (Steckbrief,
-  Version, Test-XML) halten **alles** an, auch das Unterrichtsmaterial aus demselben Lauf.
-- **Zurückhalten:** Ein Fehler im Abteilungs- oder Notizschutz (auch: fremdes Team-Notizbuch geändert) hält nur das
-  Betroffene an: den Themen- oder Test-Ordner (er wird als Ganzes gebaut), dazu jeden Kurs, der etwas daraus
-  mitliefert (`ToDo/` wird ohnehin nie zugestellt). Alles andere wird zugestellt, der Lauf endet trotzdem rot ("Zurückgehalten, nicht zugestellt: …").
-  Bis zur Freigabe stellt jeder neue Lauf das Übrige noch einmal zu (der Download-Link bleibt gleich). Technik:
-  `pruefen.py --zurueckhalten <Datei>` schreibt die Pfade, `paket-zustellen.py --ohne <Datei>` lässt sie aus.
-- **Freigeben:** nur, wer den Lauf wiederholt (Actions → Lauf → Re-run jobs; zählt ab dem zweiten Versuch), nachdem
-  er sich die Änderung angesehen hat: ein Mitglied des genannten Teams für den Bereich dieses Teams,
-  Werkzeug-Verantwortliche für alles. Oder die Änderung wird zurückgenommen (`git revert`) und gepusht. Wiederholt
-  jemand ohne Recht den Lauf (z. B. weil ein Kurs auf einen Download-Link wartet), schadet das nicht, gibt aber auch
-  nichts frei.
-- **Lauf von Hand:** nur Werkzeug-Verantwortliche (`pruefen.py --von-hand`, `einrichtung-admin.md`, "GitHub: prüfen, bauen, zustellen").
+- **Was dann angehalten wird:** Werkzeug ohne Werkzeugrecht, gelöschte/geänderte Zeilen in den `Frei`-Listen ohne Werkzeugrecht,
+  unlesbare Teams, abweichende Rulesets und Fehler in `Ressourcen/` oder im Handbuch halten **alles** an.
+- **Zurückhalten (Schutz- und Inhaltsfehler je Bereich):** Ein Fehler in `Unterricht/` oder `Notizen/` (Abteilungs- oder Notizschutz,
+  manuell geänderte fremde `Vorschau.html`, aber auch vergessene Lernpaket-Version, fehlerhafter Steckbrief/Kursplan, defektes
+  Test-XML, fehlender `loesung-hash` oder Datei über 5 MB) hält nur das Betroffene an: den Themen-/Test-Ordner bzw. Kursplan
+  samt abhängigen Kursen (`paket-zustellen.py --ohne <Datei>`). Alles andere wird sofort zugestellt.
+- **Ruhiges Kollegium & Zustell-Stand:** Das Artefakt `zustellung-stand` merkt sich `zugestellt_bis` und offene Rückhalte, damit
+  Folge-Pushes gesunde Pakete nicht erneut bauen. **Rot (Exit 1)** endet nur der Lauf, dessen Push einen Rückhalt verursacht oder
+  berührt hat (`pruefen.py --aktueller-push`); unbeteiligte Folge-Pushes enden **grün** mit `::warning::` und Zusammenfassung.
+- **Freigeben:** nur, wer den Lauf wiederholt (Actions → Lauf → Re-run jobs; wechselt automatisch auf aktuellen `origin/main`),
+  nachdem er sich die Änderung angesehen hat: ein Mitglied des genannten Teams für dessen Bereich, Werkzeug-Verantwortliche für
+  alles. Oder der Fehler wird per Commit/Revert behoben und gepusht – der nächste Lauf holt das Freigegebene automatisch nach.
+- **Lauf von Hand:** nur Werkzeug-Verantwortliche (`pruefen.py --von-hand`). Auch der Handlauf prüft die Kette und lässt aktuell
+  Zurückgehaltenes aus, sofern nicht ausdrücklich `zurueckgehaltenes_freigeben` angehakt wird.
 - **Zugang zu den Teams:** Die Mitglieder liest `pruefen.py` im Lauf über eine GitHub-App der Organisation (nur
   Leserecht „Members“, Secrets `TEAM_APP_ID` und `TEAM_APP_KEY`), einmal je Team, Unterteams eingeschlossen. Fehlt der
   Zugang oder ein Team, ist der Lauf rot („konnte die Mitglieder des Teams … nicht lesen“) und nichts wird zugestellt.
@@ -64,9 +65,9 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
 - **Neue Kolleg/innen:** auf GitHub in das Team ihrer Abteilung und ihrer Fachbereiche aufnehmen, mehr nicht.
 - **Neues Team:** als Unterteam von `material-autor-innen` anlegen (sichtbar, nicht geheim) und in `schutz.txt`
   zuordnen. Neue Klasse oder neues Fach: Werkzeug-Verantwortliche tragen die Zeile in `schutz.txt` ein.
-- **Nach jeder Änderung an `schutz.txt`:** committen, dann `python .agents/gemeinsam/scripts/schutz-github.py
-  --anwenden`, dann pushen (so ist der Lauf gleich grün). `--anwenden` braucht Admin-Recht am Repo und zeigt, was es
-  anlegt, ersetzt oder löscht; andere Rulesets fasst es nicht an. `--zeigen` gibt die Rulesets nur aus.
+- **Nach jeder Änderung an `schutz.txt`:** `pruefen.py` lässt Änderungen an `schutz.txt` vor dem Commit nur mit Admin-Recht am
+  Repo durch und erinnert vor `git push` an `python .agents/gemeinsam/scripts/schutz-github.py --anwenden` (so ist der Lauf gleich
+  grün). `--anwenden` zeigt, was es anlegt, ersetzt oder löscht; andere Rulesets fasst es nicht an. `--zeigen` gibt sie als JSON aus.
 - **Neue Werkzeug-Verantwortliche:** ins Team `werkzeug-verantwortliche` aufnehmen. Jeden ihrer Rechner richten sie
   einmal selbst ein (`git config unterricht.werkzeug ja`), damit sie auch ohne Verbindung zu GitHub arbeiten können.
 

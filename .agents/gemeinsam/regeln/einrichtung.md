@@ -30,20 +30,31 @@ neuen Pakets (Lauf nach 10 Minuten mit "Re-run jobs" wiederholen) oder der Flow 
 
 ## Linkseite (nur bei `power-automate`)
 Die Download-Links der Lernpakete holt `python .agents/gemeinsam/scripts/linkseite.py`. Die Adresse liest es aus der
-Umgebung `UNTERRICHT_LINKSEITE`, aus `git config unterricht.linkseite` oder aus der Verknüpfung `# Paket-Links` im Teamordner (sie
-enthält einen Schlüssel: nie ins Repo, nie in den Chat). Die Linkseite verlangt ein Passwort: Auf GitHub steht es in
-der Adresse im Secret (`…&pw=…`). Am Rechner fragt `linkseite.py` beim ersten Mal in einem kleinen Fenster danach und
-merkt es in `.git/config` (`git config unterricht.linkpasswort`), auch wenn die KI das Skript startet. Nie im Chat nach dem
-Passwort fragen und es nie ausgeben. Meldet es "ohne Link", liegt das Paket noch nicht im Teamordner oder OneDrive ist
-noch nicht fertig.
+Umgebung `UNTERRICHT_LINKSEITE`, aus `git config unterricht.linkseite` oder aus der Verknüpfung `# Paket-Links` im Teamordner (auch bei
+OneDrive-Verknüpfungen unter „Meine Dateien“; die Adresse enthält einen Schlüssel: nie ins Repo, nie in den Chat). Die Linkseite
+verlangt ein Passwort: Auf GitHub steht es in der Adresse im Secret (`…&pw=…`). Am Rechner fragt `linkseite.py` beim ersten Mal
+in einem kleinen Fenster danach und merkt es im Anmeldespeicher von Git (`git credential`, Alt-Einträge aus `.git/config` werden
+automatisch übernommen und dort gelöscht). Nie im Chat nach dem Passwort fragen und es nie ausgeben. Meldet es "ohne Link",
+liegt das Paket noch nicht im Teamordner oder OneDrive ist noch nicht fertig.
 
 ## Lehrkraft-Passwort
 - Der Hash steht in `.agents/gemeinsam/data/solution-password.txt` (Zeile `hash=`). Die Datei liegt im Repo, damit alle
-  Rechner und GitHub denselben Hash nutzen; das Passwort selbst steht nirgends.
-- Fehlt die Datei oder ist `hash=` leer: `python .agents/gemeinsam/scripts/pw-hash.py` (am Mac `python3`) starten,
-  ohne Argument. Es fragt in einem verdeckten Fenster, auch wenn die KI es startet (Skill schule-einrichten); als
-  Argument lehnt es das Passwort ab. Die Datei danach committen. Das Passwort wird nie im Chat eingegeben und steht nie im Handbuch. Bis dahin bleibt
-  die Meta-Angabe leer, die Lösungen bleiben gesperrt.
+  Rechner und GitHub denselben Hash nutzen; das Passwort selbst steht nirgends. Jede Seite unter `Unterricht/` muss diesen Hash tragen.
+- Fehlt die Datei, ist `hash=` leer oder wird das Passwort geändert: `python .agents/gemeinsam/scripts/pw-hash.py` (am Mac `python3`)
+  starten, ohne Argument (`--uebertragen` übernimmt den gespeicherten Hash in alle bestehenden Seiten). Es fragt in einem verdeckten
+  Fenster, auch wenn die KI es startet (Skill schule-einrichten); danach betroffene Lernpakete neu bauen und die Datei mit committen.
+
+## Aktueller Stand (automatisch holen)
+`pruefen.py --start-pull` holt `main` mit `git pull --ff-only` und überschreibt nie lokale Arbeit. Es läuft beim Öffnen von VS Code
+(`.vscode/tasks.json`, einmal „Tasks: Manage Automatic Tasks“ → Allow) und als Hook der KI beim Start und vor jeder Anfrage
+mit `--hoechstens-alle 5` (`.claude/settings.json`, `.gemini/settings.json`, Gemini fragt einmal nach). KIs ohne Hooks folgen `AGENTS.md`.
+Meldet der Hook einen Hinweis, sagt die KI der Lehrkraft, warum der Stand nicht aktualisiert wurde.
+
+## Diagnose und Notfall-Rettung
+- **Alles auf einmal prüfen (Schritt 8 im Handbuch):** `python .agents/gemeinsam/scripts/pruefen.py --einrichtung` prüft Python,
+  Ablageort (ein Klon in OneDrive/iCloud/SharePoint wird als Fehler abgewiesen), Git-Kennung, GitHub-Teams, Browser, Passwort und Teamordner.
+- **Festgefahrener Git-Stand oder abgewiesener Push (`GH013`):** `python .agents/gemeinsam/scripts/pruefen.py --retten` sichert alle
+  lokalen Änderungen nach `tmp/rettung-…/`, setzt `main` sauber auf `origin/main` zurück und spielt nur erlaubte Dateien wieder ein.
 
 ## Im Browser arbeiten (Cloud-Sitzung)
 - **Dev Container / Codespaces:** gibt es in diesem Repo nicht und sind nie Voraussetzung. Keinen `.devcontainer/` anlegen.

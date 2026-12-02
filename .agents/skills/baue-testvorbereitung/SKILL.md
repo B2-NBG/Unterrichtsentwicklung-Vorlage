@@ -14,7 +14,7 @@ Ergebnis: **eine Seite** `Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>-Testvor
 
 Je Thema schreibt die KI nur: Schriftfeld, die Abschnitte (Block `Testvorbereitung:app`), den Lösungsvorschlag in Aufgabe 1 (Block `:main`) und den **Thema-Block** (Block `:thema`) mit den Aufgabenarten. Stil und Script des Baukastens (`:stil`, `:script`) nie in der Seite ändern. Wie das geht: **`aufgaben.md`** (vor Schritt 4 lesen).
 
-Die Regeln aus `seite.md`, `sprache.md` (Sprachhilfen stehen im Plan, Dialog 2), `ablage.md` und `abschluss.md` gelten wie bei jedem E-Learning (Passwort-Hash, keine externen Ressourcen, HTML-Prüfung, Ablage, Groß-/Kleinschreibung). Neuer interaktiver Code ist hier erlaubt (neues E-Learning aus Unterlagen), immer in zusätzlichen Blöcken nach den Vorlagenblöcken.
+Die Regeln aus `seite.md`, `faecher.md` (Fach- und Abteilungsregeln), `sprache.md` (Sprachhilfen stehen im Plan, Dialog 2), `ablage.md` und `abschluss.md` gelten wie bei jedem E-Learning (Passwort-Hash, keine externen Ressourcen, HTML-Prüfung, Ablage, Groß-/Kleinschreibung). Neuer interaktiver Code ist hier erlaubt (neues E-Learning aus Unterlagen), immer in zusätzlichen Blöcken nach den Vorlagenblöcken.
 
 ## Schritt 1 – Thema und Unterlagen (im Chat, zuerst)
 Fehlt etwas davon in der Nachricht, im Chat fragen (eine Nachricht, nummeriert):

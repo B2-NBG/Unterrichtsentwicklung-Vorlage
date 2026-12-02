@@ -2,5 +2,6 @@
     "workbench.editorAssociations": {
         "*.html": "workbench.editor.browser",
         "*.md": "vscode.markdown.editor"
-    }
+    },
+    "git.autofetch": true
 }

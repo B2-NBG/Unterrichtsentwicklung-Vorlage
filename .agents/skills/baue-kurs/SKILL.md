@@ -16,7 +16,7 @@ Nebendateien in diesem Ordner, **nur bei Bedarf lesen**:
 
 ## Schritt 1 – Angaben klären (nur was fehlt)
 Gibt es den Kursplan schon (`Unterricht/<Klasse>/<Fach>/Kurs-….json` oder `Unterricht/<Klasse>/Kurs-….json`), nichts fragen und bei Schritt 3 weitermachen. Sonst:
-1. **Inhalt** (Pflicht): welcher Ordner bzw. welche Dateien. Frage nach, rate nicht. Typisch: `Unterricht/<Klasse>/<Fach>/` mit den Ordnern der Abschnitte (`ablage.md`).
+1. **Inhalt** (Pflicht): welcher Ordner bzw. welche Dateien. Frage nach, rate nicht. Typisch: `Unterricht/<Klasse>/<Fach>/` mit den Ordnern der Abschnitte (`ablage.md`). Fach- und Abteilungsregeln (`faecher.md`) beachten.
 2. **Vollname** und **Kurzname** für die Lernplattform, immer mit Schuljahr: Vollname "… SJ 20XX/20XX", Kurzname "… XX/XX" (z. B. "MGF10 Ethik SJ 2026/2027" und "MGF10 Eth 26/27"). Der Kurzname muss in der Lernplattform noch frei sein.
 3. **Startdatum** (JJJJ-MM-TT).
 4. **Banner:** immer mit dem Skill **kursbanner**. Titel, Stufe und Untertitel aus dem Kurs ableiten, nur fragen, was sich nicht ableiten lässt. PNG nach `Ressourcen/Bilder/<Thema>/<Titel>-Kursbanner.png`, in `Ressourcen/Inhalt.md` eintragen. Ein anderes Bild nur auf ausdrücklichen Wunsch.

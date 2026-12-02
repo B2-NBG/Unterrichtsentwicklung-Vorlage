@@ -14,8 +14,8 @@ Alle Regeldateien liegen in `.agents/gemeinsam/regeln/` und werden überall nur 
 |---|---|
 | Unterrichtsmaterial anlegst, ablegst, umbenennst oder etwas in `Ressourcen/` speicherst | `ablage.md` |
 | Klasse, Beruf, Fach, Abschnitt, Vorlage oder Niveaus brauchst | `dialog.md` |
-| eine Seite (`.html`) baust oder änderst oder eine Vorlage eines Teams (`Vorlagen/<Teamname>/`) anlegst oder änderst | `seite.md` |
-| Unterrichtsmaterial für ein bestimmtes Fach baust (z. B. PuG, Lernfelder mit Technischem Zeichnen) | `faecher.md` (nennt die Fachregel, falls es eine gibt) |
+| eine Seite (`.html`) oder Vorlage eines Teams (`Custom/<Teamname>/vorlagen/`) baust oder änderst | `seite.md` |
+| Unterrichtsmaterial baust oder `Custom/<Teamname>/` (Regeln, Skills) nutzt oder änderst | `faecher.md` (Fachregel + `Custom/<Teamname>/`) |
 | Text schreibst, den Schülerinnen und Schüler lesen (Aufgaben, Infotexte, Rückmeldungen, Testfragen) | `sprache.md` (<!-- AUTO:sprache -->Pflicht in BVJ, BIK und BFS, sonst Richtschnur<!-- /AUTO:sprache -->) |
 | eine Seite fertig meldest, ein Paket baust oder committen willst | `abschluss.md` |
 | Skills, Vorlagen, Skripte, Regeln, Einstellungen, diese Datei oder das Handbuch änderst | `handbuch.md` |
@@ -38,12 +38,12 @@ Alle Regeldateien liegen in `.agents/gemeinsam/regeln/` und werden überall nur 
 - **Lösungen bleiben gesperrt:** nur in `<details class="sol">` oder `<section class="answers">`, mit dem einen Passwort-Hash aus `.agents/gemeinsam/data/solution-password.txt`. Nie ein Passwort im Klartext in eine Seite, nie im Chat, nie im Handbuch. **Der Schülername wird nie eingetippt:** Er kommt aus der Lernplattform, wenn die Seite im SCORM-Paket läuft.
 - **Fertig heißt geprüft:** `python .agents/gemeinsam/scripts/seite-pruefen.py <Seite>` besteht, danach öffnen und berichten nach `abschluss.md`. Vor jedem Commit besteht `python .agents/gemeinsam/scripts/pruefen.py --erneuern` (dieselbe Prüfung macht GitHub nach dem Push).
 - **Mitdokumentieren:** Änderungen am Werkzeug brauchen im selben Commit eine Zeile in `.agents/handbuch/neuigkeiten.txt` (nur intern: `--intern` und "[intern]" in der Commit-Nachricht).
-- **Werkzeug ändern nur Werkzeug-Verantwortliche** (Skills, Vorlagen, Skripte, Regeln, Einstellungen, Workflow, diese Datei, alles außerhalb von `Unterricht/`, `ToDo/`, `Ressourcen/` und `Vorlagen/<Teamname>/`; Liste: `.agents/gemeinsam/data/schutz.txt`), und nur, wenn `python .agents/gemeinsam/scripts/pruefen.py --rechte` "Werkzeug-Verantwortliche: ja" meldet. Sonst den Wunsch weitergeben; eigene Skills im eigenen Skill-Ordner deines Werkzeugs, nie im Projekt. `unterricht.werkzeug` setzt nie die KI. Einzelheiten: `schutz.md`.
+- **Werkzeug ändern nur Werkzeug-Verantwortliche** (Skills in `.agents/`, globale Vorlagen, Skripte, Regeln, Einstellungen, Workflow, diese Datei, alles außerhalb von `Unterricht/`, `Notizen/`, `Ressourcen/` und `Custom/<Teamname>/`; Liste: `.agents/gemeinsam/data/schutz.txt`), und nur, wenn `python .agents/gemeinsam/scripts/pruefen.py --rechte` "Werkzeug-Verantwortliche: ja" meldet. Sonst den Wunsch weitergeben; Team-Erweiterungen nach `Custom/<Teamname>/`, rein persönliche Skills in den Skill-Ordner deines Werkzeugs. `unterricht.werkzeug` setzt nie die KI (`schutz.md`).
 - **Kein PowerShell** (in `.claude/settings.json` gesperrt): keine `.ps1`-Dateien, keine PowerShell-Befehle in Skills oder Anleitungen, Skripte sind Python 3 oder `sh`. Am Mac in jedem Befehl `python3` statt `python`.
 
 ## Git: direkt auf `main` arbeiten
-- Wir arbeiten zu mehreren an diesem Repo. Änderungen direkt auf `main` committen und pushen, keinen eigenen Branch, keinen Pull Request (außer ich bitte darum).
-- Vor der ersten Änderung einer Sitzung und vor jedem Commit `git pull --rebase` (nach jedem Push committet GitHub das erneuerte Handbuch). Bei einem Konflikt anhalten und fragen, nie raten und nie fremde Änderungen überschreiben.
+- Wir arbeiten zu mehreren an diesem Repo. Änderungen direkt auf `main` committen und pushen, keinen eigenen Branch, keinen Pull Request (außer ich bitte darum). Das gilt ausdrücklich auch in Cloud-Sitzungen: nicht auf den Branch der Sitzung ausweichen, sondern direkt auf `main` pushen.
+- Zu Beginn jeder Anfrage (nicht nur der ersten) und vor jedem Commit `git pull --rebase`; bei offenen eigenen Änderungen vor dem Commit mit `--autostash` (nach jedem Push committet GitHub das erneuerte Handbuch). Wo das Werkzeug Hooks kennt, holt ein Hook den Stand zusätzlich (`einrichtung.md`); meldet er einen Hinweis, sag mir warum. Bei einem Konflikt anhalten und fragen, nie raten und nie fremde Änderungen überschreiben.
 - **Wann fragen, wann selbst committen** (Ablauf und Wortlaut: `abschluss.md`): Meldet `pruefen.py` "Lernpaket betroffen: ja", immer erst fragen und mein Ja abwarten (nach dem Push ist die Änderung sofort bei den Schülerinnen und Schülern). **Alles andere:** nach bestandener Prüfung selbst committen und pushen und kurz sagen, was gepusht ist.
 - Weist GitHub einen Push ab ("repository rule violations"), nie erzwingen und keinen anderen Weg suchen: `abschluss.md`. Lässt die Cloud-Sitzung den Push auf `main` nicht zu, mir das sagen und den Branch der Sitzung nutzen; am Ende erinnern, dass er zusammengeführt oder gelöscht werden muss.
 
@@ -52,4 +52,4 @@ Alle Regeldateien liegen in `.agents/gemeinsam/regeln/` und werden überall nur 
 - Nichts auf externe Dienste hochladen. Ausnahmen: Websuchen, um die ich bitte, und Suchen nach Belegen für Lösungsvorschläge (nur Fachbegriffe, keine Schülerdaten); `git push` auf `main`; die Zustellung durch GitHub an den Teamordner (OneDrive/SharePoint) nach jedem Push (Workflow "Bauen und zustellen", Power Automate).
 
 ## Hilfreiche Kontextdateien
-`Ressourcen/Inhalt.md` (was in `Ressourcen/` liegt), `#Handbuch.html` (Startseite für Kolleg/innen) und `ToDo/` (Notizbücher `ToDo/<Teamname>-NOTIZEN.md` und `ToDo/Alle-NOTIZEN.md`, sonst liegt dort nichts). Die Notizbücher lesen, wenn ich frage, was noch offen ist, oder ein Thema daraus nenne; schreiben nur mit dem Skill `notizen`.
+`Ressourcen/Inhalt.md` (was in `Ressourcen/` liegt), `#Handbuch.html` (Startseite für Kolleg/innen) und `Notizen/` (Notizbücher `Notizen/<Teamname>-NOTIZEN.md` und `Notizen/Alle-NOTIZEN.md`, sonst liegt dort nichts). Die Notizbücher lesen, wenn ich frage, was noch offen ist, oder ein Thema daraus nenne; schreiben nur mit dem Skill `notizen`.

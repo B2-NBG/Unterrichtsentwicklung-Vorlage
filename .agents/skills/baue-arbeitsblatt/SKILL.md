@@ -11,7 +11,7 @@ Du hilfst einer Lehrkraft, ein Arbeitsblatt in drei Niveaus für eine Klasse mit
 - **Thema:** fehlt es, im Chat fragen.
 - **Klasse, Beruf, Fach und Abschnitt:** per Auswahldialog nach `dialog.md` (nur was fehlt, nie raten).
 - **Niveaus:** im selben Auswahldialog (`dialog-niveaus.md`, Fall A).
-- **Sprachhilfen:** nach `dialog-niveaus.md`. Geschrieben wird nach `sprache.md` (Pflicht in BVJ, BIK und BFS, sonst Richtschnur).
+- **Sprachhilfen:** nach `dialog-niveaus.md`. Geschrieben wird nach `sprache.md` (Pflicht in BVJ, BIK und BFS, sonst Richtschnur). Danach Fach- und Abteilungsregeln (`faecher.md`) beachten.
 Sonst nicht fragen, sondern starten.
 
 ## Schritt 2 – Planen (der Lehrkraft in 3–5 Zeilen zeigen)
@@ -27,7 +27,7 @@ Sonst nicht fragen, sondern starten.
 
   <section class="level foundation"><h2>Einsteigerniveau ★</h2>
     <div class="box">Wortspeicher / Satzanfänge / Lösungsbeispiel</div>
-    <div class="task"><span class="tt">Aufgabe 1 - Titel</span>
+    <div class="task" data-rolle="aufgabe" data-typ="freitext" data-form="einzel" data-min="5" data-afb="1"><span class="tt">Aufgabe 1 - Titel</span>
       <p>Anweisung ...</p>
       <textarea data-k="a1-1" data-keys="Begriff; Begriff|Synonym"></textarea>
       <details class="sol"><summary>Lösungsvorschlag</summary>...</details>
@@ -45,6 +45,7 @@ Regeln:
 - Auf jedem Niveau dasselbe Thema und Ziel, damit die Klasse die Ergebnisse gemeinsam besprechen kann.
 - Jede Aufgabe nummerieren. Pro Aufgabe eine Anweisung. Operatoren verwenden (nennen, erklären, vergleichen, beurteilen).
 - Eingabefelder, Speicherschlüssel `data-k` und Bewertungsangaben (`data-ok`, `data-tol`, `data-keys`) wie im Skill baue-e-learning, Schritt 4. Felder immer leer lassen, jedes `<select>` beginnt mit einer leeren Option.
+- Modul-Attribute an jeder Aufgabe wie im Muster (Werte: `bausteine.md` im Skill baue-e-learning, Schritt 4e).
 - Aufgaben nur auf Papier (Skizze): `<div class="lines"></div>` ohne Eingabefeld.
 - **Lösungsvorschläge** nach `seite.md`: Jede inhaltliche Aufgabe bekommt ein kurzes `details.sol`, nur mit Aussagen mit Quelle. Die Schülerinnen und Schüler sehen es nach der Abgabe. Was nur die Lehrkraft sehen soll, gehört in `section.answers`.
 - Kein Namensfeld: Der Name kommt aus der Name-Zelle im Kopf.

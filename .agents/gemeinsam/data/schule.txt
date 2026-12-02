@@ -75,7 +75,7 @@ Plattform-Kurz | Moodle
 Plattform-Art | Moodle
 Plattform-Beschreibung | eigene Moodle-Instanz der Schule
 Moodle-Adresse | https://moodle.musterschule.example
-Moodle-Site-Hash |
+Moodle-Site-Hash | 00000000000000000000000000000000
 Moodle-Version | 2026042004 | 5.2.4 (Build: 20261005)
 Moodle-Sicherung | 2026042000 | 5.2
 Moodle-Kategorie | 1 | Musterschule

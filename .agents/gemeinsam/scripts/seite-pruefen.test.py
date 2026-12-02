@@ -157,6 +157,100 @@ def main():
         pruefe(meldungen('<h2>A</h2><h4>B</h4>')[1], 'Sprung von h2 auf h4 ist ein Hinweis')
         pruefe(not meldungen('<h2>A</h2><h3>B</h3><h2>C</h2>')[1], 'Folge h2, h3, h2 ohne Hinweis')
 
+        # loesung-hash gegen solution-password.txt (für alle Seiten außer Test-Anleitungen und Vorschau.html)
+        alt_root = sp.ROOT
+        try:
+            sp.ROOT = tmp
+            pw_datei = os.path.join(tmp, '.agents', 'gemeinsam', 'data', 'solution-password.txt')
+            os.makedirs(os.path.dirname(pw_datei), exist_ok=True)
+            soll_h = 'c' * 64
+            with open(pw_datei, 'w', encoding='ascii') as f:
+                f.write('salt=bs-lernpaket|\nhash=%s\n' % soll_h)
+            sp._SYNC[:] = [Rueckgabe(0)]
+            probe_ordner = os.path.join(tmp, 'Thema-Probe')
+            os.makedirs(probe_ordner, exist_ok=True)
+            probe_seite = os.path.join(probe_ordner, 'index.html')
+            basis_html = '<!doctype html><html><head><meta name="loesung-hash" content="%s"></head><body><h1>T</h1></body></html>'
+            with open(probe_seite, 'w', encoding='utf-8') as f:
+                f.write(basis_html % '')
+            f_leer, _ = sp.statisch(probe_seite, basis_html % '')
+            pruefe(any('fehlt oder ist leer' in t for t in f_leer), 'seite-pruefen: leerer loesung-hash bei gesetztem Passwort ist Fehler')
+            f_falsch, _ = sp.statisch(probe_seite, basis_html % ('d' * 64))
+            pruefe(any('passt nicht zu' in t for t in f_falsch), 'seite-pruefen: abweichender loesung-hash ist Fehler')
+            f_gut, _ = sp.statisch(probe_seite, basis_html % soll_h)
+            pruefe(not [t for t in f_gut if 'loesung-hash' in t], 'seite-pruefen: passender loesung-hash besteht')
+            f_anl, _ = sp.statisch(seite, text)
+            pruefe(not [t for t in f_anl if 'loesung-hash' in t], 'seite-pruefen: Test-Anleitung bleibt von loesung-hash ausgenommen')
+
+            # Modulare Eigenschaften und Verweise in statisch()
+            def mod_check(body_inner):
+                h = ('<!doctype html><html><head><meta name="loesung-hash" content="%s"></head>'
+                     '<body>%s</body></html>') % (soll_h, body_inner)
+                return sp.statisch(probe_seite, h)
+
+            # 1. Gültige Modul-Attribute & Sprunglinks bestehen ohne Fehler
+            import datetime
+            aktueller_stand = datetime.date.today().strftime('%Y-%m')
+            f_ok, h_ok = mod_check(
+                '<header class="titleblock"><div class="tb"><div class="name"><h1>T</h1></div>'
+                '<div><small>Hilfsmittel</small>Tabellenbuch, Taschenrechner</div></div></header>'
+                '<main>'
+                '<section class="ch"><h2>1 · Eins</h2>'
+                '<div class="card" id="m1" data-rolle="material" data-stand="%s"><span class="tag">Material</span>Text</div>'
+                '<div class="task" id="t1" data-pfad="fall:a" data-rolle="aufgabe" data-typ="rechnung" data-form="einzel" '
+                'data-min="8" data-niveau="einsteiger" data-wertung="wissen" data-afb="2" data-ort="klassenzimmer" '
+                'data-material="Tabellenbuch" data-bezug="#m1"><span class="tt">Aufgabe 1.1 - A</span>'
+                '<a class="sprung-link" href="#m1">Material</a> '
+                '<a class="sprung-link" data-ziel="kapitel:2" href="#">Kapitel 2</a>'
+                '<input type="text" data-k="k1"></div>'
+                '<div class="task" id="t2" data-pfad="fall:b"><span class="tt">Aufgabe 1.1 - B</span><input type="text" data-k="k2"></div>'
+                '</section>'
+                '<section class="ch"><h2>2 · Zwei</h2><p>Inhalt</p></section>'
+                '</main>' % aktueller_stand
+            )
+            pruefe(not f_ok and not h_ok, 'Modulare Seite mit gültigen Attributen und Verweisen besteht ohne Meldung: %s / %s' % (f_ok, h_ok))
+
+            # 2. Ungültige Enum-Werte, data-min, data-stand, data-pfad und tote Sprunglinks sind Fehler
+            f_enum, _ = mod_check(
+                '<main>'
+                '<div class="card" data-rolle="quatsch" data-stand="2026-13"><span class="tag">Info</span>X</div>'
+                '<div class="task" data-typ="raten" data-form="chaos" data-wertung="egal" data-niveau="hoch" '
+                'data-afb="4" data-ort="mond" data-min="-5" data-pfad="ohneDoppelpunkt">'
+                '<span class="tt">Aufgabe 1</span><input type="text" data-k="e1"></div>'
+                '<div class="task" data-pfad="einzeln:a"><span class="tt">Aufgabe 2</span><input type="text" data-k="e2"></div>'
+                '<a class="sprung-link" href="#fehlt">Tot 1</a>'
+                '<a class="sprung-link" data-ziel="kapitel:5" href="#">Tot 2</a>'
+                '<div class="task" data-bezug="#gibtsnicht"><span class="tt">Aufgabe 3</span><input type="text" data-k="e3"></div>'
+                '</main>'
+            )
+            for erw in ('data-rolle="quatsch"', 'data-stand="2026-13"', 'data-typ="raten"', 'data-form="chaos"',
+                        'data-wertung="egal"', 'data-niveau="hoch"', 'data-afb="4"', 'data-ort="mond"',
+                        'data-min="-5"', 'data-pfad="ohneDoppelpunkt"', 'data-pfad-Gruppe "einzeln"',
+                        '#fehlt', 'kapitel:5', '#gibtsnicht'):
+                pruefe(any(erw in x for x in f_enum), 'Modul-Fehler erkannt: ' + erw)
+
+            # 3. Didaktische Hinweise: Stundenbudget > 45 min, 3x gleiche Phase, fehlendes Hilfsmittel, alter data-stand, Simulation ohne .print-alt
+            f_hin, h_hin = mod_check(
+                '<header class="titleblock"><div class="tb"><div class="name"><h1>T</h1></div>'
+                '<div><small>Hilfsmittel</small>Taschenrechner</div></div></header>'
+                '<main>'
+                '<section class="step" data-lesson="Stunde 1"><h2>1 · Start</h2>'
+                '<div class="phasebar" data-form="einzel" data-methode="Stillarbeit" data-min="20">P1</div>'
+                '<div class="phasebar" data-form="einzel" data-methode="Stillarbeit" data-min="20">P2</div>'
+                '<div class="phasebar" data-form="einzel" data-methode="Stillarbeit" data-min="15">P3</div>'
+                '<div class="card" data-stand="2021-01"><span class="tag">Fakt</span>Alt</div>'
+                '<div class="task" data-typ="simulation" data-material="Messschieber"><span class="tt">Aufgabe 1</span>'
+                '<input type="text" data-k="s1"></div>'
+                '</section>'
+                '</main>'
+            )
+            pruefe(not f_hin, 'Didaktische Auffälligkeiten erzeugen keine harten Fehler: %s' % f_hin)
+            for erw in ('Stundenbudget > 45 min', 'Methodenwechsel', 'Hilfsmittel', '2021-01', 'simulation'):
+                pruefe(any(erw in x for x in h_hin), 'Didaktischer Hinweis erkannt: ' + erw)
+        finally:
+            sp.ROOT = alt_root
+            sp._SYNC[:] = [echt]
+
         # Ohne .mbz gilt die volle Prüfung (dann fehlt der PDF-Knopf)
         if browser:
             rc, aus = lauf(ohne_mbz, arb, True)

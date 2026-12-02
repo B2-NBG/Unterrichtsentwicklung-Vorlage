@@ -1,7 +1,7 @@
 """
 build-scorm.py - baut aus einem E-Learning-Ordner ein SCORM-2004-Paket (ZIP) für die Lernplattform.
 Aufruf (im Projektordner, am Mac python3 statt python):
-  python .agents/skills/baue-lernpaket/scripts/build-scorm.py --source "Unterricht/MGF10/LF1/BW2/<Thema>" --aenderung "Erste Fassung"
+  python .agents/skills/baue-lernpaket/scripts/build-scorm.py --source "Unterricht/MGF10/LF1-FT/BW2/<Thema>" --aenderung "Erste Fassung"
 Name, Ablageort und Titel des Pakets werden nie eingetippt: Klasse, Fach, Abschnitt und Thema kommen aus dem Ablageort
 (Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/, Regeln in .agents/gemeinsam/scripts/unterrichtsmaterial.py), der Titel aus <title> der Startdatei.
 Ergebnis: FREIGABE-SYNC/Pakete/<Klasse>/<Fach>/<Klasse>_<Fach>_<Abschnitt>_<Thema>_scorm.zip, im Projektordner NUR auf GitHub.

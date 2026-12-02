@@ -84,6 +84,8 @@ def main():
 
     def git(*args):
         r = subprocess.run(['git', '-c', 'core.safecrlf=false'] + list(args), cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if r.returncode == 0 and len(args) == 4 and args[:3] == ('reset', '-q', '--hard'):
+            subprocess.run(['git', 'update-ref', 'refs/remotes/origin/main', args[3]], cwd=repo, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return r.returncode, r.stdout.decode('utf-8', 'replace')
 
     def lies(rel):
@@ -96,13 +98,19 @@ def main():
         with open(p, 'a' if anhaengen else 'w', encoding='utf-8', newline='') as f:
             f.write(text)
 
-    def commit(text):
+    def commit(text, gepusht=True):
         git('add', '-A')
-        return git('commit', '-q', '-m', text)
+        rc, out = git('commit', '-q', '-m', text)
+        if gepusht:   # simuliert einen Stand, der bereits auf origin/main liegt (lokal_seit in schutz.py)
+            git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+        return rc, out
 
     def pruefen(*args):
         r = subprocess.run([sys.executable, PRUEFEN] + list(args), cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         return r.returncode, r.stdout.decode('utf-8', 'replace')
+
+    def reset_basis(ziel_commit):
+        git('reset', '-q', '--hard', ziel_commit)
 
     def kopf():
         return git('rev-parse', 'HEAD')[1].strip()
@@ -112,8 +120,8 @@ def main():
 
     try:
         subprocess.run(['git', 'clone', '-q', '--no-hardlinks', ROOT, repo], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-        git('config', 'user.name', 'Test')
-        git('config', 'user.email', 'test@example.org')
+        git('config', 'user.name', 'Vorbereitung')
+        git('config', 'user.email', 'vorbereitung@example.org')
         git('config', 'unterricht.werkzeug', 'ja')   # der Test ändert Werkzeug: wie am Rechner von Werkzeug-Verantwortlichen
         arbeitsstand(repo)
         # Ausgangslage unabhängig von der Schule: Schutz mit Teams und Testteams in schutz.txt (die öffentliche Fassung
@@ -129,11 +137,16 @@ def main():
                            cwd=repo, env=env, check=True)
         if not re.search(r'(?m)^(Klasse|Fach) \|', lies(p_schutz)):
             schreibe(p_schutz, lies(p_schutz) + '\nKlasse | MGF10 | grundstufe\nFach | Eth | ethik\nFach | PuG | pug\n')
+        p_faecher = '.agents/gemeinsam/data/faecher.txt'   # im Spiegel nur Beispielfächer: das Lernfeld der Tests ergänzen
+        if not re.search(r'(?m)^LF1-FT \|[^\r\n]*\bMGF10\b', lies(p_faecher)):
+            schreibe(p_faecher, lies(p_faecher).rstrip('\r\n') + '\nLF1-FT | Lernfeld 1 (Test) | MGF10\n')
         code, aus = commit('Arbeitsstand [intern]')
         pruefe(code == 0 or 'nothing to commit' in aus, 'Ausgangsstand committet', aus)
         code, aus = pruefen('--erneuern', '--intern')
         commit('Handbuch erneuert [intern]')
         pruefe(code == 0, 'Ausgangsstand besteht die Prüfung', aus)
+        git('config', 'user.name', 'Test')
+        git('config', 'user.email', 'test@example.org')
 
         print('Rulesets auf GitHub aus schutz.txt (schutz-github.py)')
         import importlib.util
@@ -169,11 +182,11 @@ def main():
                               {'type': 'max_file_size', 'parameters': {'max_file_size': 5}}]
                and d['bypass_actors'] == [{'actor_id': 1, 'actor_type': 'OrganizationAdmin', 'bypass_mode': 'always'}],
                'Dateigröße: über 5 MB und .h5p/.zip abgewiesen, vorbei nur Owner der Organisation', d)
-        pruefe('ToDo/grundstufe-NOTIZEN.md' in nach['Schutz: grundstufe']['gesperrt']
-               and 'Vorlagen/grundstufe/**/*' in nach['Schutz: grundstufe']['gesperrt']
+        pruefe('Notizen/grundstufe-NOTIZEN.md' in nach['Schutz: grundstufe']['gesperrt']
+               and 'Custom/grundstufe/**/*' in nach['Schutz: grundstufe']['gesperrt']
                and nach['Schutz: Werkzeug in Arbeitsordnern']['gesperrt'] == [
-                   'ToDo/werkzeug-verantwortliche-NOTIZEN.md', 'Vorlagen/*', 'Vorlagen/werkzeug-verantwortliche/**/*'],
-               'Notizbuch und Vorlagen je Team gesperrt, die der Werkzeug-Verantwortlichen als Werkzeug',
+                   'Custom/*', 'Custom/werkzeug-verantwortliche/**/*', 'Notizen/werkzeug-verantwortliche-NOTIZEN.md'],
+               'Notizbuch und Custom-Bereich je Team gesperrt, die der Werkzeug-Verantwortlichen als Werkzeug',
                nach['Schutz: Werkzeug in Arbeitsordnern']['gesperrt'])
         pruefe(all({'.agents/handbuch/fragen.txt', 'Unterricht/Offen/**/*', 'Unterricht/**/Vorschau.html'} <= set(r['ausnahmen'])
                    for r in soll if 'file_path_restriction' in r['regeln']), 'Frei-Muster sind in jedem Pfad-Ruleset ausgenommen')
@@ -208,17 +221,17 @@ def main():
             for pfad in ('AGENTS.md', 'agents.md', 'CLAUDE.md', '.agents/skills/x/SKILL.md', '.claude/skills/x/SKILL.md', '.claude/a/.b/c', '.gemini/settings.json', '.agents/handbuch/fragen.txt',
                          '.agents/handbuch/neuigkeiten.txt', '.github/workflows/a.yml', '.gitignore', 'README.md',
                          'Neu-ganz-oben.txt', 'Neuer-Ordner/a/b.txt', '.vscode/settings.json', 'Ressourcen/a/b.pdf', 'ressourcen/x.pdf',
-                         'ToDo/Alle-NOTIZEN.md', 'ToDo/grundstufe-NOTIZEN.md', 'todo/PuG-notizen.md', 'ToDo/Ordner/x.md',
-                         'ToDo/werkzeug-verantwortliche-NOTIZEN.md', 'ToDo/grundstufe-NOTIZEN.md.txt', 'Unterricht/x.txt',
-                         'Vorlagen/LIESMICH.md', 'Vorlagen/grundstufe/Probe.html', 'vorlagen/PuG/bilder/a.png',
-                         'Vorlagen/werkzeug-verantwortliche/x.html', 'Unterricht/MGF10/LF1/t/index.html', 'Unterricht/MGF10/Kurs.md',
+                         'Notizen/Alle-NOTIZEN.md', 'Notizen/grundstufe-NOTIZEN.md', 'notizen/PuG-notizen.md', 'Notizen/Ordner/x.md',
+                         'Notizen/werkzeug-verantwortliche-NOTIZEN.md', 'Notizen/grundstufe-NOTIZEN.md.txt', 'Unterricht/x.txt',
+                         'Custom/LIESMICH.md', 'Custom/grundstufe/vorlagen/Probe.html', 'custom/PuG/regeln/a.md',
+                         'Custom/werkzeug-verantwortliche/x.html', 'Unterricht/MGF10/LF1-FT/t/index.html', 'Unterricht/MGF10/Kurs.md',
                          'Unterricht/MGF10/Eth/t/index.html', 'Unterricht/MGF10/Eth', 'Unterricht/mgf10/eth/t/x.html',
                          'Unterricht/ALLE10/PuG/t/index.html', 'Unterricht/ALLE10/LF/t/index.html', 'Unterricht/ALLE10/Eth/x',
-                         'Unterricht/Offen/x/y.html', 'Unterricht/MGF10/LF1/t/Vorschau.html', 'Unterricht/BFS10/BerHan/a/b.html',
-                         'Unterricht/BFS10/Werken/a/b.html', 'Unterricht/BFS11/LF2/a.html', 'Unterricht/MGF10/.gitkeep',
-                         'Unterricht/MGF10/LF2/.gitkeep', 'Unterricht/MGF10/LF1/BW1/Thema/.gitkeep',
-                         '.agents/gemeinsam/templates/kern/Fachunterricht.head.css', 'Vorlagen/grundstufe/kern/Name.stil.css',
-                         'Unterricht/MGF10/LF1/BW1/Thema/bilder/bild-01.png', 'Unterricht/ALLE10/PuG/BW1/Thema/bilder/b.jpg'):
+                         'Unterricht/Offen/x/y.html', 'Unterricht/MGF10/LF1-FT/t/Vorschau.html', 'Unterricht/BFS10/BerHan/a/b.html',
+                         'Unterricht/BFS10/Werken/a/b.html', 'Unterricht/BFS11/LF5-FT/a.html', 'Unterricht/MGF10/.gitkeep',
+                         'Unterricht/MGF10/LF2-FT/.gitkeep', 'Unterricht/MGF10/LF1-FT/BW1/Thema/.gitkeep',
+                         '.agents/gemeinsam/templates/kern/Fachunterricht.head.css', 'Custom/grundstufe/vorlagen/kern/Name.stil.css',
+                         'Unterricht/MGF10/LF1-FT/BW1/Thema/bilder/bild-01.png', 'Unterricht/ALLE10/PuG/BW1/Thema/bilder/b.jpg'):
                 wie = pfad if pfad != 'agents.md' else 'AGENTS.md'   # Regeln.ist_werkzeug unterscheidet Groß/Klein, GitHub nicht
                 erwartet = (['Werkzeug'] if rg.ist_werkzeug(wie) else []) + ([rg.team(pfad)] if rg.team(pfad) else [])
                 if gesperrt_fuer(pfad, liste) != sorted(erwartet):
@@ -228,8 +241,8 @@ def main():
         # Kern und Bilder: Der Kern der Vorlagen ist Werkzeug, der Kern einer Team-Vorlage gehört dem Team, bilder/ dem Themenordner
         kern_falsch = []
         for pfad, werkzeug, team in (('.agents/gemeinsam/templates/kern/Fachunterricht.head.css', True, None),
-                                     ('Vorlagen/grundstufe/kern/Name.stil.css', False, 'grundstufe'),
-                                     ('Unterricht/MGF10/LF1/BW1/Thema/bilder/bild-01.png', False, 'grundstufe'),
+                                     ('Custom/grundstufe/vorlagen/kern/Name.stil.css', False, 'grundstufe'),
+                                     ('Unterricht/MGF10/LF1-FT/BW1/Thema/bilder/bild-01.png', False, 'grundstufe'),
                                      ('Unterricht/ALLE10/PuG/BW1/Thema/bilder/b.jpg', False, 'pug')):
             if echt.ist_werkzeug(pfad) != werkzeug or (echt.team(pfad) or None) != team:
                 kern_falsch.append('%s: Werkzeug %s, Team %s' % (pfad, echt.ist_werkzeug(pfad), echt.team(pfad)))
@@ -359,13 +372,29 @@ def main():
         schreibe('.agents/gemeinsam/data/berufe.txt', 'Testberuf\n', True)
         code, aus = pruefen('--intern')
         pruefe(code == 0, 'fortgeschriebene Listen (berufe.txt) bleiben erlaubt', aus)
-        schreibe('ToDo/Notiz-Test/Material.md', 'x')
-        schreibe('ToDo/Notiz-Test.txt', 'x')
+        berufe_alt = lies('.agents/gemeinsam/data/berufe.txt')
+        erste_zeile = next(z for z in berufe_alt.splitlines() if z.strip() and not z.startswith('#'))
+        schreibe('.agents/gemeinsam/data/berufe.txt', re.sub(r'(?m)^' + re.escape(erste_zeile) + r'\r?\n', '', berufe_alt, count=1))
+        code, aus = pruefen('--intern')
+        pruefe(code == 1 and 'Bestehende Zeilen geändert oder gelöscht' in aus,
+               'Frei-Liste (berufe.txt): bestehende Zeile ohne Werkzeugrecht löschen ist ein Fehler', aus)
+        git('checkout', '--', '.agents/gemeinsam/data/berufe.txt')
+
+        # Lokal bereits committete, noch nicht gepushte Änderung (origin/main..HEAD) wird vor dem Push mitgeprüft
+        vor_lokal = kopf()
+        aendere_skill(55)
+        commit('Lokal verboten [intern]', gepusht=False)
+        code, aus = pruefen('--intern')
+        pruefe(code == 1 and 'ändern nur Werkzeug-Verantwortliche' in aus and 'arbeitsblatt/SKILL.md' in aus,
+               'bereits lokal committete Werkzeugänderung (origin/main..HEAD) wird vor dem Push gemeldet', aus)
+        reset_basis(vor_lokal)
+        schreibe('Notizen/Notiz-Test/Material.md', 'x')
+        schreibe('Notizen/Notiz-Test.txt', 'x')
         code, aus = pruefen('--intern')
         pruefe(code == 1 and 'Notizschutz' in aus and 'liegen nur Notizbücher' in aus and 'Notiz-Test/Material.md' in aus
-               and 'Notiz-Test.txt' in aus, 'andere Datei oder Ordner in ToDo/ ohne Werkzeugrecht: Fehler', aus)
-        shutil.rmtree(os.path.join(repo, 'ToDo', 'Notiz-Test'))
-        os.remove(os.path.join(repo, 'ToDo', 'Notiz-Test.txt'))
+               and 'Notiz-Test.txt' in aus, 'andere Datei oder Ordner in Notizen/ ohne Werkzeugrecht: Fehler', aus)
+        shutil.rmtree(os.path.join(repo, 'Notizen', 'Notiz-Test'))
+        os.remove(os.path.join(repo, 'Notizen', 'Notiz-Test.txt'))
         git('checkout', '--', '.agents/gemeinsam/data/berufe.txt')
         schreibe('Neu-ganz-oben.txt', 'x')
         schreibe('Neuer-Ordner/x.txt', 'x')
@@ -479,7 +508,7 @@ def main():
         del env['UNTERRICHT_PUSHES']
         env['GITHUB_ACTOR'] = 'metaller'
         git('reset', '-q', '--hard', basis)
-        schreibe('Unterricht/MGF10/LF1/BW1/Test-Schutz/Fragen-Schutz.xml', xml)
+        schreibe('Unterricht/MGF10/LF1-FT/BW1/Test-Schutz/Fragen-Schutz.xml', xml)
         commit('Lernfeld der eigenen Abteilung [intern]')
         code, aus = pruefen('--seit', basis)
         pruefe(code == 0, 'Lernfeld in der Klasse der eigenen Abteilung: besteht', aus)
@@ -488,12 +517,27 @@ def main():
         code, aus = pruefen('--seit', basis)
         pruefe(code == 1 and 'Teams "pug"' in aus and 'Teams "grundstufe"' not in aus, 'Fach mit Fachbereich in der eigenen Klasse: Fachbereich gewinnt, Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Unterricht/ALLE10/Eth/BW7/Test-Schutz/Vorschau.html', '<html></html>')
-        schreibe('ToDo/grundstufe-NOTIZEN.md', '# Notizbuch grundstufe\n\n## Eingang (unsortiert)\n- [ ] Ohne Form.\n')
-        commit('Vorschau und Notiz [intern]')
-        code, aus = pruefen('--seit', basis)
-        pruefe(code == 0, 'Vorschau (schreibt GitHub) und neues Notizbuch des eigenen Teams: besteht', aus)
-        git('reset', '-q', '--hard', basis)
+        git('update-ref', 'refs/remotes/origin/main', basis)
+        # Vorschau.html: Bot-Commit nach Fragen-XML bleibt frei, menschliche Änderung in fremdem Fach ist gesperrt
+        schreibe('Unterricht/ALLE10/Eth/BW7/Test-Schutz/Fragen-Schutz.xml', xml)
+        commit('Fragen von Ethik [intern]')
+        eth_xml_basis = kopf()
+        pruefen('--erneuern', '--intern')
+        git('config', 'user.name', 'github-actions[bot]')
+        git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com')
+        commit('Automatisch: Handbuch und Vorschau erneuert [intern]')
+        git('config', 'user.name', 'Test')
+        git('config', 'user.email', 'test@example.org')
+        schreibe('Notizen/grundstufe-NOTIZEN.md', '# Notizbuch grundstufe\n\n## Eingang (unsortiert)\n- [ ] Ohne Form.\n')
+        commit('Notiz nach Bot-Vorschau [intern]')
+        code, aus = pruefen('--seit', eth_xml_basis)
+        pruefe(code == 0, 'Vorschau vom Bot (github-actions[bot]) und neues Notizbuch des eigenen Teams: besteht', aus)
+        schreibe('Unterricht/ALLE10/Eth/BW7/Test-Schutz/Vorschau.html', '<html><body>Manipuliert</body></html>')
+        commit('Vorschau von Fremden geändert [intern]')
+        code, aus = pruefen('--seit', eth_xml_basis)
+        pruefe(code == 1 and 'Teams "ethik"' in aus and 'weicht von' in aus,
+               'menschliche Änderung an fremder Vorschau.html: Abteilungsschutz- und Inhaltsfehler', aus)
+        reset_basis(basis)
         schreibe('Unterricht/ALLE10/Eth/BW7/Test-Schutz/Fragen-Schutz.xml', xml)
         commit('Ethik vom Team [intern]')
         env['GITHUB_ACTOR'] = 'ethikerin'
@@ -526,6 +570,54 @@ def main():
         code, aus = pruefen('--rechte')
         pruefe(code == 0 and 'Teams: unbekannt' in aus and 'Teams: keine' not in aus,
                'GitHub liefert keine Teams: --rechte meldet Teams unbekannt', aus)
+        # Mit read:org, aber Person ist in KEINEM Team der Organisation -> harter Fehler vor dem Commit!
+        env['SCHUTZ_SCOPES_TEST'] = 'repo, read:org'
+        code, aus = pruefen('--intern')
+        pruefe(code == 1 and 'in keinem Team der Organisation' in aus and 'Teams "ethik"' in aus,
+               'Mit read:org in keinem Team: harter Fehler vor dem Commit statt stiller Warnung', aus)
+        code, aus = pruefen('--rechte')
+        pruefe(code == 0 and 'Teams: keine' in aus, 'Mit read:org in keinem Team: --rechte meldet Teams: keine', aus)
+        del env['SCHUTZ_SCOPES_TEST']
+
+        # Governance für schutz.txt: ohne Repo-Admin Fehler, mit Repo-Admin Erinnerung an schutz-github.py --anwenden
+        env['UNTERRICHT_ICH'] = 'chefin'
+        schreibe('.agents/gemeinsam/data/schutz.txt', lies('.agents/gemeinsam/data/schutz.txt') + '# Kommentar\n')
+        env['SCHUTZ_ADMIN_TEST'] = 'nein'
+        code, aus = pruefen('--intern')
+        pruefe(code == 1 and 'kein Admin-Recht am Repo' in aus,
+               'schutz.txt ohne Repo-Admin geändert: Fehler vor dem Commit', aus)
+        env['SCHUTZ_ADMIN_TEST'] = 'ja'
+        code, aus = pruefen('--intern')
+        pruefe(code == 0 and 'schutz-github.py --anwenden' in aus,
+               'schutz.txt mit Repo-Admin geändert: besteht mit Erinnerung an --anwenden', aus)
+        del env['SCHUTZ_ADMIN_TEST']
+        git('checkout', '--', '.agents/gemeinsam/data/schutz.txt')
+
+        # Notfall-Rettung (pruefen.py --retten) und Diagnose (pruefen.py --einrichtung)
+        vor_rettung = kopf()
+        origin_alt = git('remote', 'get-url', 'origin')[1].strip()
+        origin_rettung = os.path.join(tmp, 'origin-rettung.git')
+        subprocess.run(['git', 'clone', '-q', '--bare', repo, origin_rettung], env=env, check=True)
+        git('remote', 'set-url', 'origin', origin_rettung)
+        git('fetch', '-q', 'origin', 'main')
+        os.remove(os.path.join(repo, ethik))
+        env['UNTERRICHT_ICH'] = 'ethikerin'
+        schreibe(ethik, xml)   # erlaubt (eigenes Team ethik)
+        aendere_skill(77)      # gesperrt (Werkzeug)
+        commit('Gemischter Fehl-Commit [intern]', gepusht=False)   # origin/main bleibt auf vor_rettung
+        code, aus = pruefen('--retten')
+        git('remote', 'set-url', 'origin', origin_alt)
+        shutil.rmtree(origin_rettung, ignore_errors=True)
+        pruefe(code == 0 and 'Rettung abgeschlossen' in aus and os.path.isfile(os.path.join(repo, ethik))
+               and 'Test 77' not in lies('.agents/skills/baue-arbeitsblatt/SKILL.md') and kopf() == vor_rettung,
+               '--retten: setzt main auf origin/main zurück, behält eigene Datei und parkt gesperrtes Werkzeug in tmp/rettung-*', aus)
+        for r_ordner in os.listdir(os.path.join(repo, 'tmp')):
+            if r_ordner.startswith('rettung-'):
+                shutil.rmtree(os.path.join(repo, 'tmp', r_ordner), ignore_errors=True)
+        os.remove(os.path.join(repo, ethik))
+        code, aus = pruefen('--einrichtung')
+        pruefe(code == 0 and '[OK]' in aus and 'GitHub & Teams' in aus, '--einrichtung: meldet eingerichteten Stand als OK', aus)
+        schreibe(ethik, xml)
         env['UNTERRICHT_ICH'] = '-'
         commit('Ethik früher [intern]')
         schreibe(ethik, xml.replace('<quiz>', '<quiz><!-- später -->'))
@@ -580,7 +672,7 @@ def main():
 
         print('Notizschutz: Im gemeinsamen Notizbuch prüft die Prüfung, was sich geändert hat')
         env['UNTERRICHT_TEAMS_TEST'] = teams
-        notizen = 'ToDo/Alle-NOTIZEN.md'
+        notizen = 'Notizen/Alle-NOTIZEN.md'
         fremd = '- [ ] **Fremd (2026-11-01, Ersteller: Autor B):** Text.\n  - Unterpunkt.\n'
         eigen = '- [ ] **Eigen (2026-11-14, Ersteller: Autorin A, @autorin):** Text.\n'
         erledigt = '## Erledigt\n- [x] 2026-11-01 Alt.\n'
@@ -594,10 +686,10 @@ def main():
         git('config', 'user.name', 'Autorin A')
         basis = kopf()
 
-        def lauf(text, als='Autorin'):
+        def lauf(text, als='Autorin', extra=()):
             commit(text + ' [intern]')
             env['GITHUB_ACTOR'] = als
-            return pruefen('--seit', basis)
+            return pruefen('--seit', basis, *extra)
 
         zettel(fremd + eigen)
         code, aus = lauf('Eintrag im Eingang')
@@ -642,8 +734,8 @@ def main():
         pruefe(code == 1 and 'Fremde Einträge' in aus and 'nichts zugestellt' in aus and 'autorin' in aus,
                'fremden Eintrag löschen: Fehler, es wird nichts zugestellt', aus)
         code, aus = pruefen('--seit', basis, '--zurueckhalten', zurueck)
-        pruefe(code == 0 and zurueckgehalten() == ['ToDo/Alle-NOTIZEN.md'] and 'Fremde Einträge' in aus,
-               'mit --zurueckhalten: Notizschutz hält nur ToDo/ an (Lauf wird trotzdem rot)', aus)
+        pruefe(code == 0 and zurueckgehalten() == ['Notizen/Alle-NOTIZEN.md'] and 'Fremde Einträge' in aus,
+               'mit --zurueckhalten: Notizschutz hält nur Notizen/ an (Lauf wird trotzdem rot)', aus)
         git('reset', '-q', '--hard', basis)
         zettel(fremd.replace('- [ ]', '- [x]') + eigen)
         code, aus = lauf('Fremden abhaken')
@@ -658,78 +750,173 @@ def main():
         code, aus = lauf('Kopf geändert')
         pruefe(code == 1 and 'außerhalb der Einträge' in aus, 'Text außerhalb der Einträge ändern: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('ToDo/Test-Thema/Uebergabe.md', '# Übergabe\n\nErsteller: Autorin A, @autorin\n')
+        schreibe('Notizen/Test-Thema/Uebergabe.md', '# Übergabe\n\nErsteller: Autorin A, @autorin\n')
         code, aus = lauf('Themenordner')
-        pruefe(code == 1 and 'liegen nur Notizbücher' in aus and 'ToDo/Test-Thema/Uebergabe.md' in aus,
-               'Themenordner in ToDo/: Fehler (gibt es nicht mehr)', aus)
+        pruefe(code == 1 and 'liegen nur Notizbücher' in aus and 'Notizen/Test-Thema/Uebergabe.md' in aus,
+               'Themenordner in Notizen/: Fehler (gibt es nicht mehr)', aus)
         git('reset', '-q', '--hard', basis)
+        git('update-ref', 'refs/remotes/origin/main', basis)
+        # Notizschutz je Push: Sortierung durch Werkzeug-Verantwortliche blockiert nachfolgende Lehrkraft nicht
+        zettel('', thema='- [ ] **Fremd (2026-11-01, Ersteller: Autor B):** Text.\n  - Unterpunkt.\n'
+               '- [ ] **Fremd im Thema (2026-11-01, Ersteller: Autor B):** Text.\n')
+        commit('Sortiert von Chefin [intern]')
+        sortiert_push = kopf()
+        schreibe(notizen, lies(notizen).replace('## Eingang (unsortiert)\n', '## Eingang (unsortiert)\n' + eigen))
+        commit('Neuer Eintrag nach Sortierung [intern]')
+        env['UNTERRICHT_PUSHES'] = '%s:chefin' % sortiert_push
+        env['GITHUB_ACTOR'] = 'autorin'
+        code, aus = pruefen('--seit', basis)
+        pruefe(code == 0, 'Notizschutz je Push: Sortierung durch Chefin blockiert nachfolgenden Eintrag von Autorin nicht', aus)
+        # Zwei Nicht-Admins im selben Fenster dürfen ihre Einträge gegenseitig nicht löschen
+        reset_basis(basis)
+        zettel(fremd + eigen)
+        commit('Eintrag von Autorin [intern]')
+        autorin_push = kopf()
+        zettel(fremd)   # Politiker löscht den Eintrag von Autorin
+        commit('Politiker löscht Autorin [intern]')
+        env['UNTERRICHT_PUSHES'] = '%s:autorin' % autorin_push
+        env['GITHUB_ACTOR'] = 'politiker'
+        code, aus = pruefen('--seit', basis)
+        pruefe(code == 1 and 'Fremde Einträge' in aus and 'politiker' in aus,
+               'Notizschutz je Push: zweiter Nicht-Admin kann Eintrag des ersten nicht löschen', aus)
+        del env['UNTERRICHT_PUSHES']
+        reset_basis(basis)
 
         print('Notizbücher der Teams: schreiben nur das Team und Werkzeug-Verantwortliche')
         buch = '# Notizbuch pug\n\n## Eingang (unsortiert)\n- [ ] **Neu (2026-11-16, Ersteller: Politiker P, @politiker):** Text.\n\n## Erledigt\n'
-        schreibe('ToDo/pug-NOTIZEN.md', buch)
+        schreibe('Notizen/pug-NOTIZEN.md', buch)
         code, aus = lauf('Notizbuch vom Team', als='politiker')
         pruefe(code == 0, 'Notizbuch des eigenen Teams anlegen: besteht', aus)
         basis = kopf()
-        schreibe('ToDo/pug-NOTIZEN.md', '# Notizbuch pug\n\nUmsortiert.\n\n## Thema\n- [x] Alles anders.\n')
+        schreibe('Notizen/pug-NOTIZEN.md', '# Notizbuch pug\n\nUmsortiert.\n\n## Thema\n- [x] Alles anders.\n')
         code, aus = lauf('Notizbuch vom Team frei geändert', als='beides')
         pruefe(code == 0, 'im Notizbuch des eigenen Teams ist alles erlaubt (auch fremde Einträge, Sortieren)', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('ToDo/pug-NOTIZEN.md', buch + '- [ ] Fremd.\n')
+        schreibe('Notizen/pug-NOTIZEN.md', buch + '- [ ] Fremd.\n')
         code, aus = lauf('Fremdes Notizbuch', als='Metaller')
         pruefe(code == 1 and 'Notizbuch des Teams "pug"' in aus and 'metaller' in aus and 'nichts zugestellt' in aus,
                'Notizbuch eines fremden Teams ändern: Fehler, Team genannt', aus)
         code, aus = pruefen('--seit', basis, '--zurueckhalten', zurueck)
-        pruefe(code == 0 and zurueckgehalten() == ['ToDo/pug-NOTIZEN.md'], 'mit --zurueckhalten: nur das Notizbuch wird angehalten', aus)
+        pruefe(code == 0 and zurueckgehalten() == ['Notizen/pug-NOTIZEN.md'], 'mit --zurueckhalten: nur das Notizbuch wird angehalten', aus)
         env['GITHUB_TRIGGERING_ACTOR'] = 'politiker'
         code, aus = pruefen('--seit', basis)
         pruefe(code == 0, 'Mitglied des Teams wiederholt den Lauf: besteht', aus)
         del env['GITHUB_TRIGGERING_ACTOR']
         git('reset', '-q', '--hard', basis)
 
-        print('Vorlagen der Teams: Vorlagen/<team>/ ändert nur das Team')
-        schreibe('Vorlagen/pug/Bild.txt', 'x')
-        code, aus = lauf('Vorlagen vom Team', als='politiker')
-        pruefe(code == 0, 'Datei im Vorlagen-Ordner des eigenen Teams: besteht', aus)
+        print('Abteilungs-Baukasten Custom/<team>/ (Vorlagen, Regeln, Skills): ändert nur das Team')
+        schreibe('Custom/pug/regeln/Probe.md', '# Probe\nNur ein kurzer Hinweis für Lernende.\n')
+        code, aus = lauf('Regel vom Team', als='politiker')
+        pruefe(code == 0, 'Regeldatei im Custom-Ordner des eigenen Teams: besteht', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Vorlagen/pug/Bild.txt', 'x')
-        code, aus = lauf('Fremde Vorlagen', als='Metaller')
-        pruefe(code == 1 and 'Vorlagen des Teams "pug"' in aus and 'metaller' in aus, 'Vorlagen eines fremden Teams ändern: Fehler', aus)
+        schreibe('Custom/pug/regeln/Probe.md', '# Probe\nText.\n')
+        code, aus = lauf('Fremde Regel', als='Metaller')
+        pruefe(code == 1 and 'Regeln des Teams "pug"' in aus and 'metaller' in aus, 'Custom-Regel eines fremden Teams ändern: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Vorlagen/Neu.md', 'x')
-        code, aus = lauf('Datei direkt in Vorlagen', als='politiker')
-        pruefe(code == 1 and 'Werkzeug geändert' in aus and 'Vorlagen/Neu.md' in aus, 'Datei direkt in Vorlagen/: Werkzeug, Fehler', aus)
+        schreibe('Custom/Neu.md', 'x')
+        code, aus = lauf('Datei direkt in Custom', als='politiker')
+        pruefe(code == 1 and 'Werkzeug geändert' in aus and 'Custom/Neu.md' in aus, 'Datei direkt in Custom/: Werkzeug, Fehler', aus)
+        git('reset', '-q', '--hard', basis)
+        schreibe('Custom/pug/lose.txt', 'x')
+        code, aus = lauf('Lose Datei im Team-Ordner', als='politiker')
+        pruefe(code == 1 and 'Dateien direkt in Custom/<Team>/' in aus, 'Datei direkt in Custom/<Team>/: Fehler', aus)
         git('reset', '-q', '--hard', basis)
         frei = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="vorlage-art" content="frei">\n'
                 '<meta name="vorlage" content="pug/Frei.html">\n<meta name="loesung-hash" content="">\n<title>Frei</title>\n'
                 '</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n')
-        schreibe('Vorlagen/pug/Frei.html', frei)
+        schreibe('Custom/pug/vorlagen/Frei.html', frei)
         code, aus = lauf('Freie Vorlage', als='politiker')
         pruefe(code == 0, 'freie Vorlage vom eigenen Team, ohne Freigabe: besteht', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Vorlagen/pug/Frei.html', frei.replace('pug/Frei.html', 'pug/Andere.html'))
+        schreibe('Custom/pug/vorlagen/Frei.html', frei.replace('pug/Frei.html', 'pug/Andere.html'))
         code, aus = lauf('Freie Vorlage mit falschem Namen', als='politiker')
         pruefe(code == 1 and 'nennt eine andere Datei' in aus, 'freie Vorlage, die sich anders nennt: Fehler', aus)
         git('reset', '-q', '--hard', basis)
         kern = lies('.agents/gemeinsam/templates/Fachunterricht.html')
-        schreibe('Vorlagen/pug/Layout.html', kern)
+        schreibe('Custom/pug/vorlagen/Layout.html', kern)
         code, aus = lauf('Layout-Vorlage', als='politiker')
         pruefe(code == 0, 'Layout-Vorlage mit den Blöcken aus Fachunterricht.html: besteht', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Vorlagen/pug/Layout.html', kern.replace('function printBlank', 'function printBlank2'))
+        schreibe('Custom/pug/vorlagen/Layout.html', kern.replace('function printBlank', 'function printBlank2'))
         code, aus = lauf('Layout-Vorlage mit geändertem Kern', als='politiker')
         pruefe(code == 1 and 'nicht aktuell' in aus, 'Layout-Vorlage mit verändertem Kern: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Vorlagen/pug/Layout.html', kern.replace('</body>', '<script>var x = 1;</script>\n</body>'))
+        schreibe('Custom/pug/vorlagen/Layout.html', kern.replace('</body>', '<script>var x = 1;</script>\n</body>'))
         code, aus = lauf('Layout-Vorlage mit Script außerhalb', als='politiker')
         pruefe(code == 1 and 'außerhalb der markierten Blöcke' in aus, 'eigenes Script ohne Markierung: Fehler', aus)
         git('reset', '-q', '--hard', basis)
+        schreibe('Custom/pug/vorlagen/kern/Layout.stil.css', 'body { color: red; }\n')
+        code, aus = lauf('Manuelle Kern-Datei ohne Vorlage', als='politiker')
+        pruefe(code == 1 and 'Kern-Datei' in aus, 'direkte Änderung in vorlagen/kern/ ohne .agents/-Änderung: Fehler', aus)
+        git('reset', '-q', '--hard', basis)
 
-        schreibe('ToDo/gibtsnicht-NOTIZEN.md', buch)
+        skill_ok = ('---\nname: baue-e-learning\nerweitert: baue-e-learning\n'
+                    'description: PuG-Zusatzregeln für E-Learnings mit Handlungssituation und Streitfrage.\n---\n\n# PuG-Erweiterung\n')
+        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok)
+        skill_var = ('---\nname: streitgespraech\nerweitert: baue-e-learning\n'
+                     'description: PuG-Spezialvariante für Streitgespräche mit Rollentausch.\n---\n\n# Streitgespräch\n')
+        schreibe('Custom/pug/skills/streitgespraech/SKILL.md', skill_var)
+        code, aus = lauf('Custom-Skills vom Team', als='politiker', extra=('--erneuern',))
+        hb_neu = lies(DATEI)
+        pruefe(code == 0 and 'Skills und Erweiterungen der Abteilungen' in hb_neu
+               and 'pug · /baue-e-learning' in hb_neu and 'pug · streitgespraech (erweitert /baue-e-learning)' in hb_neu,
+               'gültige Team-Skill-Erweiterung + Spezialvariante bestehen und erscheinen im Handbuch', aus)
+        git('reset', '-q', '--hard', basis)
+        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok.replace('erweitert: baue-e-learning\n', ''))
+        code, aus = lauf('Skill ohne erweitert', als='politiker')
+        pruefe(code == 1 and 'Pflichtfeld "erweitert:' in aus, 'Custom-Skill ohne erweitert:: Fehler', aus)
+        git('reset', '-q', '--hard', basis)
+        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok.replace('erweitert: baue-e-learning', 'erweitert: baue-elearning'))
+        code, aus = lauf('Skill mit Tippfehler', als='politiker')
+        pruefe(code == 1 and 'Meintest du "baue-e-learning"?' in aus, 'Custom-Skill mit Tippfehler in erweitert:: Fehler mit Tipp', aus)
+        git('reset', '-q', '--hard', basis)
+        schreibe('Custom/pug/skills/notizen/SKILL.md', skill_ok.replace('baue-e-learning', 'notizen'))
+        code, aus = lauf('System-Skill erweitern', als='politiker')
+        pruefe(code == 1 and 'System-Skill' in aus, 'System-Skill notizen lässt sich nicht erweitern: Fehler', aus)
+        git('reset', '-q', '--hard', basis)
+        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok)
+        schreibe('Custom/pug/skills/baue-e-learning/scripts/x.py', 'print(1)\n')
+        code, aus = lauf('Verbotenes Skript in Custom', als='politiker')
+        pruefe(code == 1 and 'ausführbare Skripte gehören ins Werkzeug' in aus, 'Python-Skript in Custom/<Team>/skills/: Fehler', aus)
+        git('reset', '-q', '--hard', basis)
+        schreibe('Custom/pug/regeln/lang.md', '\n'.join('Zeile %d' % i for i in range(130)) + '\n')
+        code, aus = lauf('Regel 130 Zeilen', als='politiker')
+        pruefe(code == 0 and 'WARNUNG' in aus and '130 Zeilen' in aus, 'Custom-Regel mit 130 Zeilen: Warnung, besteht', aus)
+        git('reset', '-q', '--hard', basis)
+        schreibe('Custom/pug/regeln/lang.md', '\n'.join('Zeile %d' % i for i in range(205)) + '\n')
+        code, aus = lauf('Regel 205 Zeilen', als='politiker')
+        pruefe(code == 1 and '205 Zeilen' in aus, 'Custom-Regel mit 205 Zeilen: Fehler', aus)
+        git('reset', '-q', '--hard', basis)
+        z_datei = os.path.join(tmp, 'zurueck-custom.txt')
+        schreibe('Custom/pug/skills/kaputt/SKILL.md', '---\nname: kaputt\nerweitert: baue-e-learning\ndescription: TODO [Thema] kaputt\n---\n')
+        code, aus = lauf('Fehlerhafter Custom-Skill isoliert', als='politiker', extra=('--erneuern', '--zurueckhalten', z_datei))
+        z_inhalt = open(z_datei, encoding='utf-8').read() if os.path.isfile(z_datei) else ''
+        pruefe(code == 0 and 'Custom/pug/skills/kaputt/' in z_inhalt and 'pug · kaputt' not in lies(DATEI),
+               'GitHub --zurueckhalten: fehlerhafter Custom-Skill wird isoliert und bricht Handbuch nicht', aus + ' | ' + z_inhalt)
+        git('reset', '-q', '--hard', basis)
+        schreibe('Custom/Ethik/regeln/gross.md', '# Probe\nDie Schüler lesen.\n')
+        code, aus = lauf('Falsche Großschreibung + Sprachfehler in Custom', als='ethikerin')
+        pruefe(code == 1 and 'Custom/ethik/' in aus and 'Schülerinnen und Schüler' in aus,
+               'abweichende Groß-/Kleinschreibung in Custom/ wird abgewiesen und umgeht textregeln() nicht', aus)
+        git('reset', '-q', '--hard', basis)
+        shutil.rmtree(os.path.join(repo, 'Custom', 'Ethik'), ignore_errors=True)
+        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok)
+        schreibe('Custom/pug/skills/baue-e-learning/zusatz.md', '# Zusatz\n')
+        commit('Skill mit Zusatz [intern]')
+        zwischen = kopf()
+        os.remove(os.path.join(repo, 'Custom', 'pug', 'skills', 'baue-e-learning', 'SKILL.md'))
+        commit('Nur SKILL.md gelöscht [intern]')
+        env['GITHUB_ACTOR'] = 'politiker'
+        code, aus = pruefen('--seit', zwischen)
+        pruefe(code == 1 and 'SKILL.md gelöscht' in aus, 'gelöschte SKILL.md bei verbliebener Nebendatei: Fehler', aus)
+        git('reset', '-q', '--hard', basis)
+
+        schreibe('Notizen/gibtsnicht-NOTIZEN.md', buch)
         code, aus = lauf('Notizbuch ohne Team', als='Metaller')
         pruefe(code == 1 and 'nicht lesen' in aus and 'gibtsnicht' in aus, 'Notizbuch für ein Team, das es nicht gibt: Fehler', aus)
         git('reset', '-q', '--hard', basis)
         git('config', 'user.name', 'Test')
-        schreibe('ToDo/werkzeug-verantwortliche-NOTIZEN.md', buch)
+        schreibe('Notizen/werkzeug-verantwortliche-NOTIZEN.md', buch)
         code, aus = lauf('Notizbuch der Werkzeug-Verantwortlichen', als='Andere')
         pruefe(code == 1 and 'Werkzeug geändert' in aus and 'werkzeug-verantwortliche-NOTIZEN.md' in aus,
                'Notizbuch der Werkzeug-Verantwortlichen ändern: Fehler (Werkzeug)', aus)
@@ -767,9 +954,12 @@ def main():
 
         print('Neues Lernpaket')
         zahl = int(re.search(r'<b>(\d+)</b> Lernpakete', lies(DATEI)).group(1))
+        pw_datei = os.path.join(repo, '.agents', 'gemeinsam', 'data', 'solution-password.txt')
+        pw_m = re.search(r'^hash=([0-9a-f]{64})', lies('.agents/gemeinsam/data/solution-password.txt'), re.M) if os.path.isfile(pw_datei) else None
+        pw_hash = pw_m.group(1) if pw_m else 'a' * 64
         seite = ('<html><head>\n<meta name="klasse" content="ALLE10">\n<meta name="fach" content="Eth">\n<meta name="abschnitt" content="BW7">\n'
-                 '<meta name="thema" content="Testpaket">\n<title>Testpaket Zwei</title>\n'
-                 '<!-- VERSIONEN: neueste oben\nV1.2 | 31.12.2099 | Commit folgt | Tippfehler in Aufgabe 3 korrigiert\n-->\n</head></html>\n')
+                 '<meta name="thema" content="Testpaket">\n<meta name="loesung-hash" content="%s">\n<title>Testpaket Zwei</title>\n'
+                 '<!-- VERSIONEN: neueste oben\nV1.2 | 31.12.2099 | Commit folgt | Tippfehler in Aufgabe 3 korrigiert\n-->\n</head></html>\n') % pw_hash
         schreibe('Unterricht/ALLE10/Eth/BW7/Testpaket/index.html', seite)   # Lernpaket = Themenordner, dessen index.html eine Version trägt
         code, aus = pruefen('--erneuern')
         s = lies(DATEI)
@@ -802,6 +992,24 @@ def main():
         commit('Paket geändert, nicht gebaut (von Hand)')
         code, aus = pruefen('--seit', basis)
         pruefe(code == 1 and 'nicht neu gebaut' in aus, 'dasselbe auf GitHub: Fehler, es wird nichts zugestellt', aus)
+        paket_push = kopf()
+        code, aus = pruefen('--seit', basis, '--zurueckhalten', zurueck, '--aktueller-push', '%s..%s' % (basis, paket_push))
+        pruefe(code == 0 and zurueckgehalten() == ['Unterricht/ALLE10/Eth/BW7/Testpaket/'],
+               'mit --zurueckhalten: vergessene Paket-Version hält nur diesen Themenordner an', aus)
+        code, aus = pruefen('--abschluss-zurueckgehalten', zurueck, '--aktueller-push', '%s..%s' % (basis, paket_push))
+        pruefe(code == 1 and 'Zurückgehalten, nicht zugestellt' in aus,
+               'Abschluss-Prüfung für den Verursacher-Push: Lauf endet rot (Exit 1)', aus)
+        schreibe('Ressourcen/Unbeteiligt.txt', 'ok\n')
+        commit('Unbeteiligter Folge-Push [intern]')
+        folge_push = kopf()
+        code, aus = pruefen('--seit', basis, '--zurueckhalten', zurueck, '--aktueller-push', '%s..%s' % (paket_push, folge_push))
+        pruefe(code == 0 and 'Aus früherem Push offen' in aus and zurueckgehalten() == ['Unterricht/ALLE10/Eth/BW7/Testpaket/'],
+               'Folge-Push einer anderen Person: alter Rückhalt erscheint nur als Warnung', aus)
+        code, aus = pruefen('--abschluss-zurueckgehalten', zurueck, '--aktueller-push', '%s..%s' % (paket_push, folge_push))
+        pruefe(code == 0 and 'Offener Rückhalt aus einem früheren Push' in aus,
+               'Abschluss-Prüfung für unbeteiligten Folge-Push: Lauf bleibt grün (Exit 0)', aus)
+        os.remove(os.path.join(repo, 'Ressourcen', 'Unbeteiligt.txt'))
+        commit('Unbeteiligt aufgeräumt [intern]')
         schreibe('Unterricht/ALLE10/Eth/BW7/Testpaket/index.html', seite.replace('</html>', '<p>neu</p></html>').replace(
             'V1.2 | 31.12.2099 | Commit folgt | Tippfehler', 'V1.3 | 31.12.2099 | Commit folgt | Absatz ergänzt\nV1.2 | 31.12.2099 | Commit abc1234 | Tippfehler'))
         code, aus = pruefen('--erneuern')

@@ -41,7 +41,7 @@ Gilt bei Arbeitsweise A und B: Jede Grafik oder Zeichnung aus altem Material (Sc
 - Offensichtliche Fehler (z. B. ein fehlendes Ø) korrigieren und im Bericht melden.
 - Keine Lösung im Bild und nicht im `alt`: Eintragungen aus der Musterlösung entfernen, eine Lösungszeichnung gehört in `details.sol`. Gesuchte Größen bleiben Buchstaben ("a", "x").
 
-**SVG zeichnen** (Vorbild: Aufgaben 1.3 und 4.2 in `Unterricht/MGF10/LF1/BW2/Toleranzen-4-Pruefmasse-berechnen-und-Prueftabelle/index.html`):
+**SVG zeichnen** (Vorbild: Aufgaben 1.3 und 4.2 in `Unterricht/MGF10/LF1-FT/BW2/Toleranzen-4-Pruefmasse-berechnen-und-Prueftabelle/index.html`):
 - Einbetten als `<figure class="fig"><img src="data:image/svg+xml;base64,..." alt="..." style="max-width:420px"></figure>`, nicht als Inline-`<svg>`: So bleibt der Grund auch im Dunkelmodus weiß, und `<pattern>`-Kennungen mehrerer Zeichnungen stören sich nicht.
 - Hat die Seite das CSS dafür noch nicht, kommt es in einen zusätzlichen `<style>` nach dem Vorlagenblock:
   ```css

@@ -1,16 +1,16 @@
 ---
 name: notizen
-description: Pflegt die Notizbücher in ToDo/ (je Team eines, eines für alle), mit Eintragen, Offenes zeigen, Thema nachschlagen, Abhaken, nur so, wie es der Schutz erlaubt. Verwenden bei "notier", "merk dir", "Notizzettel", "Notizbuch", "was ist noch offen", "ToDo" oder einem Thema aus den Notizen.
+description: Pflegt die Notizbücher in Notizen/ (je Team eines, eines für alle), mit Eintragen, Offenes zeigen, Thema nachschlagen, Abhaken, nur so, wie es der Schutz erlaubt. Verwenden bei "notier", "merk dir", "Notizzettel", "Notizbuch", "was ist noch offen", "ToDo" oder einem Thema aus den Notizen.
 ---
 
 # Notizbücher pflegen
 
 ## Die Notizbücher
-Alle liegen direkt in `ToDo/`, sonst liegt dort nichts (keine Ordner, kein Material: das gehört nach `Ressourcen/`).
-- `ToDo/<Teamname>-NOTIZEN.md`: Notizbuch eines Teams (Teamname wie auf GitHub, z. B. `ToDo/pug-NOTIZEN.md`).
+Alle liegen direkt in `Notizen/`, sonst liegt dort nichts (keine Ordner, kein Material: das gehört nach `Ressourcen/`).
+- `Notizen/<Teamname>-NOTIZEN.md`: Notizbuch eines Teams (Teamname wie auf GitHub, z. B. `Notizen/pug-NOTIZEN.md`).
   Schreiben dürfen nur Mitglieder dieses Teams und Werkzeug-Verantwortliche.
-- `ToDo/werkzeug-verantwortliche-NOTIZEN.md`: Notizbuch der Werkzeug-Verantwortlichen.
-- `ToDo/Alle-NOTIZEN.md`: gemeinsames Notizbuch für alle.
+- `Notizen/werkzeug-verantwortliche-NOTIZEN.md`: Notizbuch der Werkzeug-Verantwortlichen.
+- `Notizen/Alle-NOTIZEN.md`: gemeinsames Notizbuch für alle.
 - Lesen dürfen alle alles.
 
 ## Zuerst
@@ -21,9 +21,9 @@ Alle liegen direkt in `ToDo/`, sonst liegt dort nichts (keine Ordner, kein Mater
   GitHub erreichbar ist. `git config unterricht.werkzeug` nie selbst lesen oder setzen.
 - Der Schutz steckt nicht in diesem Skill, sondern in den Rulesets auf GitHub und in `pruefen.py` („Notizbücher“ und
   „Notizschutz“ in `schutz.md`). Dieser Skill schreibt nur so, dass die Prüfung besteht.
-- Notizbücher und `ToDo/` nie löschen.
+- Notizbücher und `Notizen/` nie löschen.
 - Schutz laut Schulprofil: **<!-- AUTO:schutz -->aus<!-- /AUTO:schutz -->**. Bei `aus` (eine Lehrkraft allein, `schutz.md`)
-  gibt es nur `ToDo/Alle-NOTIZEN.md`: ohne Auswahldialog dorthin schreiben, als Ersteller genügt der Name (kein Login
+  gibt es nur `Notizen/Alle-NOTIZEN.md`: ohne Auswahldialog dorthin schreiben, als Ersteller genügt der Name (kein Login
   nötig, kein Notizschutz). Was unten zu Teams und fremden Einträgen steht, entfällt dann.
 
 ## Welches Notizbuch
@@ -34,7 +34,7 @@ Alle liegen direkt in `ToDo/`, sonst liegt dort nichts (keine Ordner, kein Mater
   vier Optionen: die eigenen Team-Notizbücher, die zum Inhalt passen, und „Alle“). Nie raten.
   Fragen und Fehler zum Handbuch („Handbuch-Frage:“, „Handbuch-Fehler:“, Ablauf in `handbuch.md`) gehen immer nach
   `Alle-NOTIZEN.md`, ohne Auswahldialog.
-- **Notizbuch fehlt:** Hat das eigene Team noch keines, anlegen: `ToDo/<Teamname>-NOTIZEN.md` mit der Überschrift
+- **Notizbuch fehlt:** Hat das eigene Team noch keines, anlegen: `Notizen/<Teamname>-NOTIZEN.md` mit der Überschrift
   `# Notizbuch <Teamname>`, der Zeile mit den Markierungen und den Abschnitten „## Eingang (unsortiert)“ und
   „## Erledigt“. Für ein fremdes Team nie eines anlegen.
 
