@@ -2,7 +2,7 @@
 bauen.py - setzt aus einer Quellseite (kleine index.html mit verlinktem Kern) die eine eigenständige Seite zusammen.
 
 Die Quelle liegt in Git und lässt sich per Doppelklick im Projektordner öffnen: Stil und Script der Vorlage stehen
-einmal in einem Ordner kern/ (.agents/gemeinsam/templates/kern/ und Custom/<Teamname>/vorlagen/kern/) und werden mit
+einmal in einem Ordner kern/ (.agents/gemeinsam/templates/kern/ und Anpassungen/<Teamname>/vorlagen/kern/) und werden mit
 relativen Adressen geladen. Nur die gebaute Fassung (Kern eingebettet, Bilder aus bilder/ als data:-Adresse) geht ins
 Lernpaket und zu den Schülerinnen und Schülern. Eine Seite ohne solche Verweise kommt unverändert zurück.
 Die Schrift fürs Technische Zeichnen liegt ebenso einmal in kern/schrift-zeichnen.css (sync-vorlage.py schreibt sie aus
@@ -32,7 +32,7 @@ SKILL = os.path.dirname(HIER)
 ROOT = os.path.dirname(os.path.dirname(SKILL))
 TPL = os.path.join(SKILL, 'templates')
 KERN_TPL = os.path.join(TPL, 'kern')
-CUSTOM = os.path.join(ROOT, 'Custom')
+CUSTOM = os.path.join(ROOT, 'Anpassungen')
 ALLG_NAME = 'Allgemeinbildung.html'
 FACH_NAME = 'Fachunterricht.html'
 
@@ -247,10 +247,10 @@ def _norm(p):
 
 
 def ist_kern_datei(rel):
-    """True für eine Datei in einem Ordner kern/ (.agents/gemeinsam/templates/kern/ oder Custom/<Teamname>/vorlagen/kern/)."""
+    """True für eine Datei in einem Ordner kern/ (.agents/gemeinsam/templates/kern/ oder Anpassungen/<Teamname>/vorlagen/kern/)."""
     t = rel.replace('\\', '/').split('/')
     return (t[:4] == ['.agents', 'gemeinsam', 'templates', 'kern'] and len(t) == 5) or (
-        t[0] == 'Custom' and len(t) == 5 and t[2] == 'vorlagen' and t[3] == 'kern')
+        t[0] == 'Anpassungen' and len(t) == 5 and t[2] == 'vorlagen' and t[3] == 'kern')
 
 
 def kern_verweise(s, seitenordner):

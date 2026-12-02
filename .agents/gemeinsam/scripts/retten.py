@@ -85,7 +85,7 @@ def _status_pfade(root):
 
 def _sperrgrund(pruefen_mod, schutz_mod, regeln, recht, meine, ich, rel, voll):
     """Grund, warum rel nicht zurück in den Arbeitsbaum darf, oder '' wenn erlaubt."""
-    # 1. Dateigröße und verbotene Endungen (Ruleset "Schutz: Dateigröße" und Ressourcen-Grenzen)
+    # 1. Dateigröße und verbotene Endungen (Ruleset "Schutz: Dateigröße" und Grenzen für quellen/ und Anpassungen/)
     alt_root = pruefen_mod.ROOT
     try:
         pruefen_mod.ROOT = os.path.dirname(os.path.abspath(os.path.join(voll, *(['..'] * len(rel.split('/'))))))

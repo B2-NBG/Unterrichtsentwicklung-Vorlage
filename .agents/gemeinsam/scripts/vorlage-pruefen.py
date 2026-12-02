@@ -1,11 +1,11 @@
 """
-vorlage-pruefen.py - prüft die Vorlagen der Teams in Custom/<team>/vorlagen/<Name>.html.
+vorlage-pruefen.py - prüft die Vorlagen der Teams in Anpassungen/<team>/vorlagen/<Name>.html.
 
 Aufruf (im Projektordner, am Mac python3 statt python):
   python .agents/gemeinsam/scripts/vorlage-pruefen.py                    alle Vorlagen der Teams
-  python .agents/gemeinsam/scripts/vorlage-pruefen.py Custom/<Teamname>/vorlagen/Name.html [weitere]
+  python .agents/gemeinsam/scripts/vorlage-pruefen.py Anpassungen/<Teamname>/vorlagen/Name.html [weitere]
 
-Zwei Arten (Regeln: seite.md, Anleitung: Custom/README.md):
+Zwei Arten (Regeln: seite.md, Anleitung: Anpassungen/README.md):
   Layout-Vorlage (Normalfall): eigenes Aussehen, gemeinsamer Kern. Geprüft wird: Anfang <!doctype html>, Ende </html>,
     TEMPLATE-Kommentar am Anfang (beschreibt die Bausteine), die vier markierten Blöcke aus Fachunterricht.html
     (head, tools, modals, scripts) sind da und aktuell (sonst: sync-vorlage.py --vorlagen), eigener Stil und eigenes
@@ -45,7 +45,7 @@ def extern(s):
 
 
 def pruefe(pfad):
-    """(Fehler, Hinweise) für eine Vorlage Custom/<team>/vorlagen/<Name>.html."""
+    """(Fehler, Hinweise) für eine Vorlage Anpassungen/<team>/vorlagen/<Name>.html."""
     fehler, hinweise = [], []
     s, _ = sync.lesen(pfad)
     k = sync.kennung(pfad)
@@ -97,7 +97,7 @@ def main(argv=None):
     profil.utf8_ausgabe()
     pfade = [os.path.abspath(p) for p in (sys.argv[1:] if argv is None else argv)] or [p for _, p, _, _, _ in sync.team_vorlagen()]
     if not pfade:
-        print('Keine Vorlagen der Teams in Custom/<team>/vorlagen/.')
+        print('Keine Vorlagen der Teams in Anpassungen/<team>/vorlagen/.')
         return 0
     gesamt = 0
     for p in pfade:

@@ -34,4 +34,4 @@ Regeln:
   - gebaute Papierfassungen
   - Abweichungen vom Text der Quelle mit Grund
   - offene Punkte
-- **Rückmeldung an den Ersteller:** Alle Verbesserungen und Abweichungen sammeln, je Punkt *Quelle, Kapitel, was, warum*. Wohin sie kommen, sagt die Fachregel; in die Quelle selbst wird nichts geschrieben.
+- **Rückmeldung an den Ersteller:** Alle Verbesserungen und Abweichungen sammeln, je Punkt *Quelle, Kapitel, was, warum*. Wohin sie kommen, sagt die Fachregel (sagt sie nichts: in den Bericht an die Lehrkraft); in die Quelle selbst wird nichts geschrieben.

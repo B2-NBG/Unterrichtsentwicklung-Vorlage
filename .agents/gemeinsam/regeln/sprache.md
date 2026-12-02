@@ -1,7 +1,7 @@
 # Sprachsensibel schreiben
 
-Gilt für jeden Text, den Schülerinnen und Schüler lesen: Aufgaben, Infotexte, Merksätze, Lösungsvorschläge,
-Rückmeldungen, Testfragen. Nicht für Dokumente nur für die Lehrkraft (Unterrichtsplan, Lösung für die Lehrkraft).
+Gilt für jeden Text, den Schülerinnen und Schüler lesen: Aufgaben, Infotexte, Merksätze, Lösungsvorschläge, Rückmeldungen,
+Testfragen. Nicht für Dokumente nur für die Lehrkraft (Unterrichtsplan, Lösung). Zum Prüfen und für gestufte Hilfen: `sprache-checklisten.md`.
 
 ## Für wen
 - **Pflicht in <!-- AUTO:sprache-klassen -->`BVJ`, `BIK` oder `BFS`<!-- /AUTO:sprache-klassen -->** (Klassenkürzel beginnt so, Liste im Schulprofil):

@@ -38,11 +38,11 @@ Werkzeug | Notizen/README.md
 # NurLokal/.gitkeep, NurLokal/README.md und alles Neue) ändern und erstellen nur Werkzeug-Verantwortliche.
 Arbeitsordner | Unterricht/
 Arbeitsordner | Notizen/
-# Ressourcen/ ist kein Arbeitsordner: nur Schulweites, nur Werkzeug-Verantwortliche (ablage.md).
-# Fachquellen liegen in Unterricht/…/<Thema>/quellen/ oder Custom/<Teamname>/quellen/.
-# Eigene Vorlagen, Regeln und Skills der Teams: Custom/<Teamname>/ ändert nur dieses Team (folgt aus dem Ordnernamen).
-# Dateien direkt in Custom/ sind Werkzeug.
-Arbeitsordner | Custom/
+# Ressourcen/ gibt es seit 02.12.2026 nicht mehr (aufgelöst, Inhalte bei Skills, Regeln, Erscheinungsbild und Teams).
+# Fachquellen liegen in Unterricht/…/<Thema>/quellen/ oder Anpassungen/<Teamname>/quellen/.
+# Eigene Vorlagen, Regeln und Skills der Teams: Anpassungen/<Teamname>/ ändert nur dieses Team (folgt aus dem Ordnernamen).
+# Dateien direkt in Anpassungen/ sind Werkzeug.
+Arbeitsordner | Anpassungen/
 
 # Listen, die bei der normalen Arbeit fortgeschrieben werden (Auswahldialog, Neuigkeiten, Häufige Fragen)
 Frei | .agents/gemeinsam/data/berufe.txt

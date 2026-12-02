@@ -44,7 +44,7 @@ Probe: GitHub → Actions → "Bauen und zustellen" → Run workflow mit Haken "
 
 ## GitHub: Werkzeug testen ("Werkzeug testen")
 - Workflow `.github/workflows/werkzeug-testen.yml` nach jedem Push auf `main`, der `.agents/`, `.claude/`, `.gemini/`,
-  `AGENTS.md`, `.github/`, `Custom/` oder in `Unterricht/` eine `index.html` oder ein Bild ändert: alle `*.test.py`, `suspend-data.test.js` (Chrome des Runners) und
+  `AGENTS.md`, `.github/`, `Anpassungen/` oder in `Unterricht/` eine `index.html` oder ein Bild ändert: alle `*.test.py`, `suspend-data.test.js` (Chrome des Runners) und
   `seite-pruefen.py --ohne-browser` für jede geänderte Seite. Nur Leserechte, ohne Environment und Secrets. Er hält die
   Zustellung nicht an; ist er rot, mailt GitHub der Person, die gepusht hat. Von Hand: Run workflow (alle Seiten).
 - Actions sind auf einen Commit gepinnt, die Version steht als Kommentar daneben (`actions/checkout`,

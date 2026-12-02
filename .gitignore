@@ -1,7 +1,8 @@
 __pycache__/
 .DS_Store
 
-# Kurssicherungen aus der Lernplattform (groß, können Fragen und Lösungen enthalten): nur lokal
+# Kurssicherungen (groß, können Fragen und Lösungen enthalten) liegen seit 02.12.2026 im Temp-Ordner (kurssicherungen).
+# Die alte Ablage bleibt als Sicherung ignoriert, falls auf einem Rechner noch eine Kopie liegt.
 Ressourcen/Kurssicherungen-Moodle/
 
 # Lokaler Arbeitsordner NurLokal/ (Entwürfe, Originale, Auszüge), nie versionieren. Bleibendes gehört zum Unterricht (quellen/).

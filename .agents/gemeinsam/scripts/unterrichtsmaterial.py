@@ -391,8 +391,8 @@ def kursdatei(plan):
 # Aufruf
 
 def custom_dateien(klasse='', fach=''):
-    """(Teamname, [relative Pfade in Custom/<team>/]) für eine Klasse/Fach-Kombination (Fachbereich vor Abteilung).
-    Bei Schutz 'aus' gilt Custom/Eigene/."""
+    """(Teamname, [relative Pfade in Anpassungen/<team>/]) für eine Klasse/Fach-Kombination (Fachbereich vor Abteilung).
+    Bei Schutz 'aus' gilt Anpassungen/Eigene/."""
     try:
         spec = importlib.util.spec_from_file_location('schutz', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'schutz.py'))
         sz = importlib.util.module_from_spec(spec)
@@ -408,7 +408,7 @@ def custom_dateien(klasse='', fach=''):
         return '', []
     if not team:
         return '', []
-    basis = os.path.join(ROOT, 'Custom', team)
+    basis = os.path.join(ROOT, 'Anpassungen', team)
     if not os.path.isdir(basis):
         return team, []
     pfade = (glob.glob(os.path.join(basis, 'vorlagen', '*.html'))
@@ -436,7 +436,7 @@ def _liste():
     for klasse in sorted(baum):
         for fach, abschnitte in sorted(baum[klasse].items()):
             print('  %s/%s/%s: %s' % (ORDNER, klasse, fach, ', '.join(abschnitte) or 'leer'))
-    custom_root = os.path.join(ROOT, 'Custom')
+    custom_root = os.path.join(ROOT, 'Anpassungen')
     if os.path.isdir(custom_root):
         eintraege = []
         for team in sorted(os.listdir(custom_root)):
@@ -449,7 +449,7 @@ def _liste():
             if ps:
                 eintraege.append((team, sorted(os.path.relpath(p, ROOT).replace(os.sep, '/') for p in ps)))
         if eintraege:
-            print('Custom der Teams:')
+            print('Anpassungen der Teams:')
             for team, ps in eintraege:
                 print('  %-14s %s' % (team + ':', ', '.join(ps)))
     return 0
@@ -483,7 +483,7 @@ def main(argv=None):
                 print('  Paket: ' + paketpfad(sb))
                 team, c_pfade = custom_dateien(sb['klasse'], sb['fach'])
                 if c_pfade:
-                    print('  Custom (%s): %s' % (team, ', '.join(c_pfade)))
+                    print('  Anpassungen (%s): %s' % (team, ', '.join(c_pfade)))
                 for t in fehler:
                     print('  FEHLER: ' + t)
                 code = code or (1 if fehler else 0)

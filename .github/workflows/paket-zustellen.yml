@@ -54,7 +54,7 @@ jobs:
       pushes: ${{ steps.basis.outputs.pushes }}
       vorher_zurueck_b64: ${{ steps.basis.outputs.vorher_zurueck_b64 }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           fetch-depth: 0
 
@@ -228,7 +228,6 @@ jobs:
         run: |
           vormerken() {
             git add -A -- '#Handbuch.html'
-            [ -f Bedienung.html ] && git add -A -- 'Bedienung.html'
             python3 -c "
           import os, subprocess
           z = {x.strip() for x in open(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt', encoding='utf-8') if x.strip()} if os.path.isfile(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt') else set()
@@ -291,7 +290,7 @@ jobs:
 
       - name: Pakete zum Herunterladen (Einzelbetrieb)
         if: always() && steps.profil.outputs.braucht_umgebung == 'nein'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: Pakete-${{ github.run_number }}
           path: ${{ runner.temp }}/pakete
@@ -299,7 +298,7 @@ jobs:
 
       - name: Zustell-Stand merken (Einzelbetrieb)
         if: always() && steps.profil.outputs.braucht_umgebung == 'nein'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: zustellung-stand
           path: ${{ runner.temp }}/stand/zustellung-stand.json
@@ -317,7 +316,7 @@ jobs:
     environment: zustellung
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           fetch-depth: 0
 
@@ -337,7 +336,7 @@ jobs:
         if: needs.vorbereiten.outputs.schutz == 'teams'
         id: teams
         continue-on-error: true
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547   # v1.12.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc   # v3.4.0
         with:
           app-id: ${{ secrets.TEAM_APP_ID }}
           private-key: ${{ secrets.TEAM_APP_KEY }}
@@ -389,7 +388,6 @@ jobs:
         run: |
           vormerken() {
             git add -A -- '#Handbuch.html'
-            [ -f Bedienung.html ] && git add -A -- 'Bedienung.html'
             python3 -c "
           import os, subprocess
           z = {x.strip() for x in open(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt', encoding='utf-8') if x.strip()} if os.path.isfile(os.environ['RUNNER_TEMP'] + '/zurueckgehalten.txt') else set()
@@ -467,7 +465,7 @@ jobs:
 
       - name: Pakete zum Herunterladen
         if: always() && needs.vorbereiten.outputs.zustellung == 'download'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: Pakete-${{ github.run_number }}
           path: ${{ runner.temp }}/pakete
@@ -475,7 +473,7 @@ jobs:
 
       - name: Zustell-Stand merken
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: zustellung-stand
           path: ${{ runner.temp }}/stand/zustellung-stand.json

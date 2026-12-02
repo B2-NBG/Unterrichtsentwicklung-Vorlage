@@ -7,10 +7,11 @@ Moodle über die Klassen-Einschreibung anlegt (z. B. "K - MGF10a (6082)"). Alles
 Reiternamen werden ohne Icon verglichen ("⚙️ Fertigungstechnik" = "Fertigungstechnik").
 
 Meist ruft umgestalten.py das mit auf. Allein (nur Blockplan, sonst nichts):
-  python .agents/skills/kurs-umgestalten/scripts/blockplan-einsetzen.py --sicherung <Sicherung.mbz> --plan <Blockplan.json> --out <neu.mbz>
+  python .agents/skills/kurs-umgestalten/scripts/blockplan-einsetzen.py --sicherung <Sicherung.mbz> --plan <Kursplan> --schulwochen <json> --out <neu.mbz>
 
-Blockplan (JSON): "bloecke" (je Block "klassen" und die Montage seiner "schulwochen"), "gruppenname" (Muster mit {klasse}),
-"abschnitte" (Reitername -> Nummer der Schulwoche), optional "gruppen_entfernen" (Gruppennamen).
+Kursplan: unter "blockplan" die Zuordnung ("klasse", "gruppenname" mit {klasse}, "abschnitte": Reitername -> Nummer der
+Schulwoche, optional "gruppen_entfernen"). Schulwochen (JSON vom Helfer schuldaten-agent, nie gespeichert): "bloecke"
+(je Block "name", "klassen" und die Montage seiner "schulwochen").
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kurslib import Sicherung, berlin, datum, ersetze, feld, fehler, norm, ohne_icon  # noqa: E402
+from kurslib import Sicherung, berlin, blockplan_aus, datum, ersetze, feld, fehler, lese_plan, norm, ohne_icon  # noqa: E402
 
 
 def montag_0001(text: str) -> int:
@@ -111,11 +112,15 @@ def setze_blockplan(s: Sicherung, plan: dict) -> list[str]:
 def main():
     p = argparse.ArgumentParser(description="Blockplan (Freigabe je Klasse nach Datum) in eine Moodle-Sicherung einsetzen.")
     p.add_argument("--sicherung", required=True, help="Moodle-Kurssicherung (.mbz, ohne Nutzerdaten)")
-    p.add_argument("--plan", required=True, help="Blockplan (.json)")
+    p.add_argument("--plan", required=True, help="Kursplan (Kursumbau-<Kurs>.json) mit der Zuordnung unter blockplan")
+    p.add_argument("--schulwochen", required=True, help="Blöcke und Schulwochen vom Helfer schuldaten-agent (.json)")
     p.add_argument("--out", required=True, help="neue Sicherung (.mbz)")
     a = p.parse_args()
     s = Sicherung(a.sicherung)
-    zeilen = setze_blockplan(s, json.loads(Path(a.plan).read_text(encoding="utf-8")))
+    blockplan = blockplan_aus(lese_plan(a.plan), a.schulwochen)
+    if not blockplan:
+        fehler("Der Kursplan hat keinen Blockplan (\"blockplan\": null).")
+    zeilen = setze_blockplan(s, blockplan)
     s.schreibe(a.out)
     print(f"Geschrieben: {a.out}")
     print("\n".join(zeilen))

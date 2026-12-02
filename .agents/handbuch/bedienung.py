@@ -1,5 +1,5 @@
 """
-bedienung.py - hält Bedienung.html (VS-Code-Bedienungsanleitung im Hauptverzeichnis) aktuell und prüft sie.
+bedienung.py - hält .agents/handbuch/Bedienung.html (VS-Code-Bedienungsanleitung, verlinkt oben im #Handbuch.html) aktuell und prüft sie.
 Aufruf im Projektordner (am Mac python3 statt python):
   python .agents/handbuch/bedienung.py            automatische Teile erneuern und prüfen
   python .agents/handbuch/bedienung.py --pruefen  nur prüfen, nichts schreiben (Rückgabe 1 bei Fehlern)
@@ -24,22 +24,20 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DATEI = 'Bedienung.html'
+DATEI = '.agents/handbuch/Bedienung.html'
 
 # Kurzbeschreibungen für bekannte Einträge im Hauptverzeichnis (unbekannte werden automatisch mit Standardtext aufgenommen)
 BESCHREIBUNG = {
     'Unterricht': ('Schreibrecht (Team)', 'Dein Unterrichtsmaterial: Klassen, Fächer, Blockwochen, E-Learnings, Tests und Kurspläne (inkl. bilder/ und quellen/).', 'Abteilungs- bzw. Fachbereichs-Team (Offen/: alle)'),
     'Notizen': ('Schreibrecht (Team)', 'Notizbücher des Kollegiums für offene Punkte, Ideen, Bitten an andere Teams und Fehler (kein Unterrichtsmaterial).', 'Team-Notizbuch: eigenes Team · Alle-NOTIZEN.md: alle (neue & eigene Einträge)'),
-    'Custom': ('Schreibrecht (Team)', 'Abteilungs-Baukasten: eigene Vorlagen, Fachregeln, Skill-Erweiterungen und gemeinsame Fachbausteine je Team.', 'Custom/<Teamname>/: nur das eigene Team'),
+    'Anpassungen': ('Schreibrecht (Team)', 'Abteilungs-Baukasten: eigene Vorlagen, Fachregeln, Skill-Erweiterungen, gemeinsame Fachbausteine, Formulare und Präsentationen je Team.', 'Anpassungen/<Teamname>/: nur das eigene Team'),
     'NurLokal': ('Privat (Nur lokal)', 'Dein privater Arbeitsordner auf diesem Rechner für Original-PDFs, Word/PowerPoint, Entwürfe und Sicherungen. Wird nie hochgeladen.', 'Nur auf deinem Rechner (in Git ignoriert)'),
-    'Ressourcen': ('Nur Lesen', 'Schulweite Bausteine: Logos, Schriften, Formulare, Blockpläne und Normen. Fachquellen gehören in Unterricht/…/quellen/.', 'Kein Schreibrecht für Autorinnen und Autoren (nur Werkzeug-Verantwortliche)'),
     '.agents': ('Nur Lesen (Punkt-Ordner)', 'Punkt-Ordner des Systems: Skills, Regeln, E-Learning-Vorlagen, Prüfskripte und Handbuch-Quellen.', 'Kein Schreibrecht für Autorinnen und Autoren (alle Punkt-Ordner sind Werkzeug)'),
     '.vscode': ('Nur Lesen (Punkt-Ordner)', 'Punkt-Ordner für VS-Code-Voreinstellungen (Integrierter Browser für *.html, Markdown-Editor für *.md, Auto-Fetch).', 'Kein Schreibrecht für Autorinnen und Autoren'),
     '.github': ('Nur Lesen (Punkt-Ordner)', 'Punkt-Ordner für GitHub-Workflows: automatische Prüfung, Bau der SCORM-Lernpakete & Kurse und Zustellung nach FREIGABE-SYNC.', 'Kein Schreibrecht für Autorinnen und Autoren'),
     '.claude': ('Nur Lesen (Punkt-Ordner)', 'Punkt-Ordner für die Anbindung von Claude Code (wird automatisch erzeugt).', 'Kein Schreibrecht für Autorinnen und Autoren'),
     '.gemini': ('Nur Lesen (Punkt-Ordner)', 'Punkt-Ordner für die Anbindung von Google Antigravity / Gemini.', 'Kein Schreibrecht für Autorinnen und Autoren'),
     '#Handbuch.html': ('Nur Lesen', 'Startseite und Nachschlagewerk für das gesamte Kollegium (öffnet sich automatisch im Integrierten Browser).', 'Text: nur Werkzeug-Verantwortliche · Automatik-Teile: automatisch'),
-    'Bedienung.html': ('Nur Lesen', 'Diese interaktive VS-Code-Bedienungsanleitung (aktualisiert die Projektstruktur automatisch).', 'Nur Werkzeug-Verantwortliche · Strukturdaten: automatisch'),
     'AGENTS.md': ('Nur Lesen', 'Die Grundregeln für jede KI in diesem Projekt (wird bei jeder Sitzung automatisch gelesen).', 'Kein Schreibrecht für Autorinnen und Autoren'),
     'README.md': ('Nur Lesen', 'Kurze Übersicht über das Repository, Ordner und Rechte.', 'Kein Schreibrecht für Autorinnen und Autoren'),
     '.gitignore': ('Nur Lesen (Punkt-Datei)', 'Punkt-Datei: legt fest, welche Ordner (z. B. NurLokal, .venv) nie auf GitHub landen.', 'Kein Schreibrecht für Autorinnen und Autoren'),
@@ -125,12 +123,12 @@ def struktur_daten():
     verfolgt_top = set()
     if code == 0:
         for zeile in ls_out.splitlines():
-            if zeile:
+            # nur, was es im Arbeitsstand noch gibt: gelöscht, aber noch nicht vorgemerkt, steht sonst weiter im Index
+            if zeile and os.path.exists(os.path.join(ROOT, zeile)):
                 verfolgt_top.add(zeile.split('/', 1)[0])
     # Fallback falls git nicht verfügbar
     if not verfolgt_top:
         verfolgt_top = {n for n in os.listdir(ROOT) if n not in AUSBLENDEN}
-    verfolgt_top.add('Bedienung.html')
     verfolgt_top.add('NurLokal')
 
     ordner_liste, datei_liste = [], []
@@ -138,7 +136,7 @@ def struktur_daten():
         if name in AUSBLENDEN:
             continue
         voll = os.path.join(ROOT, name)
-        ist_ordner = os.path.isdir(voll) or name in ('Unterricht', 'Notizen', 'Custom', 'NurLokal', 'Ressourcen', '.agents', '.vscode', '.github', '.claude', '.gemini')
+        ist_ordner = os.path.isdir(voll) or name in ('Unterricht', 'Notizen', 'Anpassungen', 'NurLokal', '.agents', '.vscode', '.github', '.claude', '.gemini')
         rolle, kurz, recht = BESCHREIBUNG.get(
             name,
             ('Werkzeug', 'Ordner im Hauptverzeichnis.' if ist_ordner else 'Datei im Hauptverzeichnis.', 'Nur Werkzeug-Verantwortliche')
@@ -155,18 +153,14 @@ def struktur_daten():
             alle_klassen = _ordner_kinder('Unterricht', nur_ordner=True, max_anzahl=200)
             eintrag['anzahl'] = len(alle_klassen)
             eintrag['kinder'] = alle_klassen[:12]
-        elif name == 'Custom':
-            teams = _ordner_kinder('Custom', nur_ordner=True, max_anzahl=50)
+        elif name == 'Anpassungen':
+            teams = _ordner_kinder('Anpassungen', nur_ordner=True, max_anzahl=50)
             eintrag['anzahl'] = len(teams)
             eintrag['kinder'] = teams
         elif name == 'Notizen':
             notizen = [n for n in _ordner_kinder('Notizen', max_anzahl=50) if n.endswith('.md')]
             eintrag['anzahl'] = len(notizen)
             eintrag['kinder'] = notizen
-        elif name == 'Ressourcen':
-            unter = _ordner_kinder('Ressourcen', nur_ordner=True, max_anzahl=30)
-            eintrag['anzahl'] = len(unter)
-            eintrag['kinder'] = unter
         elif name == '.agents':
             skills = sorted(os.path.basename(os.path.dirname(w)) for w in glob.glob(os.path.join(ROOT, '.agents', 'skills', '*', 'SKILL.md')))
             eintrag['anzahl'] = len(skills)
@@ -190,7 +184,7 @@ def struktur_daten():
     pakete = hb.lernpakete()
     n_skills = len(glob.glob(os.path.join(ROOT, '.agents', 'skills', '*', 'SKILL.md')))
     n_klassen = len(_ordner_kinder('Unterricht', nur_ordner=True, max_anzahl=200))
-    n_teams = len(_ordner_kinder('Custom', nur_ordner=True, max_anzahl=50))
+    n_teams = len(_ordner_kinder('Anpassungen', nur_ordner=True, max_anzahl=50))
     n_notizen = len([n for n in _ordner_kinder('Notizen', max_anzahl=50) if n.endswith('-NOTIZEN.md')])
 
     return {

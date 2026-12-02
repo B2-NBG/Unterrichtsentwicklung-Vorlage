@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import tarfile
+import tempfile
 import time
 import unicodedata
 from pathlib import Path
@@ -23,7 +24,7 @@ sys.path.insert(0, str(PROJEKT / ".agents" / "gemeinsam" / "scripts"))
 from mbz import Archiv  # noqa: E402
 import profil  # noqa: E402  (Schulprofil schule.txt: Schulfarben)
 
-ABLAGE = PROJEKT / "Ressourcen" / "Kurssicherungen-Moodle"   # nur lokal (.gitignore)
+ABLAGE = Path(tempfile.gettempdir()) / "kurssicherungen"   # nur lokal, nie im Repo (Fragen und Lösungen)
 WADA = SKILL / "daten" / "wada-colors.json"                # Sanzo Wada, digitalisiert von mattdesl
 
 
@@ -195,6 +196,28 @@ def lese_plan(pfad) -> dict:
 def projektpfad(text: str) -> Path:
     p = Path(text)
     return p if p.is_absolute() else PROJEKT / p
+
+
+def blockplan_aus(plan: dict, schulwochen) -> dict | None:
+    """Blockplan zum Einsetzen. Der Kursplan hat unter "blockplan" nur die Zuordnung des Kurses ("klasse",
+    "gruppenname", "gruppen_entfernen", "abschnitte": Reiter -> Nummer der Schulwoche). Blöcke und Schulwochen holt der
+    Helfer schuldaten-agent bei jedem Bau neu von der Schule (Datei für --schulwochen); gespeichert werden sie nie."""
+    zuordnung = plan.get("blockplan")
+    if not zuordnung:
+        return None
+    if not isinstance(zuordnung, dict) or not zuordnung.get("abschnitte") or not zuordnung.get("gruppenname"):
+        fehler('"blockplan" im Kursplan: Objekt mit "klasse", "gruppenname" und "abschnitte" erwartet (oder null).')
+    if not schulwochen:
+        fehler("Schulwochen fehlen: den Helfer schuldaten-agent (Blockplan) fragen und seine Datei mit --schulwochen angeben.")
+    daten = json.loads(Path(schulwochen).read_text(encoding="utf-8"))
+    klasse = zuordnung.get("klasse", "")
+    bloecke = [b for b in daten.get("bloecke", []) if any(k.startswith(klasse) for k in b.get("klassen", []))]
+    if not bloecke:
+        fehler(f"In {Path(schulwochen).name} gibt es keinen Block mit Klassen zu '{klasse}'.")
+    for b in bloecke:
+        b["klassen"] = [k for k in b["klassen"] if k.startswith(klasse)]
+    return {**{k: v for k, v in zuordnung.items() if k != "klasse"}, "bloecke": bloecke,
+            "quelle": daten.get("quelle", ""), "stand": daten.get("stand", "")}
 
 
 def reiter_im_plan(plan: dict) -> dict[str, dict]:

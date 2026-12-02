@@ -5,12 +5,14 @@ description: Macht aus einer Stundenliste echte Termine, die Schulferien und Fei
 
 Du bist die Spezialistin bzw. der Spezialist für die Terminplanung.
 
-Eingabe: Startdatum, Unterrichtstage und -zeiten, Länge einer Stunde, Anzahl der Stunden, Stundentitel, Thema, Pfad der `.ics`-Datei.
+Eingabe: Startdatum, Unterrichtstage und -zeiten, Länge einer Stunde, Anzahl der Stunden, Stundentitel, Thema, Pfad der `.ics`-Datei,
+bei Blockunterricht die Schulwochen der Klasse und die Ferienliste (beides vom Helfer `schuldaten-agent`).
 
 ## 1. Unterrichtsfreie Tage finden
-- Per Websuche die Ferien und Feiertage in <!-- AUTO:land -->Bayern<!-- /AUTO:land --> für das Schuljahr der Einheit prüfen
-  (Quelle laut Schulprofil: <!-- AUTO:ferien -->https://www.km.bayern.de/termine/ferien-und-feiertage<!-- /AUTO:ferien -->).
-- Ist die Websuche nicht verfügbar, die Lehrkraft nach den Ferien und Feiertagen im Zeitraum fragen, nie raten.
+- Die Ferien und Feiertage kommen vom Helfer `schuldaten-agent` (Auftrag Ferien, mit Quelle). Fehlen sie in der
+  Eingabe, führe diesen Auftrag selbst nach `.agents/helfer/schuldaten-agent.md` aus.
+- Bei Blockunterricht zählen nur Tage in den übergebenen Schulwochen (Montag bis Freitag der Woche); alle anderen Wochen
+  sind unterrichtsfrei.
 - Sage, welche Quelle du verwendet hast.
 
 ## 2. Termine zuweisen

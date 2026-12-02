@@ -18,7 +18,7 @@ Schutz laut Schulprofil: **<!-- AUTO:schutz -->aus<!-- /AUTO:schutz -->**. Bei `
 Bei `teams` steuern allein die Teams der GitHub-Organisation, wer was ändern darf, im Repo stehen keine Namen.
 Das Werkzeug ändern nur Werkzeug-Verantwortliche (Team `werkzeug-verantwortliche`). Alle anderen schreiben über das
 Team `material-autor-innen` und seine Unterteams (je Abteilung und Fachbereich eines, sie erben das Schreibrecht):
-`Unterricht/`, `Notizen/`, `Custom/<Teamname>/`, Kurse und Tests (Fachquellen in `quellen/`, `ablage.md`).
+`Unterricht/`, `Notizen/`, `Anpassungen/<Teamname>/`, Kurse und Tests (Fachquellen in `quellen/`, `ablage.md`).
 Drei Stufen: Der Rechner warnt vor dem Commit (`pruefen.py`), GitHub weist verbotene Pushes ab (Rulesets), und nach
 dem Push prüft `pruefen.py` auf GitHub noch einmal, dazu alles, was ein Ruleset nicht kann (Notizen, Handbuch).
 Verbindlich ist die Prüfung auf GitHub.
@@ -32,7 +32,7 @@ Verbindlich ist die Prüfung auf GitHub.
   wenigstens das Werkzeug.
 - **Werkzeugschutz:** Werkzeug sind `AGENTS.md`, `CLAUDE.md`, `.gitignore`, alles unter `.agents/`, `.claude/`, `.gemini/` und `.github/` und das von Hand
   Geschriebene im Handbuch `#Handbuch.html`. Dazu **alles außerhalb der Arbeitsordner** `Unterricht/`, `Notizen/`
-  und `Custom/`: `Ressourcen/` (nur Schulweites), `README.md`, `.vscode/` und jede neue Datei und jeder neue Ordner ganz oben im Repo.
+  und `Anpassungen/`: `README.md`, `.vscode/` und jede neue Datei und jeder neue Ordner ganz oben im Repo.
   Wer kein Werkzeugrecht hat, legt also nur in den Arbeitsordnern etwas an. **Frei bleiben** die Listen, die bei der
   normalen Arbeit fortgeschrieben werden (`berufe.txt`, `faecher.txt`, `neuigkeiten.txt`, `fragen.txt`), und die
   automatischen Teile des Handbuchs (z. B. "Was ist neu", Häufige Fragen, `pruefen.py --erneuern`). Eine neue Frage
@@ -42,9 +42,9 @@ Verbindlich ist die Prüfung auf GitHub.
   `Unterricht/<Klasse>/<Fach>/…` gewinnt der Fachbereich, wenn das Fach einen hat, sonst gilt die Abteilung der Klasse
   (Lernfelder gehören der Abteilung). Ohne Zuordnung ist ein Ordner für alle frei, GitHub gibt einen Hinweis. Frei sind
   auch `Unterricht/Offen/` und jede `Vorschau.html` (schreibt GitHub). `Unterricht/**/bilder/` gehört zum Themenordner.
-- **Abteilungs-Baukasten der Teams:** `Custom/<Teamname>/` (`vorlagen/` mit `kern/`, `regeln/`, `skills/`) ändern nur
+- **Abteilungs-Baukasten der Teams:** `Anpassungen/<Teamname>/` (`vorlagen/` mit `kern/`, `regeln/`, `skills/`) ändern nur
   Mitglieder dieses Teams und Werkzeug-Verantwortliche, geprüft wie der Unterricht eines Teams. Dateien direkt in
-  `Custom/` sind Werkzeug. Geänderte Vorlagen, Regeln und Skills prüft `pruefen.py` (`vorlage-pruefen.py`, `custom_pruefen`).
+  `Anpassungen/` sind Werkzeug. Geänderte Vorlagen, Regeln und Skills prüft `pruefen.py` (`vorlage-pruefen.py`, `custom_pruefen`).
 - **Notizbücher (`Notizen/`):** Dort liegen nur Notizbücher, direkt im Ordner, und die Anleitung `Notizen/README.md` (Werkzeug; anderes ist ein Fehler, Material gehört
   zum Unterricht in `quellen/`). Lesen dürfen alle alles.
   - `Notizen/<Teamname>-NOTIZEN.md`: schreiben nur Mitglieder dieses Teams und Werkzeug-Verantwortliche, dort ist alles
@@ -73,5 +73,5 @@ Verbindlich ist die Prüfung auf GitHub.
 ## Eigene Skills, Regeln und Vorlagen
 - **Rein persönliche Skills:** im eigenen Skill-Ordner deines Werkzeugs (`<Name>/SKILL.md`, gilt in allen Projekten dieses
   Rechners), nie unter `.agents/skills/` im Projekt. Bewährt sich einer, übernehmen ihn Werkzeug-Verantwortliche.
-- **Eigene Vorlagen, Regeln und Skill-Erweiterungen der Teams:** `Custom/<Teamname>/` (Anleitung `Custom/README.md`,
+- **Eigene Vorlagen, Regeln und Skill-Erweiterungen der Teams:** `Anpassungen/<Teamname>/` (Anleitung `Anpassungen/README.md`,
   Regeln `seite.md` und `faecher.md`). Das Team legt sie selbst an, eine Freigabe braucht es nicht.

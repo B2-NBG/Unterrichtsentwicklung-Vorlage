@@ -27,8 +27,8 @@ Geprüft wird:
      Warnung (und nur für Commits einer KI, erkennbar an der Zeile "Co-Authored-By", KI_COMMIT).
   5.-7. Werkzeug-, Abteilungs- und Notizschutz: schutz.py (geschuetzt, rechte, von_hand). Was erlaubt ist, steht in
      .agents/gemeinsam/regeln/schutz.md und schutz-admin.md.
-  7b. Größe (dateigroessen): neue oder geänderte Datei über 5 MB (in Ressourcen/ über 1 MB), Office-Dateien, .stl und Archive in
-     Ressourcen/ (außer RESSOURCEN_AUSNAHMEN), .h5p, .zip und .mbz außerhalb von Test-Ordnern und der Test-Vorlage (Skill moodle-test) sind Fehler.
+  7b. Größe (dateigroessen): neue oder geänderte Datei über 5 MB (in <Thema>/quellen/ und Anpassungen/ über 1 MB), Office-Dateien,
+     .stl und Archive dort, .h5p, .zip und .mbz außerhalb von Test-Ordnern und der Test-Vorlage (Skill moodle-test) sind Fehler.
   8. Selbsttest des Werkzeugs (selbsttest), nur wenn sich AGENTS.md, CLAUDE.md oder etwas in .agents/, .claude/ oder .gemini/ geändert hat: Kopf jedes
      Skills und Helfers (name, description), Verweise auf Dateien in .agents/ und auf Regeldateien, Vorlagen
      unverändert (VORLAGEN_HASH; gewollte Änderung bestätigt --vorlage-bestaetigen).
@@ -60,10 +60,14 @@ SEITENREGELN = ('ablage.md', 'dialog.md', 'seite.md', 'sprache.md', 'abschluss.m
 BUDGET_SEITENREGELN = 260
 NICHT_ERWEITERBAR = ('schule-einrichten', 'notizen')
 CUSTOM_TEMPLATE_ENDUNGEN = ('.html', '.css', '.json', '.svg')
-# Custom/<Team>/quellen/: Bauskripte und Bausteine, die mehrere Themen eines Fachs brauchen (ablage.md, Quellen beim Unterricht)
+# Anpassungen/<Team>/quellen/: Bauskripte und Bausteine, die mehrere Themen eines Fachs brauchen (ablage.md, Quellen beim Unterricht)
 CUSTOM_QUELLEN_ENDUNGEN = ('.py', '.js', '.css', '.html', '.svg', '.json', '.md', '.txt', '.png', '.jpg', '.jpeg', '.gif',
                            '.webp', '.pdf', '.woff', '.woff2')
 CUSTOM_REGEL_WARNUNG, CUSTOM_REGEL_MAX = 120, 200
+# Anpassungen/<Team>/formulare/ und praesentationen/: fertige Seiten des Teams (Formulare, Präsentationen fürs Kollegium),
+# je eine .html-Datei, kein Lernpaket
+CUSTOM_SEITEN_ORDNER = ('formulare', 'praesentationen')
+CUSTOM_UNTERORDNER = 'vorlagen/, regeln/, skills/, quellen/, formulare/ und praesentationen/'
 RX_HANDBUCH_PLATZHALTER = re.compile(r'\[(?:Titel|Untertitel|Beruf|Thema)[^\]]*\]|\bTODO\b|\*\*|(?:^|\s)##\s')
 KI_COMMIT = re.compile(r'(?im)^Co-Authored-By:.*\b(ki|claude|copilot|codex|gemini)\b')   # Commit mit Beteiligung einer KI
 VERWEIS = re.compile(r'`(?:python3? )?(\.(?:agents|claude|gemini)/[^`\s<>*…{}$]+|[a-z][a-z-]*\.md)[`\s]')
@@ -355,8 +359,8 @@ def start_pull(hoechstens_alle=0, hook=''):
 
 
 def _pfad_aus_fehlermeldung(text):
-    """Extrahiert einen isolierbaren Pfad unter Unterricht/, Notizen/ oder Custom/ am Anfang einer Fehlermeldung, sonst ''."""
-    m = re.match(r'^((?:Unterricht|Notizen|[Cc]ustom)/[^\s:]+?)(?::\s|\s+liegt in keinem Themenordner\b)', text)
+    """Extrahiert einen isolierbaren Pfad unter Unterricht/, Notizen/ oder Anpassungen/ am Anfang einer Fehlermeldung, sonst ''."""
+    m = re.match(r'^((?:Unterricht|Notizen|[Aa]npassungen)/[^\s:]+?)(?::\s|\s+liegt in keinem Themenordner\b)', text)
     return m.group(1) if m else ''
 
 
@@ -440,13 +444,14 @@ def textregeln(dateien):
         pruef_dateien |= set(_rel('Unterricht/**/*.html'))
     for p in sorted(pruef_dateien):
         p_low = p.lower()
-        seite = p_low.endswith('.html') and (p.startswith('Unterricht/') or (p_low.startswith('custom/') and '/vorlagen/' in p_low))
-        regel = p == 'AGENTS.md' or (p_low.startswith(('.agents/', '.claude/', 'custom/')) and p_low.endswith('.md'))
+        seite = p_low.endswith('.html') and (p.startswith('Unterricht/') or (p_low.startswith('anpassungen/') and any(
+            '/%s/' % o in p_low for o in ('vorlagen', 'formulare'))))   # praesentationen/: fürs Kollegium, nicht für Lernende
+        regel = p == 'AGENTS.md' or (p_low.startswith(('.agents/', '.claude/', 'anpassungen/')) and p_low.endswith('.md'))
         if not (seite or regel) or not os.path.isfile(os.path.join(ROOT, p)):
             continue
         t = _text(p)
         if p in dateien:   # Sprach- und Klartextprüfung nur für tatsächlich geänderte Dateien
-            if p == 'AGENTS.md' or (p_low.startswith(('.agents/', 'custom/')) and p_low.endswith('.md')):   # Rückfallschutz: Das Werkzeug ist KI-neutral
+            if p == 'AGENTS.md' or (p_low.startswith(('.agents/', 'anpassungen/')) and p_low.endswith('.md')):   # Rückfallschutz: Das Werkzeug ist KI-neutral
                 for m in list(RX_PRODUKT.finditer(t))[:3]:
                     fehler.append('%s: "%s" heißt hier "die KI" (die Regeln gelten für jede KI; Dateinamen wie CLAUDE.md oder .claude/ '
                                   'sind erlaubt). Stelle: …%s…' % (p, m.group(0), t[max(0, m.start() - 25):m.end() + 15].replace('\n', ' ')))
@@ -475,12 +480,9 @@ def textregeln(dateien):
 
 
 GROESSE_MAX = 5 * 1024 * 1024   # größer gehört nicht in Git
-RESSOURCEN_MAX = 1 * 1024 * 1024   # Ressourcen/ ist ein Baukasten, kein Archiv (ablage.md)
-RESSOURCEN_VERBOTEN = ('.doc', '.docx', '.docm', '.ppt', '.pptx', '.pptm', '.odt', '.odp', '.ods', '.xls', '.xlsx', '.xlsm',
+BAUSTEIN_MAX = 1 * 1024 * 1024   # quellen/ und Anpassungen/ sind Baukästen, keine Archive (ablage.md)
+ORIGINAL_ENDUNGEN = ('.doc', '.docx', '.docm', '.ppt', '.pptx', '.pptm', '.odt', '.odp', '.ods', '.xls', '.xlsx', '.xlsm',
                        '.stl', '.7z', '.rar', '.tar', '.gz', '.tgz')
-# gebaute Arbeitsvorlagen für Lernende (drehbuch_docx.py, kurs_film_bauen.py packt sie in den Kurs), keine Originale
-RESSOURCEN_AUSNAHMEN = ('Ressourcen/Quellen/Film/Drehbuch-Vorlage-Kurzfilm.docx',
-                        'Ressourcen/Quellen/Film/Drehbuch-Musterbeispiel-Kurzfilm.docx')
 MBZ_ERLAUBT = re.compile(r'^(\.agents/skills/moodle-test/templates/|Unterricht/.+/Test-[^/]+/)[^/]+\.mbz$')
 
 
@@ -491,8 +493,8 @@ def unterrichtsmaterial_quelle(p):
 
 
 def dateigroessen(dateien):
-    """Repo klein halten: Eine neue oder geänderte Datei über 5 MB ist ein Fehler, in Ressourcen/ schon über 1 MB, dazu
-    Office-Dateien, 3D-Modelle und Archive in Ressourcen/ (Originale werden nicht aufgehoben); .h5p und .zip gehören nie in Git,
+    """Repo klein halten: Eine neue oder geänderte Datei über 5 MB ist ein Fehler, in <Thema>/quellen/ und Anpassungen/ schon
+    über 1 MB, dazu Office-Dateien, 3D-Modelle und Archive dort (Originale werden nicht aufgehoben); .h5p und .zip gehören nie in Git,
     .mbz nur als Test-Aktivität (Test-Ordner) oder als Vorlage des Skills moodle-test."""
     fehler = []
     for p in sorted(dateien):
@@ -501,18 +503,18 @@ def dateigroessen(dateien):
             continue
         endung = os.path.splitext(p)[1].lower()
         groesse = os.path.getsize(voll)
-        ressource = p.lower().startswith('ressourcen/') or unterrichtsmaterial_quelle(p)   # quellen/ beim Thema: wie Ressourcen/
-        custom = p.lower().startswith('custom/')
+        quelle = unterrichtsmaterial_quelle(p)
+        custom = p.lower().startswith('anpassungen/')
         if endung in ('.h5p', '.zip') or (endung == '.mbz' and not MBZ_ERLAUBT.match(p)):
             fehler.append('%s: %s-Dateien gehören nicht in Git (nur die Quelle, Lernpakete und Kurse baut GitHub; '
                           'Test-Sicherungen nur im Test-Ordner).' % (p, endung))
-        elif (ressource or custom) and endung in RESSOURCEN_VERBOTEN and p not in RESSOURCEN_AUSNAHMEN:
+        elif (quelle or custom) and endung in ORIGINAL_ENDUNGEN:
             fehler.append('%s: %s-Originale werden in %s nicht aufgehoben (ablage.md): beim Bauen nur in NurLokal/.'
-                          % (p, endung, 'Custom/' if custom else ('quellen/' if unterrichtsmaterial_quelle(p) else 'Ressourcen/')))
-        elif (ressource or custom) and groesse > RESSOURCEN_MAX:
+                          % (p, endung, 'Anpassungen/' if custom else 'quellen/'))
+        elif (quelle or custom) and groesse > BAUSTEIN_MAX:
             fehler.append('%s: %.1f MB, in %s höchstens 1 MB (ablage.md). Fotos verkleinern (JPG, lange Kante '
                           '1600 Pixel, Qualität 80), aus PDFs nur die nötigen Seiten, Originale nicht aufheben.'
-                          % (p, groesse / 1048576, 'Custom/' if custom else ('quellen/' if unterrichtsmaterial_quelle(p) else 'Ressourcen/')))
+                          % (p, groesse / 1048576, 'Anpassungen/' if custom else 'quellen/'))
         elif groesse > GROESSE_MAX:
             fehler.append('%s: %.1f MB, über %d MB. Das Repo bleibt klein: Die Datei gehört nicht in Git '
                           '(Fotos verkleinern, lange Kante 1600 Pixel genügt).' % (p, groesse / 1048576, GROESSE_MAX // 1048576))
@@ -520,7 +522,7 @@ def dateigroessen(dateien):
 
 
 def custom_pruefen(dateien, hb, auch_geloeschte=()):
-    """Prüft geänderte Dateien im Abteilungs-Baukasten Custom/<team>/: Schreibweise, Symlinks, Whitelist (vorlagen/, regeln/*.md,
+    """Prüft geänderte Dateien im Abteilungs-Baukasten Anpassungen/<team>/: Schreibweise, Symlinks, Whitelist (vorlagen/, regeln/*.md,
     skills/<name>/ mit .md und statischen templates/), SKILL.md-Kopf (inkl. Pflichtfeld erweitert: und Handbuch-Tauglichkeit),
     gelöschte SKILL.md mit verbliebenen Nebendateien, Zeilenlimits für regeln/*.md und Verweise.
     Rückgabe: (Fehler, Warnungen), jeder Eintrag beginnt mit '<pfad>: '."""
@@ -530,9 +532,9 @@ def custom_pruefen(dateien, hb, auch_geloeschte=()):
                            if custom_team(p) and len(p.split('/')) == 5 and p.split('/')[2] == 'skills' and p.endswith('/SKILL.md')]
     for gp in geloeschte_skill_md:
         gt = gp.split('/')
-        rest = [r for r in _rel('Custom/%s/skills/%s/**/*' % (gt[1], gt[3])) if os.path.isfile(os.path.join(ROOT, *r.split('/')))]
+        rest = [r for r in _rel('Anpassungen/%s/skills/%s/**/*' % (gt[1], gt[3])) if os.path.isfile(os.path.join(ROOT, *r.split('/')))]
         if rest:
-            fehler.append('%s: Im Skill-Ordner Custom/%s/skills/%s/ wurde die SKILL.md gelöscht, es liegen dort aber noch '
+            fehler.append('%s: Im Skill-Ordner Anpassungen/%s/skills/%s/ wurde die SKILL.md gelöscht, es liegen dort aber noch '
                           'Dateien (ganzen Skill-Ordner löschen oder SKILL.md behalten).' % (rest[0], gt[1], gt[3]))
     if not custom_dateien:
         return fehler, warnungen
@@ -545,48 +547,48 @@ def custom_pruefen(dateien, hb, auch_geloeschte=()):
     for p in custom_dateien:
         voll = os.path.join(ROOT, *p.split('/'))
         if os.path.islink(voll) or not os.path.realpath(voll).startswith(root_real):
-            fehler.append('%s: Symlinks sind in Custom/ nicht erlaubt.' % p)
+            fehler.append('%s: Symlinks sind in Anpassungen/ nicht erlaubt.' % p)
             continue
         if not os.path.isfile(voll):
             continue
         t = p.split('/')
         soll_team = 'Eigene' if not schutz_aktiv and t[1].lower() == 'eigene' else t[1].lower()
-        if t[0] != 'Custom' or t[1] != soll_team:
-            fehler.append('%s: Schreibweise muss exakt "Custom/%s/…" lauten (Teamname klein wie auf GitHub, Einzelbetrieb "Custom/Eigene/").' % (p, soll_team))
+        if t[0] != 'Anpassungen' or t[1] != soll_team:
+            fehler.append('%s: Schreibweise muss exakt "Anpassungen/%s/…" lauten (Teamname klein wie auf GitHub, Einzelbetrieb "Anpassungen/Eigene/").' % (p, soll_team))
             continue
         if len(t) < 4:
-            fehler.append('%s: Dateien direkt in Custom/<Team>/ sind nicht erlaubt (erlaubt sind nur die Unterordner '
-                          'vorlagen/, regeln/, skills/ und quellen/).' % p)
+            fehler.append('%s: Dateien direkt in Anpassungen/<Team>/ sind nicht erlaubt (erlaubt sind nur die Unterordner '
+                          '%s).' % (p, CUSTOM_UNTERORDNER))
             continue
         team, unter = t[1], t[2]
         if unter == 'vorlagen':
             ok_vorlage = (len(t) == 4 and t[3].lower().endswith('.html')) or (
                 len(t) == 5 and t[3] == 'kern' and (t[4].endswith('.stil.css') or t[4].endswith('.script.js')))
             if not ok_vorlage:
-                fehler.append('%s: In Custom/<Team>/vorlagen/ sind nur <Name>.html und kern/<Name>.stil.css|.script.js erlaubt.' % p)
+                fehler.append('%s: In Anpassungen/<Team>/vorlagen/ sind nur <Name>.html und kern/<Name>.stil.css|.script.js erlaubt.' % p)
             continue
         if unter == 'regeln':
             if len(t) != 4 or not t[3].lower().endswith('.md'):
-                fehler.append('%s: In Custom/<Team>/regeln/ sind nur flache .md-Dateien erlaubt.' % p)
+                fehler.append('%s: In Anpassungen/<Team>/regeln/ sind nur flache .md-Dateien erlaubt.' % p)
                 continue
             zeilen = len(_text(p).splitlines())
             if zeilen > CUSTOM_REGEL_MAX:
-                fehler.append('%s: %d Zeilen (höchstens %d in Custom/<Team>/regeln/): auf mehrere Dateien aufteilen.' % (p, zeilen, CUSTOM_REGEL_MAX))
+                fehler.append('%s: %d Zeilen (höchstens %d in Anpassungen/<Team>/regeln/): auf mehrere Dateien aufteilen.' % (p, zeilen, CUSTOM_REGEL_MAX))
             elif zeilen > CUSTOM_REGEL_WARNUNG:
-                warnungen.append('%s: %d Zeilen (Richtwert höchstens %d in Custom/<Team>/regeln/): bald auf mehrere Dateien aufteilen.' % (p, zeilen, CUSTOM_REGEL_WARNUNG))
+                warnungen.append('%s: %d Zeilen (Richtwert höchstens %d in Anpassungen/<Team>/regeln/): bald auf mehrere Dateien aufteilen.' % (p, zeilen, CUSTOM_REGEL_WARNUNG))
         elif unter == 'skills':
             if len(t) < 5:
-                fehler.append('%s: In Custom/<Team>/skills/ gehört jeder Skill in einen eigenen Ordner Custom/<Team>/skills/<Name>/SKILL.md.' % p)
+                fehler.append('%s: In Anpassungen/<Team>/skills/ gehört jeder Skill in einen eigenen Ordner Anpassungen/<Team>/skills/<Name>/SKILL.md.' % p)
                 continue
             skill_name = t[3]
-            skill_md = os.path.join(ROOT, 'Custom', team, 'skills', skill_name, 'SKILL.md')
+            skill_md = os.path.join(ROOT, 'Anpassungen', team, 'skills', skill_name, 'SKILL.md')
             if not os.path.isfile(skill_md):
-                fehler.append('%s: Im Skill-Ordner Custom/%s/skills/%s/ fehlt die SKILL.md.' % (p, team, skill_name))
+                fehler.append('%s: Im Skill-Ordner Anpassungen/%s/skills/%s/ fehlt die SKILL.md.' % (p, team, skill_name))
             endung = os.path.splitext(t[-1])[1].lower()
             ok_skill = (len(t) == 5 and endung == '.md') or (
                 len(t) >= 6 and t[4] == 'templates' and endung in CUSTOM_TEMPLATE_ENDUNGEN)
             if not ok_skill:
-                fehler.append('%s: In Custom/<Team>/skills/<Name>/ sind nur .md-Dateien und statische templates/ '
+                fehler.append('%s: In Anpassungen/<Team>/skills/<Name>/ sind nur .md-Dateien und statische templates/ '
                               '(.html, .css, .json, .svg) erlaubt; ausführbare Skripte gehören ins Werkzeug.' % p)
                 continue
             if len(t) == 5 and t[4] == 'SKILL.md':
@@ -606,7 +608,7 @@ def custom_pruefen(dateien, hb, auch_geloeschte=()):
                     tipp = ' (z. B. "erweitert: %s")' % vorschlag[0] if vorschlag else ''
                     fehler.append('%s: Im Kopf fehlt das Pflichtfeld "erweitert: <werkzeug-skill>"%s.' % (p, tipp))
                 elif erw in NICHT_ERWEITERBAR:
-                    fehler.append('%s: "%s" ist ein System-Skill und lässt sich nicht über Custom/ erweitern.' % (p, erw))
+                    fehler.append('%s: "%s" ist ein System-Skill und lässt sich nicht über Anpassungen/ erweitern.' % (p, erw))
                 elif erw not in werkzeug_skills:
                     vorschlag = difflib.get_close_matches(erw, erweiterbar, n=1)
                     tipp = ' Meintest du "%s"?' % vorschlag[0] if vorschlag else ''
@@ -617,15 +619,19 @@ def custom_pruefen(dateien, hb, auch_geloeschte=()):
                         fehler.append('%s: Beschreibung oder Beispiel enthält Platzhalter, Markdown-Zeichen oder einen Produktnamen (nicht handbuchtauglich).' % p)
         elif unter == 'quellen':
             if os.path.splitext(t[-1])[1].lower() not in CUSTOM_QUELLEN_ENDUNGEN:
-                fehler.append('%s: In Custom/<Team>/quellen/ sind nur Bauskripte und Bausteine erlaubt (%s).'
+                fehler.append('%s: In Anpassungen/<Team>/quellen/ sind nur Bauskripte und Bausteine erlaubt (%s).'
                               % (p, ', '.join(CUSTOM_QUELLEN_ENDUNGEN)))
                 continue
+        elif unter in CUSTOM_SEITEN_ORDNER:
+            if len(t) != 4 or not t[3].lower().endswith('.html'):
+                fehler.append('%s: In Anpassungen/<Team>/%s/ sind nur einzelne .html-Dateien erlaubt (keine Unterordner).' % (p, unter))
+            continue
         else:
-            fehler.append('%s: In Custom/<Team>/ sind nur die Unterordner vorlagen/, regeln/, skills/ und quellen/ erlaubt.' % p)
+            fehler.append('%s: In Anpassungen/<Team>/ sind nur die Unterordner %s erlaubt.' % (p, CUSTOM_UNTERORDNER))
             continue
         if p.lower().endswith('.md'):
             if team not in team_namen:
-                team_namen[team] = namen_agents | {q.rsplit('/', 1)[-1] for q in _rel('Custom/%s/**/*.md' % team)}
+                team_namen[team] = namen_agents | {q.rsplit('/', 1)[-1] for q in _rel('Anpassungen/%s/**/*.md' % team)}
             for v in sorted(set(VERWEIS.findall(_text(p) + ' '))):
                 ziel = v.rstrip('.,;:)')
                 if not (os.path.exists(os.path.join(ROOT, ziel)) if '/' in v else ziel in team_namen[team]):
@@ -794,7 +800,7 @@ def main(argv=None):
         vp = _modul('vorlage_pruefen', os.path.join(HERE, 'vorlage-pruefen.py'))
         sync = _modul('sync_vorlage', os.path.join(HERE, 'sync-vorlage.py'))
         for team in vorlagen_teams:
-            for p in _rel('Custom/%s/vorlagen/*.html' % team):
+            for p in _rel('Anpassungen/%s/vorlagen/*.html' % team):
                 fehler += ['%s: %s' % (p, t) for t in vp.pruefe(os.path.join(ROOT, p))[0]]
         try:
             allg = sync.lesen(sync.ALLG)[0]
@@ -803,7 +809,7 @@ def main(argv=None):
                 if custom_team(rel_k) in vorlagen_teams:
                     fehler.append('%s: Kern-Datei %s (python .agents/gemeinsam/scripts/sync-vorlage.py --vorlagen ausführen).' % (rel_k, zustand))
         except Exception as e:
-            fehler.append('Custom/%s/vorlagen/: Kern-Dateien nicht prüfbar: %s' % (vorlagen_teams[0], e))
+            fehler.append('Anpassungen/%s/vorlagen/: Kern-Dateien nicht prüfbar: %s' % (vorlagen_teams[0], e))
 
     # 2. Test-XML lesbar, Vorschau erneuern (auch allein geänderte Vorschau.html gegen ihre Fragen-XML prüfen)
     xml = [p for p in dateien if quiz.ist_quiz(p) and os.path.isfile(os.path.join(ROOT, p))]
@@ -850,7 +856,7 @@ def main(argv=None):
         # committet nur Handbuch und Vorschau, auf GitHub muss eine veraltete Anbindung deshalb ein Fehler bleiben (Selbsttest)
         neu_geschrieben += _modul('anbindung', os.path.join(HERE, 'anbindung.py')).schreiben()
 
-    # 5. bis 7. Werkzeugschutz, Abteilungsschutz, Notizschutz (vor dem Handbuch: zurückgehaltene Custom-Skills werden im Handbuch ausgelassen)
+    # 5. bis 7. Werkzeugschutz, Abteilungsschutz, Notizschutz (vor dem Handbuch: zurückgehaltene Team-Skills werden im Handbuch ausgelassen)
     isolieren = bool(a.zurueckhalten and a.seit)
     f, w, zurueck = geschuetzt(hb, a.seit, isolieren)
     fehler += f
@@ -861,7 +867,7 @@ def main(argv=None):
 
     # 3. Handbuch
     custom_ohne = set(zurueck) | {schutz.zurueck_pfad(_pfad_aus_fehlermeldung(t)) for t in fehler
-                                  if _pfad_aus_fehlermeldung(t).lower().startswith('custom/')}
+                                  if _pfad_aus_fehlermeldung(t).lower().startswith('anpassungen/')}
     s = hb.lesen(hb.DATEI)
     neu, fehlen = hb.erneuern(s, ohne_pfade=custom_ohne)
     fehler += ['%s: %s' % (hb.DATEI, t) for t in hb.pruefen(neu)]
@@ -873,16 +879,21 @@ def main(argv=None):
         elif not a.seit:
             warnungen.append('%s: Automatische Teile sind veraltet (mit --erneuern neu schreiben).' % hb.DATEI)
 
-    # 3b. Bedienung.html (nur auf GitHub oder für Werkzeug-Verantwortliche erneuern, damit andere kein geschütztes Ziel im Arbeitsstand bekommen)
-    if os.path.isfile(BEDIENUNG) and os.path.isfile(os.path.join(ROOT, 'Bedienung.html')):
+    # 3b. .agents/handbuch/Bedienung.html ist Werkzeug: Erneuern nur Werkzeug-Verantwortliche am Rechner. GitHub
+    # erneuert sie nicht (der Bot darf Werkzeug nicht pushen, Ruleset "Schutz: Werkzeug") und weist nur darauf hin.
+    if os.path.isfile(BEDIENUNG) and os.path.isfile(os.path.join(ROOT, '.agents', 'handbuch', 'Bedienung.html')):
         bd = _modul('bedienung', BEDIENUNG)
         bs = bd.lesen(bd.DATEI)
         bneu = bd.erneuern(bs)
         if bd.DATEI in dateien:
             fehler += ['%s: %s' % (bd.DATEI, t) for t in bd.pruefen(bneu)]
-        if a.erneuern and bneu != bs and (AUF_GITHUB or schutz.rechte()[0]):
-            bd.schreiben(bd.DATEI, bneu)
-            neu_geschrieben.append(bd.DATEI)
+        if bd.ohne_stand(bneu) != bd.ohne_stand(bs):
+            if AUF_GITHUB:
+                warnungen.append('%s: Automatische Teile sind veraltet (Werkzeug-Verantwortliche: pruefen.py --erneuern '
+                                 'am Rechner, dann committen).' % bd.DATEI)
+            elif a.erneuern and schutz.rechte()[0]:
+                bd.schreiben(bd.DATEI, bneu)
+                neu_geschrieben.append(bd.DATEI)
 
     # 4. Mitdokumentieren
     ohne = doku_fehlt(hb, dateien, a.seit, a.intern)
@@ -896,7 +907,7 @@ def main(argv=None):
     if any(p in ('AGENTS.md', 'CLAUDE.md') or p.startswith(('.agents/', '.claude/', '.gemini/')) for p in dateien):
         fehler += selbsttest()
 
-    # Mit --zurueckhalten (GitHub): Inhalts- und Größenfehler in Unterricht/, Notizen/ und Custom/ halten ebenfalls nur ihren
+    # Mit --zurueckhalten (GitHub): Inhalts- und Größenfehler in Unterricht/, Notizen/ und Anpassungen/ halten ebenfalls nur ihren
     # Bereich an, solange kein globaler Werkzeug-/Vorlagen-Umbau dahintersteckt.
     globaler_umbau = any(p == PASSWORT_DATEI or p == quiz.VORLAGE_REL or p == '.agents/gemeinsam/scripts/bauen.py'
                          or p.startswith('.agents/gemeinsam/templates/') for p in dateien)
@@ -913,7 +924,7 @@ def main(argv=None):
                 verbleibend.append(t)
         fehler = verbleibend
         # Zurückgehaltene Team-Vorlagen/Kern-Dateien halten auch abhängige Themenordner mit zurück
-        kern_zurueck = [p for p in set(dateien) | set(_rel('Custom/*/vorlagen/kern/*'))
+        kern_zurueck = [p for p in set(dateien) | set(_rel('Anpassungen/*/vorlagen/kern/*'))
                         if kette.bauen.ist_kern_datei(p) and any(p == z or (z.endswith('/') and p.startswith(z)) for z in zurueck)]
         for t_ordner in kette.bauen.themen_mit_kern(kern_zurueck):
             zurueck.add(t_ordner + '/')

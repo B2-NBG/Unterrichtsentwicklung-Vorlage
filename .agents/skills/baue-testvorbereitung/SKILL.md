@@ -19,7 +19,7 @@ Die Regeln aus `seite.md`, `faecher.md` (Fach- und Abteilungsregeln), `sprache.m
 ## Schritt 1 – Thema und Unterlagen (im Chat, zuerst)
 Fehlt etwas davon in der Nachricht, im Chat fragen (eine Nachricht, nummeriert):
 1. **Thema** der Testvorbereitung (z. B. „Toleranzen“, „Satz des Pythagoras“).
-2. **Wo liegen die Unterlagen?** Ordner oder Dateien, z. B. vorhandene E-Learnings in `Unterricht/…`, Bausteine und Bauskripte in `<Thema>/quellen/` der vorhandenen Lernpakete oder in `Custom/<Team>/quellen/` (Fachregel). Originale der Lehrkraft (PDFs, Skripte, Musterlösungen) kommen nach `NurLokal/<Thema>/` und werden nicht aufgehoben (`ablage.md`). Gibt es noch keinen Ordner, `NurLokal/<Thema>/` anlegen und die Lehrkraft bitten, die Unterlagen hineinzulegen (Ordner im Finder/Explorer öffnen: `open` bzw. `explorer`).
+2. **Wo liegen die Unterlagen?** Ordner oder Dateien, z. B. vorhandene E-Learnings in `Unterricht/…`, Bausteine und Bauskripte in `<Thema>/quellen/` der vorhandenen Lernpakete oder in `Anpassungen/<Team>/quellen/` (Fachregel). Originale der Lehrkraft (PDFs, Skripte, Musterlösungen) kommen nach `NurLokal/<Thema>/` und werden nicht aufgehoben (`ablage.md`). Gibt es noch keinen Ordner, `NurLokal/<Thema>/` anlegen und die Lehrkraft bitten, die Unterlagen hineinzulegen (Ordner im Finder/Explorer öffnen: `open` bzw. `explorer`).
 3. **Welche Teilthemen kommen im Test vor?** (Was nicht drankommt, wird nicht geübt.)
 4. **Gibt es den echten Test schon?** (z. B. `Test-<Thema>/Fragen-*.xml` aus moodle-fragenersteller oder ein Test-PDF) Dann übernimmt die Testvorbereitung Aufgabenarten, Schwierigkeit, Hilfsmittel und Zeit, aber **keine Aufgabe des Tests** (keine gleiche Frage, keine gleichen Zahlen).
 

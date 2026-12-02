@@ -86,6 +86,9 @@ Moodle-Besitzer | 2
 # ---------- Lehrplan, Kalender, Sprache ----------
 Lehrplan | Bayerischer LehrplanPLUS | https://www.lehrplanplus.bayern.de
 Ferien-Quelle | https://www.km.bayern.de/termine/ferien-und-feiertage
+# Blockplan-Quelle: Webseite der Schule mit den Blockplänen (Schulwochen je Klasse), nur bei Blockunterricht.
+# Der Helfer schuldaten-agent holt sie dort bei Bedarf neu. Leer = Websuche, sonst fragt er die Lehrkraft.
+Blockplan-Quelle |
 # Sprachsensibel schreiben (sprache.md): Pflicht in diesen Klassentypen, sonst Richtschnur
 Sprache-Pflicht | BVJ | BIK | BFS
 

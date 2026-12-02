@@ -1,6 +1,6 @@
 """
 sync-vorlage.py - überträgt die Vorlagenblöcke (Stil, Knopfleiste, Dialoge, Script) aus templates/Fachunterricht.html
-in templates/Allgemeinbildung.html, in die Layout-Vorlagen der Teams (Custom/<team>/vorlagen/<Name>.html) und in alle Seiten
+in templates/Allgemeinbildung.html, in die Layout-Vorlagen der Teams (Anpassungen/<team>/vorlagen/<Name>.html) und in alle Seiten
 in Unterricht/. So funktionieren Bewertung, Abgabe, SCORM, PDF-Export, Leerdruck, Hell/Dunkel und Lösungssperre
 überall gleich.
 
@@ -19,7 +19,7 @@ Nach dem Kopieren einer Vorlage für eine neue Seite: --datei <neue Seite> --sch
 Blöcke:
   Fachunterricht.html:head|tools|modals|scripts   aus Fachunterricht.html (in jeder Seite)
   Allgemeinbildung.html:stil|script               aus Allgemeinbildung.html (nur Seiten im Layout "Lernschritte")
-  <team>/<Name>.html:stil|script                  aus Custom/<team>/vorlagen/<Name>.html (Layout-Vorlage eines Teams): nur
+  <team>/<Name>.html:stil|script                  aus Anpassungen/<team>/vorlagen/<Name>.html (Layout-Vorlage eines Teams): nur
                                                   Seiten, die diese Markierung tragen (also aus der Vorlage kopiert sind)
 Team-Vorlagen (layouts): Eine Layout-Vorlage enthält die vier Blöcke aus Fachunterricht.html (markiert) und höchstens
 je einen eigenen, markierten Block stil und script. Freie Vorlagen (<meta name="vorlage-art" content="frei">)
@@ -29,7 +29,7 @@ Alles außerhalb der Blöcke bleibt Byte für Byte erhalten.
 
 Kern (kern/): --vorlagen schreibt zusätzlich Stil und Script der Vorlagen als Dateien: .agents/gemeinsam/templates/kern/
 (Fachunterricht.head.css, Fachunterricht.scripts-1.js, Fachunterricht.scripts-2.js, Allgemeinbildung.stil.css,
-Allgemeinbildung.script.js) und Custom/<team>/vorlagen/kern/<Name>.stil.css|.script.js. Inhalt ist genau der Text zwischen den
+Allgemeinbildung.script.js) und Anpassungen/<team>/vorlagen/kern/<Name>.stil.css|.script.js. Inhalt ist genau der Text zwischen den
 Tags, Zeilenende \n (bauen.py passt es beim Bauen an die Seite an). --pruefen (ohne --datei) meldet, wenn eine
 Kern-Datei nicht zur Vorlage passt. bauen.py setzt Seiten mit verlinktem Kern wieder zusammen.
 
@@ -65,7 +65,13 @@ sys.path.insert(0, HIER)   # profil.py liegt daneben
 import profil  # noqa: E402
 _SCHRIFT = profil.wert('Schrift-Zeichnen', '')   # Ordner mit den WOFF-Teilmengen, leer = Systemschrift
 SCHRIFTEN = os.path.join(ROOT, *_SCHRIFT.replace('\\', '/').split('/')) if _SCHRIFT else ''
-CUSTOM = os.path.join(ROOT, 'Custom')   # Vorlagen der Teams: Custom/<team>/vorlagen/<Name>.html
+SCHRIFT_LIZENZEN = '.agents/gemeinsam/data/erscheinungsbild/schrift-zeichnen/lizenzen'   # wo die Lizenztexte heute liegen
+# Altlast (02.12.2026, Entscheidung der Lehrkraft): Der Kommentar in kern/schrift-zeichnen.css nennt noch die frühere
+# Ablage Ressourcen/. Er steckt in allen Lernpaketen fürs Technische Zeichnen; ein neuer Text hieße 20 neue Paketversionen
+# nur wegen eines Kommentars. Beim nächsten echten Umbau des Kerns durch _SCHRIFT und SCHRIFT_LIZENZEN ersetzen.
+HERKUNFT_KERN = _SCHRIFT
+LIZENZEN_KERN = SCHRIFT_LIZENZEN
+CUSTOM = os.path.join(ROOT, 'Anpassungen')   # Vorlagen der Teams: Anpassungen/<team>/vorlagen/<Name>.html
 ALLG_NAME = 'Allgemeinbildung.html'
 FREI = re.compile(r'<meta\s+name="vorlage-art"\s+content="frei"\s*/?>', re.I)
 
@@ -235,7 +241,7 @@ def schrift_css():
     if _schrift_css is None:
         zeilen = ['<style id="zeichen-schriften">',
                   '/* Schriften fürs Zeichnen, eingesetzt von sync-vorlage.py aus '
-                  '%s (Lizenzen der Schriften: in diesem Ordner). ' % _SCHRIFT.replace('\\', '/') +
+                  '%s (Lizenzen der Schriften: in diesem Ordner). ' % HERKUNFT_KERN +
                   '*/']
         for datei, fam, w, st in SCHNITTE:
             p = os.path.join(SCHRIFTEN, datei)
@@ -305,7 +311,7 @@ def vorlage_von(s):
 
 
 def kennung(pfad):
-    """Custom/<team>/vorlagen/<Name>.html -> "<team>/<Name>.html" (so heißen die Markierungen der eigenen Blöcke)."""
+    """Anpassungen/<team>/vorlagen/<Name>.html -> "<team>/<Name>.html" (so heißen die Markierungen der eigenen Blöcke)."""
     return '%s/%s' % (os.path.basename(os.path.dirname(os.path.dirname(pfad))), os.path.basename(pfad))
 
 
@@ -559,7 +565,7 @@ def vorlagen_sync(fach_s, schreibe=True):
             print('%-8s Markierung ergänzt' % n)
     liste = [(ALLG_NAME, ALLG, allg_s, neu, bom)]
     for k, p, s, b, frei in team_vorlagen():
-        anzeige = 'Custom/%s/vorlagen/%s' % tuple(k.split('/', 1))
+        anzeige = 'Anpassungen/%s/vorlagen/%s' % tuple(k.split('/', 1))
         if frei:
             print('%s: freie Vorlage (übersprungen)' % anzeige)
             continue

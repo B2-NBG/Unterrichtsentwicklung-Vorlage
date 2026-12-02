@@ -100,6 +100,9 @@ def bloecke(profil=None):
             'land': pr.wert('Land', '') or 'dem eigenen Land',
             'lehrplan': ', '.join(lehrplan) or ohne,
             'ferien': pr.wert('Ferien-Quelle', '') or ohne,
+            'blockplan': pr.wert('Blockplan-Quelle', '') or ohne,
+            'schule': '%s%s, %s' % (pr.wert('Schule', '') or 'die eigene Schule',
+                                    ' (%s)' % pr.wert('Kurzname') if pr.wert('Kurzname', '') else '', schulart[0]),
             'schutz': pr.wert('Schutz'), 'zustellung': pr.wert('Zustellung'),
             'teamordner': '`%s - %s/%s`' % tuple(ordner[:3]) if pr.wert('Zustellung') == 'power-automate' and len(ordner) > 2
             else '(im Schulprofil keiner, Zustellung "%s")' % pr.wert('Zustellung')}

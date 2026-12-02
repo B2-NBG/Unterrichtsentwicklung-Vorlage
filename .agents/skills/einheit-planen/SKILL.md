@@ -23,14 +23,16 @@ Ablageort: `Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>-Unterrichtsplan/` (`a
 
 Gib den Auftrag in 3 Zeilen wieder, dann starte.
 
-## Schritt 1 – Lehrplan → `lehrplan-agent`
-Bitte ihn um die passenden LehrplanPLUS-Kompetenzen und 3–5 Lernziele zu diesem Thema und dieser Jahrgangsstufe.
+## Schritt 1 – Lehrplan und Schulkalender → `schuldaten-agent`
+Zwei Aufträge, parallel: **Lehrplan** (die passenden Kompetenzen und 3–5 Lernziele zu diesem Thema und dieser
+Jahrgangsstufe) und **Ferien** (Zeitraum ab dem Startdatum, großzügig bemessen). Hat die Klasse Blockunterricht
+(Abschnitt `BW<n>`), dazu **Blockplan** (Klasse, Schuljahr, Ausgabepfad im Arbeitsordner).
 
 ## Schritt 2 – Stunden → `unterrichts-planer`
 Gib ihm den Auftrag (mit der Wahl bei den Niveaus) und das Lehrplanergebnis. Er liefert den Stundenplan mit Aufbau.
 
 ## Schritt 3 – Termine → `kalender-agent`
-Gib ihm das Startdatum, die Unterrichtstage/-zeiten, die Anzahl der Stunden, die Stundentitel aus Schritt 2 und den Pfad für die `.ics`-Datei: `<Ablageort>/<Thema>-Stunden.ics`.
+Gib ihm das Startdatum, die Unterrichtstage/-zeiten, die Anzahl der Stunden, die Stundentitel aus Schritt 2, die Ferien und gegebenenfalls die Schulwochen der Klasse aus Schritt 1 und den Pfad für die `.ics`-Datei: `<Ablageort>/<Thema>-Stunden.ics`.
 Er überspringt Ferien, schreibt die `.ics`-Datei und liefert die Terminliste. Erst nach Schritt 2 starten: Er braucht die Stundentitel.
 
 ## Schritt 4 – Bauen (zusammenfügen)

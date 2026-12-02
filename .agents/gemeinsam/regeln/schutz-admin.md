@@ -10,7 +10,7 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
     `#Handbuch.html` ist nicht gesperrt (automatische Teile, Commit von GitHub), das von Hand Geschriebene prüft
     `pruefen.py` nach dem Push.
   - „Schutz: <team>“ je Team: seine Klassen (`Unterricht/<Klasse>/`), Fächer (`Unterricht/*/<Fach>/`), sein
-    Notizbuch (`Notizen/<team>-NOTIZEN.md`) und seinen Custom-Bereich (`Custom/<team>/`), ausgenommen die Frei-Muster und in den eigenen Klassen die Fächer anderer Teams. Vorbei dürfen das Team und
+    Notizbuch (`Notizen/<team>-NOTIZEN.md`) und seinen Anpassungsbereich (`Anpassungen/<team>/`), ausgenommen die Frei-Muster und in den eigenen Klassen die Fächer anderer Teams. Vorbei dürfen das Team und
     `werkzeug-verantwortliche`.
   - „Schutz: main“: kein Force-Push, kein Löschen von `main`, für alle.
   - „Schutz: Dateigröße“: Dateien über 5 MB und `.h5p`/`.zip` (wie `pruefen.py`, steht im Skript, nicht in
@@ -43,7 +43,7 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
   Lauf unter den 100 neuesten), wird der Lauf rot, statt alles dem letzten Push zuzuordnen. Es zählt nur, was sich wirklich geändert hat: Wurde eine Änderung
   zurückgenommen, ist sie erledigt. Ein späterer Push gibt nichts frei, auch nicht von Werkzeug-Verantwortlichen.
 - **Was dann angehalten wird:** Werkzeug ohne Werkzeugrecht, gelöschte/geänderte Zeilen in den `Frei`-Listen ohne Werkzeugrecht,
-  unlesbare Teams, abweichende Rulesets und Fehler in `Ressourcen/` oder im Handbuch halten **alles** an.
+  unlesbare Teams, abweichende Rulesets und Fehler im Handbuch halten **alles** an.
 - **Zurückhalten (Schutz- und Inhaltsfehler je Bereich):** Ein Fehler in `Unterricht/` oder `Notizen/` (Abteilungs- oder Notizschutz,
   manuell geänderte fremde `Vorschau.html`, aber auch vergessene Lernpaket-Version, fehlerhafter Steckbrief/Kursplan, defektes
   Test-XML, fehlender `loesung-hash` oder Datei über 5 MB) hält nur das Betroffene an: den Themen-/Test-Ordner bzw. Kursplan

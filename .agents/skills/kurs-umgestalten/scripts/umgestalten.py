@@ -9,24 +9,24 @@ Aufruf im Projektordner (am Mac python3):
   python .agents/skills/kurs-umgestalten/scripts/umgestalten.py --plan <Kursplan> --sicherung <Sicherung.mbz> --kursbeginn TT.MM.JJJJ
 
 --kursbeginn: der Kursbeginn, der im Zielkurs der Lernplattform steht (Einstellungen, gesperrt). Pflicht.
---version: Fassungsnummer (sonst die nächste freie in Ressourcen/Kurssicherungen-Moodle/).
+--schulwochen: Blöcke und Schulwochen vom Helfer schuldaten-agent (JSON), Pflicht, wenn der Kursplan einen Blockplan hat.
+--version: Fassungsnummer (sonst die nächste freie im Ablageordner).
 --kursbild-behalten: Kursbild der Sicherung nicht ersetzen.
-Ergebnis in Ressourcen/Kurssicherungen-Moodle/ (nur lokal): <Kurzname>-V<n>.mbz und Anleitung-<Kurzname>-V<n>.html.
+Ergebnis im Temp-Ordner unter kurssicherungen/ (nur lokal): <Kurzname>-V<n>.mbz und Anleitung-<Kurzname>-V<n>.html.
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import html
-import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kurslib import (ABLAGE, PROJEKT, SKILL, Sicherung, berlin, datum, de, ersetze, fehler, lese_plan,  # noqa: E402
-                     ohne_icon, projektpfad, slug)
+from kurslib import (ABLAGE, PROJEKT, SKILL, Sicherung, berlin, blockplan_aus, datum, de, ersetze, fehler,  # noqa: E402
+                     lese_plan, ohne_icon, slug)
 from gestalten import gestalten  # noqa: E402
 from kursbild import kursbild  # noqa: E402
 
@@ -86,11 +86,13 @@ def main():
     p.add_argument("--plan", required=True, help="Kursplan (Name von Unterricht/<Klasse>[/<Fach>]/Kursumbau-<Kurs>.json oder Pfad)")
     p.add_argument("--sicherung", required=True, help="Sicherung aus der Lernplattform (.mbz, ohne Nutzerdaten)")
     p.add_argument("--kursbeginn", required=True, help="Kursbeginn des Zielkurses in der Lernplattform (TT.MM.JJJJ)")
+    p.add_argument("--schulwochen", help="Blöcke und Schulwochen vom Helfer schuldaten-agent (.json), bei Blockplan Pflicht")
     p.add_argument("--version", type=int, help="Fassungsnummer (sonst die nächste freie)")
     p.add_argument("--kursbild-behalten", action="store_true", help="Kursbild der Sicherung behalten")
     a = p.parse_args()
 
     plan = lese_plan(a.plan)
+    blockplan = blockplan_aus(plan, a.schulwochen)
     beginn = datum(a.kursbeginn)
     basis = slug(plan["kurs"]["kurzname"])
     ABLAGE.mkdir(parents=True, exist_ok=True)
@@ -103,10 +105,8 @@ def main():
 
     s = Sicherung(a.sicherung)
     print(f"Sicherung: {s.pfad.name}  ({s.kurs()['vollname']})")
-    blockplan = None
-    if plan.get("blockplan"):
-        blockplan = json.loads(projektpfad(plan["blockplan"]).read_text(encoding="utf-8"))
-        print("Blockplan:", plan["blockplan"])
+    if blockplan:
+        print("Blockplan:", blockplan["quelle"] or a.schulwochen, f"(Stand {blockplan['stand']})" if blockplan["stand"] else "")
         print("\n".join(blockplan_modul.setze_blockplan(s, blockplan)))
     png = None if a.kursbild_behalten else kursbild(plan)
     print("\n".join(gestalten(s, plan, png)))

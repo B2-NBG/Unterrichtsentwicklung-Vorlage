@@ -1,6 +1,6 @@
 """
 uebersicht.py - zeigt die Gliederung einer Moodle-Kurssicherung (Reiter, Unterreiter, Unterabschnitte, Anzahl der Inhalte,
-Kursbeginn) und gleicht sie mit Kursplan und Blockplan ab. Mit --entwurf entsteht ein Kursplan-Entwurf für einen neuen Kurs.
+Kursbeginn) und gleicht sie mit Kursplan und der Reiter-Zuordnung des Blockplans ab. Mit --entwurf entsteht ein Kursplan-Entwurf für einen neuen Kurs.
 
 Aufruf im Projektordner:
   python .agents/skills/kurs-umgestalten/scripts/uebersicht.py --sicherung <Sicherung.mbz> [--plan <Kursplan>]
@@ -57,7 +57,7 @@ def main():
     im_plan = {ohne_icon(r["name"]) for r in plan["reiter"]} if plan else set()
     bp = {}
     if plan and plan.get("blockplan"):
-        bp = {ohne_icon(x): w for x, w in json.loads(projektpfad(plan["blockplan"]).read_text(encoding="utf-8"))["abschnitte"].items()}
+        bp = {ohne_icon(x): w for x, w in plan["blockplan"].get("abschnitte", {}).items()}
     alle_unter = set()
     for g in gruppen_baum(sek):
         for i, nr in enumerate(g):

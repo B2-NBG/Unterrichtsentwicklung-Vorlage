@@ -1,6 +1,6 @@
 # Ablage und Namen
 
-Gilt für alles in `Unterricht/`, `FREIGABE-SYNC/` (Gebautes, `zustellung.md`), `Notizen/` und `Ressourcen/`. Die Regel steht als Code in
+Gilt für alles in `Unterricht/`, `FREIGABE-SYNC/` (Gebautes, `zustellung.md`) und `Notizen/`. Die Regel steht als Code in
 `.agents/gemeinsam/scripts/unterrichtsmaterial.py`, `pruefen.py` prüft sie vor jedem Commit und auf GitHub.
 
 ## Ordnerschema
@@ -48,11 +48,11 @@ groß und Umlaute; von Hand gilt (vor dem Speichern prüfen):
   Skills, Notizbücher). Unter Windows über einen Zwischennamen umbenennen (`git mv name name.__tmp__`, dann `git mv
   name.__tmp__ Name`), sonst erkennt Git die Änderung nicht.
 
-## Quellen, Kursdateien, Ressourcen
-Bauskripte und Rohgrafiken eines Lernpakets in `<Thema>/quellen/` (nie im Paket, keine neue Version), für ein Fach in
-`Custom/<Team>/quellen/<Name>/`; Bilder nur in `<Thema>/bilder/`; je Datei höchstens 1 MB; **Originale** (Office, Aufgaben-PDFs,
-Lösungen, alte HTML, Archive) nur in `NurLokal/`. Kursbanner und `Kursumbau-<Kurs>.json` neben dem Kursplan. `Ressourcen/` nur für die
-ganze Schule (Logo, Schriften, Formulare, Blockpläne), Neues nur über Werkzeug-Verantwortliche; Fachquellen: `faecher.md`.
+## Quellen, Kursdateien, Schulweites
+Bauskripte und Rohgrafiken eines Lernpakets in `<Thema>/quellen/` (nie im Paket), für ein Fach in `Anpassungen/<Team>/quellen/<Name>/`; Bilder nur in
+`<Thema>/bilder/`; je Datei höchstens 1 MB; **Originale** (Office, Aufgaben-PDFs, Lösungen, alte HTML, Archive) nur in `NurLokal/`. Kursbanner und
+`Kursumbau-<Kurs>.json` neben dem Kursplan. Formulare und Präsentationen eines Teams als `.html` in `Anpassungen/<Team>/formulare/` bzw. `praesentationen/`.
+Schulweites: `.agents/gemeinsam/data/erscheinungsbild/`. Blockpläne, Lehrpläne und Ferien holt der Helfer `schuldaten-agent`, nie im Projekt. Fachquellen: `faecher.md`.
 
 ## Dateiformate
 Interne Arbeitsdateien (Notizen, Festlegungen, Wegweiser, Regeln) sind `.md`, nie `.txt` (Datendateien für Skripte wie `faecher.txt` bleiben). Jeder

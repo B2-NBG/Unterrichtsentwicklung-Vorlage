@@ -89,7 +89,7 @@ def main():
         quellen = pz.kurs_quellen(m, k)
         pruefe(k in quellen, 'der Kursplan ist Quelle')
         pruefe(pz.kurse_geaendert(m, [k]) == [k], 'geänderter Kursplan: nur dieser Kurs')
-        andere = [q for q in quellen if not q.endswith('/') and (q.startswith('Ressourcen/') or m.ist_kursdatei(q))]
+        andere = [q for q in quellen if not q.endswith('/') and (q.startswith('.agents/skills/kursbanner/fotos/') or m.ist_kursdatei(q))]
         if andere:
             pruefe(k in pz.kurse_geaendert(m, [andere[0]]), 'geändertes Banner: Kurs neu')
         pruefe(pz.kurse_geaendert(m, ['Unterricht/ALLE/X/Y/Thema/index.html']) == [], 'fremde Seite: kein Kurs')
@@ -104,13 +104,13 @@ def main():
         m.ROOT = tmp
         os.makedirs(os.path.join(tmp, 'Unterricht', 'ALLE10', 'Eth'))
         paket = 'FREIGABE-SYNC/Pakete/ALLE10/Eth/ALLE10_Eth_BW7_Testpaket_scorm.zip'
-        plan = {'kurs': {'kurzname': 'Probe', 'banner': 'Ressourcen/Bilder/b.png'},
+        plan = {'kurs': {'kurzname': 'Probe', 'banner': 'Unterricht/ALLE10/Eth/Eth-Kursbanner.png'},
                 'abschnitte': [{'dateien': [{'typ': 'scorm', 'datei': paket, 'link': 'linkseite'}]}]}
         with open(os.path.join(tmp, 'Unterricht', 'ALLE10', 'Eth', 'Kurs-ALLE10-Eth.json'), 'w', encoding='utf-8') as f:
             json.dump(plan, f)
         seite = 'Unterricht/ALLE10/Eth/BW7/Testpaket/index.html'
         pruefe(pz.kurse_geaendert(m, [seite]) == [], 'Paket mit Link geändert: kein Neubau (Moodle holt es selbst)')
-        pruefe(pz.kurse_geaendert(m, ['Ressourcen/Bilder/b.png']) == ['Unterricht/ALLE10/Eth/Kurs-ALLE10-Eth.json'], 'Banner geändert: Neubau')
+        pruefe(pz.kurse_geaendert(m, ['Unterricht/ALLE10/Eth/Eth-Kursbanner.png']) == ['Unterricht/ALLE10/Eth/Kurs-ALLE10-Eth.json'], 'Banner geändert: Neubau')
         del plan['abschnitte'][0]['dateien'][0]['link']
         with open(os.path.join(tmp, 'Unterricht', 'ALLE10', 'Eth', 'Kurs-ALLE10-Eth.json'), 'w', encoding='utf-8') as f:
             json.dump(plan, f)

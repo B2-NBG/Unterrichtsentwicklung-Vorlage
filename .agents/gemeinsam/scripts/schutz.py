@@ -18,8 +18,8 @@ Aus pruefen.py herausgelöst (24.11.2026), ohne das Verhalten zu ändern; die Te
      geprüft wie der Unterricht eines Teams). Notizschutz gilt für das gemeinsame Notizbuch ALLE: todo_fehler und
      notizen_fehler prüfen den Inhalt; wem ein Eintrag gehört, sagen ersteller (Name, @login) und Ich (Login zählt,
      ältere Einträge ohne Login: der Name; mein_login am Rechner). Alles andere in Notizen/ ist ein Fehler.
-   - Abteilungs-Baukasten der Teams (custom_team): Custom/<team>/ gehört dem Team (Regeln.team), Dateien direkt in
-     Custom/ sind Werkzeug. Geänderte Vorlagen prüft vorlage-pruefen.py, Custom/ prüft custom_pruefen() (pruefen.py).
+   - Abteilungs-Baukasten der Teams (custom_team): Anpassungen/<team>/ gehört dem Team (Regeln.team), Dateien direkt in
+     Anpassungen/ sind Werkzeug. Geänderte Vorlagen prüft vorlage-pruefen.py, Anpassungen/ prüft custom_pruefen() (pruefen.py).
    - Tests: handbuch.test.py ersetzt GitHub durch eine Teams-Datei (UNTERRICHT_TEAMS_TEST, am Rechner dazu UNTERRICHT_ICH).
 Nur Python-Standardbibliothek (Windows, Mac, GitHub).
 """
@@ -131,22 +131,22 @@ def notizbuch(pfad):
 
 
 def custom_team(pfad):
-    """Team (klein), dem Custom/<team>/… gehört. '' für alles andere, auch für Dateien direkt in Custom/."""
+    """Team (klein), dem Anpassungen/<team>/… gehört. '' für alles andere, auch für Dateien direkt in Anpassungen/."""
     t = pfad.split('/')
-    return t[1].lower() if len(t) > 2 and t[0].lower() == 'custom' else ''
+    return t[1].lower() if len(t) > 2 and t[0].lower() == 'anpassungen' else ''
 
 
 vorlagen_team = custom_team
 
 
 def bereich(dateien):
-    """Wie der Bereich eines Teams in einer Meldung heißt: Notizbuch, Vorlagen, Regeln, Skills, Custom-Bereich oder Unterricht."""
+    """Wie der Bereich eines Teams in einer Meldung heißt: Notizbuch, Vorlagen, Regeln, Skills, Anpassungsbereich oder Unterricht."""
     if all(notizbuch(p) for p in dateien):
         return 'Notizbuch'
     if all(custom_team(p) for p in dateien):
         unter = {p.split('/')[2].lower() for p in dateien if len(p.split('/')) > 3}
         return {'vorlagen': 'Vorlagen', 'regeln': 'Regeln', 'skills': 'Skills'}.get(
-            next(iter(unter)) if len(unter) == 1 else '', 'Custom-Bereich')
+            next(iter(unter)) if len(unter) == 1 else '', 'Anpassungsbereich')
     return 'Unterricht'
 
 
@@ -194,7 +194,7 @@ class Regeln:
             return False
         if notizbuch(pfad) == TEAM_WERKZEUG:   # Notizbuch der Werkzeug-Verantwortlichen
             return True
-        if pfad.lower().startswith('custom/'):   # Custom/<team>/ gehört dem Team, der Rest ist Werkzeug
+        if pfad.lower().startswith('anpassungen/'):   # Anpassungen/<team>/ gehört dem Team, der Rest ist Werkzeug
             return custom_team(pfad) in ('', TEAM_WERKZEUG)
         if any(self._passt(pfad, m) for m in self.werkzeug):
             return True
@@ -204,7 +204,7 @@ class Regeln:
     def team(self, pfad):
         """Zuständiges Team: '' = frei (kein Unterricht oder "Frei"), None = Unterricht ohne Zuordnung.
         Ein Team-Notizbuch (notizbuch) gehört seinem Team, das der Werkzeug-Verantwortlichen ist Werkzeug."""
-        eigen = notizbuch(pfad) or custom_team(pfad)   # Notizbuch oder Custom-Bereich eines Teams
+        eigen = notizbuch(pfad) or custom_team(pfad)   # Notizbuch oder Anpassungsbereich eines Teams
         if eigen:
             return '' if self.ist_frei(pfad) or self.ist_werkzeug(pfad) else eigen
         t = pfad.split('/')
@@ -563,7 +563,7 @@ def todo_fehler(pfade, alt_commit, ich, neu_commit=None):
             fremd.append(p)
     if fremd:
         fehler.append('In Notizen/ liegen nur Notizbücher (%s und je Team Notizen/<Teamname>-NOTIZEN.md), keine anderen '
-                      'Dateien und keine Ordner: %s. Quellen gehören zum Unterricht (<Thema>/quellen/ oder Custom/<Teamname>/quellen/).' % (ALLE, kurz(fremd)))
+                      'Dateien und keine Ordner: %s. Quellen gehören zum Unterricht (<Thema>/quellen/ oder Anpassungen/<Teamname>/quellen/).' % (ALLE, kurz(fremd)))
     return fehler
 
 
@@ -798,13 +798,13 @@ def von_hand():
 
 def zurueck_pfad(p):
     """Was für eine geänderte Datei zurückgehalten wird: ihr Themen- bzw. Test-Ordner (Unterricht/<Klasse>/<Fach>/
-    <Abschnitt>/<Ordner>/, wird als Ganzes gebaut und zugestellt), ein Skill-/Vorlagen-Ordner in Custom/<team>/,
+    <Abschnitt>/<Ordner>/, wird als Ganzes gebaut und zugestellt), ein Skill-/Vorlagen-Ordner in Anpassungen/<team>/,
     sonst die Datei selbst (z. B. ein Kursplan oder eine Regeldatei)."""
     t = p.rstrip('/').split('/')
     if t[0] == 'Unterricht' and (len(t) > 5 or (len(t) == 5 and (
             os.path.isdir(os.path.join(ROOT, *t[:5])) or not os.path.splitext(t[4])[1]))):
         return '/'.join(t[:5]) + '/'
-    if t[0].lower() == 'custom' and len(t) >= 4:
+    if t[0].lower() == 'anpassungen' and len(t) >= 4:
         if t[2].lower() == 'skills' and len(t) >= 5:
             return '/'.join(t[:4]) + '/'
         if t[2].lower() == 'vorlagen':
@@ -860,7 +860,7 @@ def _am_rechner(regeln, d, werkzeug, basis='HEAD'):
     warnungen = ['Auf diesem Rechner steht unterricht.werkzeug "ja", laut GitHub bist du aber nicht im Team "%s". '
                  'Werkzeug-, Notiz- und Abteilungsschutz gelten deshalb wie für alle.' % TEAM_WERKZEUG] if eingerichtet else []
     fehler = ['Werkzeug geändert (%s). Das Werkzeug (Skills, Vorlagen, Skripte, Regeln, Einstellungen, Handbuch und '
-              'alles außerhalb der Arbeitsordner Unterricht/, Notizen/ und Custom/<Teamname>/, auch Ressourcen/ und neue Dateien und Ordner ganz '
+              'alles außerhalb der Arbeitsordner Unterricht/, Notizen/ und Anpassungen/<Teamname>/, auch neue Dateien und Ordner ganz '
               'oben im Repo) ändern nur Werkzeug-Verantwortliche. Änderung zurücknehmen und den Wunsch an die Werkzeug-Verantwortlichen '
               'weitergeben. Eigene Skills gehören in den eigenen Skill-Ordner deines Werkzeugs, nicht ins Projekt. '
               'Werkzeug-Verantwortliche: .agents/gemeinsam/regeln/schutz.md, "Werkzeugschutz".' % kurz(werkzeug)] if werkzeug else []

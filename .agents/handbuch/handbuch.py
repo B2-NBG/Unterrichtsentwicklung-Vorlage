@@ -12,6 +12,9 @@ Automatische Teile im Handbuch (zwischen <!-- AUTO:name --> und <!-- /AUTO:name 
           zum Werkzeug aus .agents/handbuch/neuigkeiten.txt
   fragen  "Häufige Fragen" aus .agents/handbuch/fragen.txt mit Link auf den Abschnitt, der sie beantwortet (unsichtbar, nur für die Suche)
   skills  alle Skills: Kurztexte aus .agents/handbuch/skills.txt, sonst Beschreibung und Auslöser aus der SKILL.md (Helfer stehen nicht im Handbuch)
+  bedienung  das VS-Code-Tutorial (.agents/handbuch/Bedienung.html, frisch erneuert durch bedienung.py) gzip-gepackt als
+          base64 in <script id="bedienung-quelle">: Der Knopf "VS-Code-Tutorial starten" öffnet es im Vollbild, auch dort,
+          wo das Handbuch ohne den Ordner .agents liegt (Teamordner, Download)
   erscheinungsbild, logo, kurzname   aus dem Schulprofil (schule.txt): Schulfarben als CSS-Variablen (der Stil nutzt nur
           var(--haus-…)), Logo als data:-Adresse, Kurzname der Schule im Kopf
 Prüfungen: jede Frage und jeder interne Link hat ein Ziel, ids sind eindeutig, Anfang und Ende der Seite, Tags geschlossen,
@@ -20,8 +23,10 @@ Mitdokumentieren prüft .agents/gemeinsam/scripts/pruefen.py (Muster PFLICHT und
 Nur Python-Standardbibliothek (Windows und Mac).
 """
 import argparse
+import base64
 import datetime
 import glob
+import gzip
 import html
 import importlib.util
 import os
@@ -34,6 +39,7 @@ DATEI = '#Handbuch.html'
 FRAGEN = '.agents/handbuch/fragen.txt'
 SKILLS = '.agents/handbuch/skills.txt'
 NEU = '.agents/handbuch/neuigkeiten.txt'
+BEDIENUNG = '.agents/handbuch/Bedienung.html'
 DOKU = (DATEI, FRAGEN, SKILLS, NEU)
 # Ändert sich davon etwas, muss es dokumentiert werden
 PFLICHT = re.compile(r'^(AGENTS\.md$|CLAUDE\.md$|\.claude/|\.gemini/|\.agents/helfer/|\.agents/skills/[^/]+/[^/]+\.md$'
@@ -122,7 +128,7 @@ def bloecke_skills(ohne_pfade=()):
     teile.append('</div>')
     custom_karten = []
     rx_verboten = re.compile(r'\bClaude\b|\[(?:Titel|Untertitel|Beruf|Thema)[^\]]*\]|\bTODO\b|\*\*|(?:^|\s)##\s')
-    for w in sorted(glob.glob(os.path.join(ROOT, 'Custom', '*', 'skills', '*', 'SKILL.md'))):
+    for w in sorted(glob.glob(os.path.join(ROOT, 'Anpassungen', '*', 'skills', '*', 'SKILL.md'))):
         if os.path.islink(w):
             continue
         rel = os.path.relpath(w, ROOT).replace(os.sep, '/')
@@ -263,6 +269,24 @@ def _profil():
     return mod
 
 
+def block_bedienung():
+    """Das Tutorial, wie bedienung.py es gerade erneuern würde, gzip-gepackt (ohne Zeitstempel, also gleichbleibend) als base64.
+    None, wenn es fehlt oder sich nicht erneuern lässt: Dann bleibt der Block, wie er ist."""
+    if not os.path.isfile(os.path.join(ROOT, *BEDIENUNG.split('/'))):
+        return None
+    try:
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location('bedienung', os.path.join(ROOT, '.agents', 'handbuch', 'bedienung.py'))
+        bd = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bd)
+        text = bd.erneuern(bd.lesen(bd.DATEI))
+    except Exception:
+        return None
+    daten = base64.b64encode(gzip.compress(text.replace('\r\n', '\n').encode('utf-8'), 9, mtime=0)).decode('ascii')
+    zeilen = [daten[i:i + 120] for i in range(0, len(daten), 120)]
+    return '<script type="application/gzip-base64" id="bedienung-quelle">\n%s\n</script>' % '\n'.join(zeilen)
+
+
 def ersetze(s, name, inhalt):
     a, b = '<!-- AUTO:%s -->' % name, '<!-- /AUTO:%s -->' % name
     i, j = s.find(a), s.find(b)
@@ -291,6 +315,9 @@ def erneuern(s, ohne_pfade=()):
     neu = ersetze(neu, 'erscheinungsbild', '<style id="erscheinungsbild">%s</style>' % pr.haus_css())
     neu = ersetze(neu, 'logo', '<img src="%s" alt="Logo der Schule">' % pr.logo_data())
     neu = ersetze(neu, 'kurzname', html.escape(pr.wert('Kurzname'), quote=False))
+    tutorial = block_bedienung() if '<!-- AUTO:bedienung -->' in neu else None
+    if tutorial:
+        neu = ersetze(neu, 'bedienung', block(tutorial))
     code, alt = git('show', 'HEAD:' + DATEI)
     if code == 0 and ohne_stand(alt) == ohne_stand(neu):   # nichts geändert: Stand bleibt
         m = re.search(r'<!-- AUTO:stand -->(.*?)<!-- /AUTO:stand -->', alt, re.S)

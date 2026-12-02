@@ -12,10 +12,10 @@ Alle Regeldateien liegen in `.agents/gemeinsam/regeln/` und werden überall nur 
 
 | Wenn du … | lies zuerst |
 |---|---|
-| Unterrichtsmaterial anlegst, ablegst, umbenennst oder etwas in `Ressourcen/` speicherst | `ablage.md` |
+| Unterrichtsmaterial anlegst, ablegst oder umbenennst | `ablage.md` |
 | Klasse, Beruf, Fach, Abschnitt, Vorlage oder Niveaus brauchst | `dialog.md` |
-| eine Seite (`.html`) oder Vorlage eines Teams (`Custom/<Teamname>/vorlagen/`) baust oder änderst | `seite.md` |
-| Unterrichtsmaterial baust oder `Custom/<Teamname>/` (Regeln, Skills) nutzt oder änderst | `faecher.md` (Fachregel + `Custom/<Teamname>/`) |
+| eine Seite (`.html`) oder Vorlage eines Teams (`Anpassungen/<Teamname>/vorlagen/`) baust oder änderst | `seite.md` |
+| Unterrichtsmaterial baust oder `Anpassungen/<Teamname>/` (Regeln, Skills) nutzt oder änderst | `faecher.md` (Fachregel + `Anpassungen/<Teamname>/`) |
 | Text schreibst, den Schülerinnen und Schüler lesen (Aufgaben, Infotexte, Rückmeldungen, Testfragen) | `sprache.md` (<!-- AUTO:sprache -->Pflicht in BVJ, BIK und BFS, sonst Richtschnur<!-- /AUTO:sprache -->) |
 | eine Seite fertig meldest, ein Paket baust oder committen willst | `abschluss.md` |
 | Skills, Vorlagen, Skripte, Regeln, Einstellungen, diese Datei oder das Handbuch änderst | `handbuch.md` |
@@ -38,7 +38,7 @@ Alle Regeldateien liegen in `.agents/gemeinsam/regeln/` und werden überall nur 
 - **Lösungen bleiben gesperrt:** nur in `<details class="sol">` oder `<section class="answers">`, mit dem einen Passwort-Hash aus `.agents/gemeinsam/data/solution-password.txt`. Nie ein Passwort im Klartext in eine Seite, nie im Chat, nie im Handbuch. **Der Schülername wird nie eingetippt:** Er kommt aus der Lernplattform, wenn die Seite im SCORM-Paket läuft.
 - **Fertig heißt geprüft:** `python .agents/gemeinsam/scripts/seite-pruefen.py <Seite>` besteht, danach öffnen und berichten nach `abschluss.md`. Vor jedem Commit besteht `python .agents/gemeinsam/scripts/pruefen.py --erneuern` (dieselbe Prüfung macht GitHub nach dem Push).
 - **Mitdokumentieren:** Änderungen am Werkzeug brauchen im selben Commit eine Zeile in `.agents/handbuch/neuigkeiten.txt` (nur intern: `--intern` und "[intern]" in der Commit-Nachricht).
-- **Werkzeug ändern nur Werkzeug-Verantwortliche** (Skills in `.agents/`, globale Vorlagen, Skripte, Regeln, Einstellungen, Workflow, diese Datei, alles außerhalb von `Unterricht/`, `Notizen/` und `Custom/<Teamname>/`, auch `Ressourcen/`; Liste: `.agents/gemeinsam/data/schutz.txt`), und nur, wenn `python .agents/gemeinsam/scripts/pruefen.py --rechte` "Werkzeug-Verantwortliche: ja" meldet. Sonst den Wunsch weitergeben; Team-Erweiterungen nach `Custom/<Teamname>/`, rein persönliche Skills in den Skill-Ordner deines Werkzeugs. `unterricht.werkzeug` setzt nie die KI (`schutz.md`).
+- **Werkzeug ändern nur Werkzeug-Verantwortliche** (Skills in `.agents/`, globale Vorlagen, Skripte, Regeln, Einstellungen, Workflow, diese Datei, alles außerhalb von `Unterricht/`, `Notizen/` und `Anpassungen/<Teamname>/`; Liste: `.agents/gemeinsam/data/schutz.txt`), und nur, wenn `python .agents/gemeinsam/scripts/pruefen.py --rechte` "Werkzeug-Verantwortliche: ja" meldet. Sonst den Wunsch weitergeben; Team-Erweiterungen nach `Anpassungen/<Teamname>/`, rein persönliche Skills in den Skill-Ordner deines Werkzeugs. `unterricht.werkzeug` setzt nie die KI (`schutz.md`).
 - **Kein PowerShell** (in `.claude/settings.json` gesperrt): keine `.ps1`-Dateien, keine PowerShell-Befehle in Skills oder Anleitungen, Skripte sind Python 3 oder `sh`. Am Mac in jedem Befehl `python3` statt `python`.
 
 ## Git: direkt auf `main` arbeiten
@@ -52,4 +52,4 @@ Alle Regeldateien liegen in `.agents/gemeinsam/regeln/` und werden überall nur 
 - Nichts auf externe Dienste hochladen. Ausnahmen: Websuchen, um die ich bitte, und Suchen nach Belegen für Lösungsvorschläge (nur Fachbegriffe, keine Schülerdaten); `git push` auf `main`; die Zustellung durch GitHub an den Teamordner (OneDrive/SharePoint) nach jedem Push (Workflow "Bauen und zustellen", Power Automate).
 
 ## Hilfreiche Kontextdateien
-`Ressourcen/Inhalt.md` (was in `Ressourcen/` liegt), `#Handbuch.html` (Startseite für Kolleg/innen) und `Notizen/` (Notizbücher `Notizen/<Teamname>-NOTIZEN.md` und `Notizen/Alle-NOTIZEN.md`, dazu die Anleitung `Notizen/README.md`, sonst liegt dort nichts). Die Notizbücher lesen, wenn ich frage, was noch offen ist, oder ein Thema daraus nenne; schreiben nur mit dem Skill `notizen`.
+`.agents/gemeinsam/data/erscheinungsbild/` (Logo, Schriften, Schriftfeld, Folienmaster der Schule), `#Handbuch.html` (Startseite für Kolleg/innen) und `Notizen/` (Notizbücher `Notizen/<Teamname>-NOTIZEN.md` und `Notizen/Alle-NOTIZEN.md`, dazu die Anleitung `Notizen/README.md`, sonst liegt dort nichts). Die Notizbücher lesen, wenn ich frage, was noch offen ist, oder ein Thema daraus nenne; schreiben nur mit dem Skill `notizen`.

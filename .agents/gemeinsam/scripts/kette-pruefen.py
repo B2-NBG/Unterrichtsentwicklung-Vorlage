@@ -125,6 +125,8 @@ def themenordner():
         t = f.split('/')
         if t[0] in unterrichtsmaterial.SONDERORDNER or unterrichtsmaterial.ist_kursplan('Unterricht/' + f):
             continue
+        if unterrichtsmaterial.ist_kursdatei('Unterricht/' + f):
+            continue   # Kursbanner oder Kursumbau-Plan neben dem Kursplan (wie beim Prüfen der geänderten Dateien)
         if len(t) < 5 and t[-1] == '.gitkeep':
             continue   # Platzhalter: hält einen vorbereiteten, noch leeren Klassen- oder Fachordner in Git
         if len(t) < 5:

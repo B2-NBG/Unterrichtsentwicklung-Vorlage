@@ -140,7 +140,7 @@ def main():
         pruefe(m.textregeln(['Unterricht/A/B/C/T/index.html']) == [], 'Kommentare zählen nicht')
         schreibe(tmp, '.agents/gemeinsam/regeln/x.md', 'Die Schüler/innen lesen.')
         pruefe(len(m.textregeln(['.agents/gemeinsam/regeln/x.md'])) == 1, 'Schüler/innen in einer Regel wird gemeldet')
-        pruefe(m.textregeln(['gibt/es/nicht.html', 'Ressourcen/x.html']) == [], 'fehlende und fremde Dateien werden übergangen')
+        pruefe(m.textregeln(['gibt/es/nicht.html', 'Anpassungen/pug/praesentationen/x.html']) == [], 'fehlende und fremde Dateien werden übergangen')
 
         print('Cloud-Ordner-Schutz')
         pruefe('OneDrive' in m.cloud_ordner_fehler(r'C:\Users\Lehrkraft\OneDrive - Schule\Unterrichtsentwicklung'),
@@ -184,25 +184,26 @@ def main():
         os.remove(os.path.join(tmp, *pw_rel.split('/')))
 
         print('Größe neuer Dateien')
-        schreibe(tmp, 'Ressourcen/klein.jpg', 'x')
-        pruefe(m.dateigroessen(['Ressourcen/klein.jpg']) == [], 'kleine Datei besteht')
-        with open(os.path.join(tmp, 'Ressourcen/gross.jpg'), 'wb') as f:
+        schreibe(tmp, 'Unterricht/A/B/C/T/bilder/klein.jpg', 'x')
+        pruefe(m.dateigroessen(['Unterricht/A/B/C/T/bilder/klein.jpg']) == [], 'kleine Datei besteht')
+        with open(os.path.join(tmp, 'Unterricht/A/B/C/T/bilder/gross.jpg'), 'wb') as f:
             f.write(b'0' * (m.GROESSE_MAX + 1))
-        pruefe(len(m.dateigroessen(['Ressourcen/gross.jpg'])) == 1, 'Datei über 5 MB wird gemeldet')
-        for rel in ('Ressourcen/mittel.jpg', 'Unterricht/A/B/C/T/bilder/mittel.jpg'):
+        pruefe(len(m.dateigroessen(['Unterricht/A/B/C/T/bilder/gross.jpg'])) == 1, 'Datei über 5 MB wird gemeldet')
+        for rel in ('Anpassungen/pug/quellen/Bau/mittel.jpg', 'Unterricht/A/B/C/T/bilder/mittel.jpg'):
             os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
             with open(os.path.join(tmp, rel), 'wb') as f:
-                f.write(b'0' * (m.RESSOURCEN_MAX + 1))
-        pruefe(len(m.dateigroessen(['Ressourcen/mittel.jpg'])) == 1, 'Datei über 1 MB in Ressourcen/ wird gemeldet')
-        pruefe(m.dateigroessen(['Unterricht/A/B/C/T/bilder/mittel.jpg']) == [], 'Datei über 1 MB außerhalb von Ressourcen/ besteht')
-        schreibe(tmp, 'Unterricht/A/B/C/T/quellen/gross.pdf', '0' * (m.RESSOURCEN_MAX + 1))
+                f.write(b'0' * (m.BAUSTEIN_MAX + 1))
+        pruefe(len(m.dateigroessen(['Anpassungen/pug/quellen/Bau/mittel.jpg'])) == 1, 'Datei über 1 MB in Anpassungen/ wird gemeldet')
+        pruefe(m.dateigroessen(['Unterricht/A/B/C/T/bilder/mittel.jpg']) == [], 'Datei über 1 MB in bilder/ besteht')
+        schreibe(tmp, 'Unterricht/A/B/C/T/quellen/gross.pdf', '0' * (m.BAUSTEIN_MAX + 1))
         pruefe(len(m.dateigroessen(['Unterricht/A/B/C/T/quellen/gross.pdf'])) == 1, 'Datei über 1 MB in <Thema>/quellen/ wird gemeldet')
-        for rel, anzahl in (('Ressourcen/Quellen/x.docx', 1), ('Ressourcen/x.pptx', 1), ('Ressourcen/x.stl', 1),
-                            ('Ressourcen/x.pdf', 0), ('ressourcen/x.docx', 1), ('Ressourcen/x.7z', 1), ('Ressourcen/x.xlsm', 1),
-                            ('Ressourcen/Quellen/Film/Drehbuch-Vorlage-Kurzfilm.docx', 0), ('Notizen/x.h5p', 1), ('Ressourcen/x.zip', 1), ('Ressourcen/x.mbz', 1),
+        for rel, anzahl in (('Unterricht/A/B/C/T/quellen/x.pptx', 1), ('Unterricht/A/B/C/T/quellen/x.stl', 1),
+                            ('Unterricht/A/B/C/T/quellen/x.pdf', 0), ('Anpassungen/pug/quellen/Bau/x.7z', 1),
+                            ('Anpassungen/pug/quellen/Bau/x.xlsm', 1), ('Notizen/x.h5p', 1), ('Unterricht/A/B/C/T/x.zip', 1),
+                            ('Unterricht/A/B/C/T/x.mbz', 1),
                             ('Unterricht/A/B/C/Test-X/Test-X.mbz', 0), ('.agents/skills/moodle-test/templates/V.mbz', 0),
                             ('Unterricht/A/B/C/T/quellen/x.docx', 1), ('Unterricht/A/B/C/T/quellen/bauen.py', 0),
-                            ('Custom/pug/quellen/Baukasten/x.pptx', 1)):
+                            ('Anpassungen/pug/quellen/Baukasten/x.pptx', 1)):
             schreibe(tmp, rel, 'x')
             pruefe(len(m.dateigroessen([rel])) == anzahl, '%s: %d Fehler' % (rel, anzahl))
 

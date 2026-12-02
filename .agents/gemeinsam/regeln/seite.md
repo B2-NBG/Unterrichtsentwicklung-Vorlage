@@ -7,7 +7,7 @@ Gilt für jede `.html`-Seite in `Unterricht/`: E-Learning, Arbeitsblatt, Unterri
   `Allgemeinbildung.html` (Layout "Lernschritte": Schritt-Leiste, Phasen mit Timer). Welche, klärt der Auswahldialog
   (`dialog.md`). Alles hier gilt für beide.
 - **Modular:** Ab zwei `section.ch` macht `Fachunterricht.html` Kapitel-Reiter (Niveaus gehören ins Kapitel, `section.answers` nie). Jede Aufgabe trägt `data-rolle`, `data-typ`, `data-form`, `data-min`, `data-afb` (Werte: `bausteine.md` im Skill baue-e-learning); Bausteine finden: `python .agents/gemeinsam/scripts/bausteine.py`.
-- **Vorlagen der Teams** (`Custom/<Teamname>/vorlagen/<Name>.html`, Anleitung `Custom/README.md`): Eine Layout-Vorlage
+- **Vorlagen der Teams** (`Anpassungen/<Teamname>/vorlagen/<Name>.html`, Anleitung `Anpassungen/README.md`): Eine Layout-Vorlage
   hat die Blöcke aus `Fachunterricht.html` und eigenen Stil und Script in `<Teamname>/<Name>.html:stil|script`. Eine
   **freie Vorlage** (`<meta name="vorlage-art" content="frei">`) hat keinen Kern, keine Bewertung, keinen Leerdruck, keinen
   PDF-Export: Das im Bericht offen sagen.

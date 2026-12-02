@@ -113,6 +113,7 @@ def main():
         pruefe(b['sprache'] == 'Richtschnur', 'sprache: ohne Pflicht-Klassen nur Richtschnur')
         pruefe(b['sprache-klassen'] == 'keiner Klasse' and b['land'] == 'Hessen' and b['lehrplan'] == 'Kerncurriculum Hessen'
                and 'Lehrkraft fragen' in b['ferien'], 'sprache-klassen, land, lehrplan, ferien ohne Angabe')
+        pruefe('Lehrkraft fragen' in b['blockplan'] and b['schule'].endswith(', Gymnasium'), 'blockplan ohne Angabe, schule mit Schulart')
         Profil.werte.update({'Sprache-Pflicht': ['BVJ', 'BIK'], 'Zustellung': ['download'], 'Teamordner': ['T', 'B', 'O']})
         b = a.bloecke(Profil())
         pruefe(b['sprache-klassen'] == '`BVJ` oder `BIK`' and b['teamordner'] == '(im Schulprofil keiner, Zustellung "download")',

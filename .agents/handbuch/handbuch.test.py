@@ -183,10 +183,10 @@ def main():
                and d['bypass_actors'] == [{'actor_id': 1, 'actor_type': 'OrganizationAdmin', 'bypass_mode': 'always'}],
                'Dateigröße: über 5 MB und .h5p/.zip abgewiesen, vorbei nur Owner der Organisation', d)
         pruefe('Notizen/grundstufe-NOTIZEN.md' in nach['Schutz: grundstufe']['gesperrt']
-               and 'Custom/grundstufe/**/*' in nach['Schutz: grundstufe']['gesperrt']
+               and 'Anpassungen/grundstufe/**/*' in nach['Schutz: grundstufe']['gesperrt']
                and nach['Schutz: Werkzeug in Arbeitsordnern']['gesperrt'] == [
-                   'Custom/*', 'Custom/werkzeug-verantwortliche/**/*', 'Notizen/werkzeug-verantwortliche-NOTIZEN.md'],
-               'Notizbuch und Custom-Bereich je Team gesperrt, die der Werkzeug-Verantwortlichen als Werkzeug',
+                   'Anpassungen/*', 'Anpassungen/werkzeug-verantwortliche/**/*', 'Notizen/werkzeug-verantwortliche-NOTIZEN.md'],
+               'Notizbuch und Anpassungsbereich je Team gesperrt, die der Werkzeug-Verantwortlichen als Werkzeug',
                nach['Schutz: Werkzeug in Arbeitsordnern']['gesperrt'])
         pruefe(all({'.agents/handbuch/fragen.txt', 'Unterricht/Offen/**/*', 'Unterricht/**/Vorschau.html'} <= set(r['ausnahmen'])
                    for r in soll if 'file_path_restriction' in r['regeln']), 'Frei-Muster sind in jedem Pfad-Ruleset ausgenommen')
@@ -223,16 +223,16 @@ def main():
                          'Neu-ganz-oben.txt', 'Neuer-Ordner/a/b.txt', '.vscode/settings.json', 'Ressourcen/a/b.pdf', 'ressourcen/x.pdf',
                          'Notizen/Alle-NOTIZEN.md', 'Notizen/grundstufe-NOTIZEN.md', 'notizen/PuG-notizen.md', 'Notizen/Ordner/x.md',
                          'Notizen/werkzeug-verantwortliche-NOTIZEN.md', 'Notizen/grundstufe-NOTIZEN.md.txt', 'Unterricht/x.txt',
-                         'Custom/README.md', 'Custom/grundstufe/vorlagen/Probe.html', 'custom/PuG/regeln/a.md',
-                         'Custom/werkzeug-verantwortliche/x.html', 'Unterricht/MGF10/LF1-FT/t/index.html', 'Unterricht/MGF10/Kurs.md',
+                         'Anpassungen/README.md', 'Anpassungen/grundstufe/vorlagen/Probe.html', 'anpassungen/PuG/regeln/a.md',
+                         'Anpassungen/werkzeug-verantwortliche/x.html', 'Unterricht/MGF10/LF1-FT/t/index.html', 'Unterricht/MGF10/Kurs.md',
                          'Unterricht/MGF10/Eth/t/index.html', 'Unterricht/MGF10/Eth', 'Unterricht/mgf10/eth/t/x.html',
                          'Unterricht/ALLE10/PuG/t/index.html', 'Unterricht/ALLE10/LF/t/index.html', 'Unterricht/ALLE10/Eth/x',
                          'Unterricht/Offen/x/y.html', 'Unterricht/MGF10/LF1-FT/t/Vorschau.html', 'Unterricht/BFS10/BerHan/a/b.html',
                          'Unterricht/BFS10/Werken/a/b.html', 'Unterricht/BFS11/LF5-FT/a.html', 'Unterricht/MGF10/.gitkeep',
                          'Unterricht/MGF10/LF2-FT/.gitkeep', 'Unterricht/MGF10/LF1-FT/BW1/Thema/.gitkeep',
-                         '.agents/gemeinsam/templates/kern/Fachunterricht.head.css', 'Custom/grundstufe/vorlagen/kern/Name.stil.css',
+                         '.agents/gemeinsam/templates/kern/Fachunterricht.head.css', 'Anpassungen/grundstufe/vorlagen/kern/Name.stil.css',
                          'Unterricht/MGF10/LF1-FT/BW1/Thema/bilder/bild-01.png', 'Unterricht/ALLE10/PuG/BW1/Thema/bilder/b.jpg',
-                         'Unterricht/MGF10/LF1-FT/BW1/Thema/quellen/bauen.py', 'Custom/pug/quellen/Bauteile/x.py', 'Ressourcen/Inhalt.md',
+                         'Unterricht/MGF10/LF1-FT/BW1/Thema/quellen/bauen.py', 'Anpassungen/pug/quellen/Bauteile/x.py', 'Ressourcen/Inhalt.md',
                          'tmp/x.txt', 'Material/a/b.pdf', 'ToDo/Alle-TODO.md', 'Ressourcen/Bilder/Fach/x.png', 'Ressourcen/Bilder/Kursbilder/x.jpg'):
                 wie = pfad if pfad != 'agents.md' else 'AGENTS.md'   # Regeln.ist_werkzeug unterscheidet Groß/Klein, GitHub nicht
                 erwartet = ((['Werkzeug'] if rg.ist_werkzeug(wie) else []) + ([rg.team(pfad)] if rg.team(pfad) else [])
@@ -244,7 +244,7 @@ def main():
         # Kern und Bilder: Der Kern der Vorlagen ist Werkzeug, der Kern einer Team-Vorlage gehört dem Team, bilder/ dem Themenordner
         kern_falsch = []
         for pfad, werkzeug, team in (('.agents/gemeinsam/templates/kern/Fachunterricht.head.css', True, None),
-                                     ('Custom/grundstufe/vorlagen/kern/Name.stil.css', False, 'grundstufe'),
+                                     ('Anpassungen/grundstufe/vorlagen/kern/Name.stil.css', False, 'grundstufe'),
                                      ('Unterricht/MGF10/LF1-FT/BW1/Thema/bilder/bild-01.png', False, 'grundstufe'),
                                      ('Unterricht/ALLE10/PuG/BW1/Thema/bilder/b.jpg', False, 'pug')):
             if echt.ist_werkzeug(pfad) != werkzeug or (echt.team(pfad) or None) != team:
@@ -405,7 +405,7 @@ def main():
         code, aus = pruefen('--intern')
         pruefe(code == 1 and 'ändern nur Werkzeug-Verantwortliche' in aus and 'Neu-ganz-oben.txt' in aus
                and 'Neuer-Ordner/x.txt' in aus and 'Ressourcen/Neu-Test' in aus,
-               'Neue Datei und neuer Ordner ganz oben im Repo und in Ressourcen/ ohne Werkzeugrecht: Fehler', aus)
+               'Neue Datei und neuer Ordner ganz oben im Repo (auch ein wieder angelegtes Ressourcen/) ohne Werkzeugrecht: Fehler', aus)
         os.remove(os.path.join(repo, 'Neu-ganz-oben.txt'))
         shutil.rmtree(os.path.join(repo, 'Neuer-Ordner'))
         shutil.rmtree(os.path.join(repo, 'Ressourcen', 'Neu-Test'))
@@ -807,107 +807,107 @@ def main():
         del env['GITHUB_TRIGGERING_ACTOR']
         git('reset', '-q', '--hard', basis)
 
-        print('Abteilungs-Baukasten Custom/<team>/ (Vorlagen, Regeln, Skills): ändert nur das Team')
-        schreibe('Custom/pug/regeln/Probe.md', '# Probe\nNur ein kurzer Hinweis für Lernende.\n')
+        print('Abteilungs-Baukasten Anpassungen/<team>/ (Vorlagen, Regeln, Skills): ändert nur das Team')
+        schreibe('Anpassungen/pug/regeln/Probe.md', '# Probe\nNur ein kurzer Hinweis für Lernende.\n')
         code, aus = lauf('Regel vom Team', als='politiker')
-        pruefe(code == 0, 'Regeldatei im Custom-Ordner des eigenen Teams: besteht', aus)
+        pruefe(code == 0, 'Regeldatei im Anpassungsordner des eigenen Teams: besteht', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/regeln/Probe.md', '# Probe\nText.\n')
+        schreibe('Anpassungen/pug/regeln/Probe.md', '# Probe\nText.\n')
         code, aus = lauf('Fremde Regel', als='Metaller')
-        pruefe(code == 1 and 'Regeln des Teams "pug"' in aus and 'metaller' in aus, 'Custom-Regel eines fremden Teams ändern: Fehler', aus)
+        pruefe(code == 1 and 'Regeln des Teams "pug"' in aus and 'metaller' in aus, 'Team-Regel eines fremden Teams ändern: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/Neu.md', 'x')
-        code, aus = lauf('Datei direkt in Custom', als='politiker')
-        pruefe(code == 1 and 'Werkzeug geändert' in aus and 'Custom/Neu.md' in aus, 'Datei direkt in Custom/: Werkzeug, Fehler', aus)
+        schreibe('Anpassungen/Neu.md', 'x')
+        code, aus = lauf('Datei direkt in Anpassungen', als='politiker')
+        pruefe(code == 1 and 'Werkzeug geändert' in aus and 'Anpassungen/Neu.md' in aus, 'Datei direkt in Anpassungen/: Werkzeug, Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/lose.txt', 'x')
+        schreibe('Anpassungen/pug/lose.txt', 'x')
         code, aus = lauf('Lose Datei im Team-Ordner', als='politiker')
-        pruefe(code == 1 and 'Dateien direkt in Custom/<Team>/' in aus, 'Datei direkt in Custom/<Team>/: Fehler', aus)
+        pruefe(code == 1 and 'Dateien direkt in Anpassungen/<Team>/' in aus, 'Datei direkt in Anpassungen/<Team>/: Fehler', aus)
         git('reset', '-q', '--hard', basis)
         frei = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="vorlage-art" content="frei">\n'
                 '<meta name="vorlage" content="pug/Frei.html">\n<meta name="loesung-hash" content="">\n<title>Frei</title>\n'
                 '</head>\n<body>\n<p>Text</p>\n</body>\n</html>\n')
-        schreibe('Custom/pug/vorlagen/Frei.html', frei)
+        schreibe('Anpassungen/pug/vorlagen/Frei.html', frei)
         code, aus = lauf('Freie Vorlage', als='politiker')
         pruefe(code == 0, 'freie Vorlage vom eigenen Team, ohne Freigabe: besteht', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/vorlagen/Frei.html', frei.replace('pug/Frei.html', 'pug/Andere.html'))
+        schreibe('Anpassungen/pug/vorlagen/Frei.html', frei.replace('pug/Frei.html', 'pug/Andere.html'))
         code, aus = lauf('Freie Vorlage mit falschem Namen', als='politiker')
         pruefe(code == 1 and 'nennt eine andere Datei' in aus, 'freie Vorlage, die sich anders nennt: Fehler', aus)
         git('reset', '-q', '--hard', basis)
         kern = lies('.agents/gemeinsam/templates/Fachunterricht.html')
-        schreibe('Custom/pug/vorlagen/Layout.html', kern)
+        schreibe('Anpassungen/pug/vorlagen/Layout.html', kern)
         code, aus = lauf('Layout-Vorlage', als='politiker')
         pruefe(code == 0, 'Layout-Vorlage mit den Blöcken aus Fachunterricht.html: besteht', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/vorlagen/Layout.html', kern.replace('function printBlank', 'function printBlank2'))
+        schreibe('Anpassungen/pug/vorlagen/Layout.html', kern.replace('function printBlank', 'function printBlank2'))
         code, aus = lauf('Layout-Vorlage mit geändertem Kern', als='politiker')
         pruefe(code == 1 and 'nicht aktuell' in aus, 'Layout-Vorlage mit verändertem Kern: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/vorlagen/Layout.html', kern.replace('</body>', '<script>var x = 1;</script>\n</body>'))
+        schreibe('Anpassungen/pug/vorlagen/Layout.html', kern.replace('</body>', '<script>var x = 1;</script>\n</body>'))
         code, aus = lauf('Layout-Vorlage mit Script außerhalb', als='politiker')
         pruefe(code == 1 and 'außerhalb der markierten Blöcke' in aus, 'eigenes Script ohne Markierung: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/vorlagen/kern/Layout.stil.css', 'body { color: red; }\n')
+        schreibe('Anpassungen/pug/vorlagen/kern/Layout.stil.css', 'body { color: red; }\n')
         code, aus = lauf('Manuelle Kern-Datei ohne Vorlage', als='politiker')
         pruefe(code == 1 and 'Kern-Datei' in aus, 'direkte Änderung in vorlagen/kern/ ohne .agents/-Änderung: Fehler', aus)
         git('reset', '-q', '--hard', basis)
 
         skill_ok = ('---\nname: baue-e-learning\nerweitert: baue-e-learning\n'
                     'description: PuG-Zusatzregeln für E-Learnings mit Handlungssituation und Streitfrage.\n---\n\n# PuG-Erweiterung\n')
-        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok)
+        schreibe('Anpassungen/pug/skills/baue-e-learning/SKILL.md', skill_ok)
         skill_var = ('---\nname: streitgespraech\nerweitert: baue-e-learning\n'
                      'description: PuG-Spezialvariante für Streitgespräche mit Rollentausch.\n---\n\n# Streitgespräch\n')
-        schreibe('Custom/pug/skills/streitgespraech/SKILL.md', skill_var)
-        code, aus = lauf('Custom-Skills vom Team', als='politiker', extra=('--erneuern',))
+        schreibe('Anpassungen/pug/skills/streitgespraech/SKILL.md', skill_var)
+        code, aus = lauf('Team-Skills vom Team', als='politiker', extra=('--erneuern',))
         hb_neu = lies(DATEI)
         pruefe(code == 0 and 'Skills und Erweiterungen der Abteilungen' in hb_neu
                and 'pug · /baue-e-learning' in hb_neu and 'pug · streitgespraech (erweitert /baue-e-learning)' in hb_neu,
                'gültige Team-Skill-Erweiterung + Spezialvariante bestehen und erscheinen im Handbuch', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok.replace('erweitert: baue-e-learning\n', ''))
+        schreibe('Anpassungen/pug/skills/baue-e-learning/SKILL.md', skill_ok.replace('erweitert: baue-e-learning\n', ''))
         code, aus = lauf('Skill ohne erweitert', als='politiker')
-        pruefe(code == 1 and 'Pflichtfeld "erweitert:' in aus, 'Custom-Skill ohne erweitert:: Fehler', aus)
+        pruefe(code == 1 and 'Pflichtfeld "erweitert:' in aus, 'Team-Skill ohne erweitert:: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok.replace('erweitert: baue-e-learning', 'erweitert: baue-elearning'))
+        schreibe('Anpassungen/pug/skills/baue-e-learning/SKILL.md', skill_ok.replace('erweitert: baue-e-learning', 'erweitert: baue-elearning'))
         code, aus = lauf('Skill mit Tippfehler', als='politiker')
-        pruefe(code == 1 and 'Meintest du "baue-e-learning"?' in aus, 'Custom-Skill mit Tippfehler in erweitert:: Fehler mit Tipp', aus)
+        pruefe(code == 1 and 'Meintest du "baue-e-learning"?' in aus, 'Team-Skill mit Tippfehler in erweitert:: Fehler mit Tipp', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/skills/notizen/SKILL.md', skill_ok.replace('baue-e-learning', 'notizen'))
+        schreibe('Anpassungen/pug/skills/notizen/SKILL.md', skill_ok.replace('baue-e-learning', 'notizen'))
         code, aus = lauf('System-Skill erweitern', als='politiker')
         pruefe(code == 1 and 'System-Skill' in aus, 'System-Skill notizen lässt sich nicht erweitern: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok)
-        schreibe('Custom/pug/skills/baue-e-learning/scripts/x.py', 'print(1)\n')
-        code, aus = lauf('Verbotenes Skript in Custom', als='politiker')
-        pruefe(code == 1 and 'ausführbare Skripte gehören ins Werkzeug' in aus, 'Python-Skript in Custom/<Team>/skills/: Fehler', aus)
+        schreibe('Anpassungen/pug/skills/baue-e-learning/SKILL.md', skill_ok)
+        schreibe('Anpassungen/pug/skills/baue-e-learning/scripts/x.py', 'print(1)\n')
+        code, aus = lauf('Verbotenes Skript in Anpassungen', als='politiker')
+        pruefe(code == 1 and 'ausführbare Skripte gehören ins Werkzeug' in aus, 'Python-Skript in Anpassungen/<Team>/skills/: Fehler', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/regeln/lang.md', '\n'.join('Zeile %d' % i for i in range(130)) + '\n')
+        schreibe('Anpassungen/pug/regeln/lang.md', '\n'.join('Zeile %d' % i for i in range(130)) + '\n')
         code, aus = lauf('Regel 130 Zeilen', als='politiker')
-        pruefe(code == 0 and 'WARNUNG' in aus and '130 Zeilen' in aus, 'Custom-Regel mit 130 Zeilen: Warnung, besteht', aus)
+        pruefe(code == 0 and 'WARNUNG' in aus and '130 Zeilen' in aus, 'Team-Regel mit 130 Zeilen: Warnung, besteht', aus)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/pug/regeln/lang.md', '\n'.join('Zeile %d' % i for i in range(205)) + '\n')
+        schreibe('Anpassungen/pug/regeln/lang.md', '\n'.join('Zeile %d' % i for i in range(205)) + '\n')
         code, aus = lauf('Regel 205 Zeilen', als='politiker')
-        pruefe(code == 1 and '205 Zeilen' in aus, 'Custom-Regel mit 205 Zeilen: Fehler', aus)
+        pruefe(code == 1 and '205 Zeilen' in aus, 'Team-Regel mit 205 Zeilen: Fehler', aus)
         git('reset', '-q', '--hard', basis)
         z_datei = os.path.join(tmp, 'zurueck-custom.txt')
-        schreibe('Custom/pug/skills/kaputt/SKILL.md', '---\nname: kaputt\nerweitert: baue-e-learning\ndescription: TODO [Thema] kaputt\n---\n')
-        code, aus = lauf('Fehlerhafter Custom-Skill isoliert', als='politiker', extra=('--erneuern', '--zurueckhalten', z_datei))
+        schreibe('Anpassungen/pug/skills/kaputt/SKILL.md', '---\nname: kaputt\nerweitert: baue-e-learning\ndescription: TODO [Thema] kaputt\n---\n')
+        code, aus = lauf('Fehlerhafter Team-Skill isoliert', als='politiker', extra=('--erneuern', '--zurueckhalten', z_datei))
         z_inhalt = open(z_datei, encoding='utf-8').read() if os.path.isfile(z_datei) else ''
-        pruefe(code == 0 and 'Custom/pug/skills/kaputt/' in z_inhalt and 'pug · kaputt' not in lies(DATEI),
-               'GitHub --zurueckhalten: fehlerhafter Custom-Skill wird isoliert und bricht Handbuch nicht', aus + ' | ' + z_inhalt)
+        pruefe(code == 0 and 'Anpassungen/pug/skills/kaputt/' in z_inhalt and 'pug · kaputt' not in lies(DATEI),
+               'GitHub --zurueckhalten: fehlerhafter Team-Skill wird isoliert und bricht Handbuch nicht', aus + ' | ' + z_inhalt)
         git('reset', '-q', '--hard', basis)
-        schreibe('Custom/Ethik/regeln/gross.md', '# Probe\nDie Schüler lesen.\n')
-        code, aus = lauf('Falsche Großschreibung + Sprachfehler in Custom', als='ethikerin')
-        pruefe(code == 1 and 'Custom/ethik/' in aus and 'Schülerinnen und Schüler' in aus,
-               'abweichende Groß-/Kleinschreibung in Custom/ wird abgewiesen und umgeht textregeln() nicht', aus)
+        schreibe('Anpassungen/Ethik/regeln/gross.md', '# Probe\nDie Schüler lesen.\n')
+        code, aus = lauf('Falsche Großschreibung + Sprachfehler in Anpassungen', als='ethikerin')
+        pruefe(code == 1 and 'Anpassungen/ethik/' in aus and 'Schülerinnen und Schüler' in aus,
+               'abweichende Groß-/Kleinschreibung in Anpassungen/ wird abgewiesen und umgeht textregeln() nicht', aus)
         git('reset', '-q', '--hard', basis)
-        shutil.rmtree(os.path.join(repo, 'Custom', 'Ethik'), ignore_errors=True)
-        schreibe('Custom/pug/skills/baue-e-learning/SKILL.md', skill_ok)
-        schreibe('Custom/pug/skills/baue-e-learning/zusatz.md', '# Zusatz\n')
+        shutil.rmtree(os.path.join(repo, 'Anpassungen', 'Ethik'), ignore_errors=True)
+        schreibe('Anpassungen/pug/skills/baue-e-learning/SKILL.md', skill_ok)
+        schreibe('Anpassungen/pug/skills/baue-e-learning/zusatz.md', '# Zusatz\n')
         commit('Skill mit Zusatz [intern]')
         zwischen = kopf()
-        os.remove(os.path.join(repo, 'Custom', 'pug', 'skills', 'baue-e-learning', 'SKILL.md'))
+        os.remove(os.path.join(repo, 'Anpassungen', 'pug', 'skills', 'baue-e-learning', 'SKILL.md'))
         commit('Nur SKILL.md gelöscht [intern]')
         env['GITHUB_ACTOR'] = 'politiker'
         code, aus = pruefen('--seit', zwischen)

@@ -19,7 +19,7 @@ Du baust aus Unterrichtsmaterial ein E-Learning, das genauso aussieht und funkti
 
 Beide haben dieselben Funktionen (gleiche Style- und Script-Blöcke). Alles hier gilt für beide, die Unterschiede stehen in Schritt 4c und Schritt 5.
 
-**Vorlagen der Teams** (`Custom/<Teamname>/vorlagen/<Name>.html`, Auswahl im Dialog, Regeln in `seite.md`): Eine Layout-Vorlage wird genauso kopiert und gefüllt wie die beiden oben, ihre Bausteine stehen im Kommentar am Anfang der Vorlage. Eine freie Vorlage hat keine Bewertung, keinen Leerdruck und keinen PDF-Export: Das vor dem Bau sagen und im Bericht nennen.
+**Vorlagen der Teams** (`Anpassungen/<Teamname>/vorlagen/<Name>.html`, Auswahl im Dialog, Regeln in `seite.md`): Eine Layout-Vorlage wird genauso kopiert und gefüllt wie die beiden oben, ihre Bausteine stehen im Kommentar am Anfang der Vorlage. Eine freie Vorlage hat keine Bewertung, keinen Leerdruck und keinen PDF-Export: Das vor dem Bau sagen und im Bericht nennen.
 
 **Vorlage geändert?** Ablauf in `seite.md` (Abschnitt Vorlage). Markierte Bereiche nie von Hand ändern.
 

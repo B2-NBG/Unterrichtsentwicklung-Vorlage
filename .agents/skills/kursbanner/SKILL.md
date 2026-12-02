@@ -12,8 +12,9 @@ aussehen, nur Text und Bild wechseln. Fach- und Abteilungsregeln (`faecher.md`) 
 - **Titel** (groß, Versalien), z. B. `METALL`, `ETHIK`
 - **Stufe/Klasse** (Zeile 2, Versalien, gesperrt), z. B. `GRUNDSTUFE`, `10. KLASSE`
 - **Untertitel** (klein), z. B. `Fachunterricht`, `Was ist gut? Was ist richtig?`
-- **Bild** (optional): Foto oder Grafik für die rechte Seite. Ohne Bild bleibt die rechte Hälfte einfarbig oder bekommt
-  eine schlichte SVG-Illustration im Stil (flache Formen, Schulfarben).
+- **Bild** (optional): Foto oder Grafik für die rechte Seite, gern aus dem Fotovorrat `.agents/skills/kursbanner/fotos/`
+  (Fotos der Schule, je höchstens 1 MB; neue legen nur Werkzeug-Verantwortliche ab). Ohne Bild bleibt die rechte Hälfte
+  einfarbig oder bekommt eine schlichte SVG-Illustration im Stil (flache Formen, Schulfarben).
 - **Schulfarben und Logo** aus dem Schulprofil, nie abtippen: `python .agents/gemeinsam/scripts/profil.py` zeigt
   `Farbe-Haupt` (Hintergrund), `Farbe-Papier` (Text), `Farbe-Band-Text` (Untertitel), `Farbe-Akzent` (Strich),
   `Farbe-Zweit`, `Farbe-Dritt` (weitere Akzente) und `Logo-Kursbanner` (Pfad im Repo). Das Logo in den Arbeitsordner kopieren.

@@ -434,9 +434,9 @@ def statisch(p, s, quelle=None):
     vorlage, frei = sync().vorlage_von(s), sync().ist_frei(s)
     if vorlage:
         vt = vorlage.split('/')
-        v_pfad = os.path.join(ROOT, 'Custom', vt[0], 'vorlagen', *vt[1:]) if len(vt) >= 2 else ''
+        v_pfad = os.path.join(ROOT, 'Anpassungen', vt[0], 'vorlagen', *vt[1:]) if len(vt) >= 2 else ''
         if not v_pfad or not os.path.isfile(v_pfad):
-            fehler.append('Vorlage Custom/%s/vorlagen/%s (aus <meta name="vorlage">) gibt es nicht'
+            fehler.append('Vorlage Anpassungen/%s/vorlagen/%s (aus <meta name="vorlage">) gibt es nicht'
                           % (vt[0] if vt else '?', '/'.join(vt[1:])))
     if not ist_test_anleitung(p) and os.path.basename(p) != 'Vorschau.html':
         hashes = re.findall(r'<meta\s+name="loesung-hash"\s+content="([^"]*)"', ohne)
