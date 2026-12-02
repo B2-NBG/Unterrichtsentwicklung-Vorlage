@@ -117,6 +117,16 @@ def _beispiel_elearning():
     return 'Unterricht/MGF10/LF1-FT/BW3/Beispiel/index.html'
 
 
+def repo_name():
+    """Name des Repos aus der GitHub-Adresse (origin), nicht aus dem Namen des lokalen Ordners: Sonst weicht die Seite
+    bei jedem anders benannten Klon ab. Ohne origin: der Ordnername."""
+    code, url = git('remote', 'get-url', 'origin')
+    name = url.strip().rstrip('/').rsplit('/', 1)[-1].rsplit(':', 1)[-1] if code == 0 else ''
+    if name.endswith('.git'):
+        name = name[:-4]
+    return name or os.path.basename(ROOT)
+
+
 def struktur_daten():
     """Liest die aktuelle Projektstruktur aus dem Arbeitsstand (nur in Git verfolgte Einträge + NurLokal)."""
     code, ls_out = git('ls-files')
@@ -188,7 +198,7 @@ def struktur_daten():
     n_notizen = len([n for n in _ordner_kinder('Notizen', max_anzahl=50) if n.endswith('-NOTIZEN.md')])
 
     return {
-        'repo': os.path.basename(ROOT),
+        'repo': repo_name(),
         'eintraege': ordner_liste + datei_liste,
         'zahlen': {
             'pakete': len(pakete),
