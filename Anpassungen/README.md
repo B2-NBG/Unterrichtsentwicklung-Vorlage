@@ -106,3 +106,29 @@ description: Kfz-Zusatzregeln für E-Learnings mit Werkstattauftrag, Schaltplanb
 - Standard-Hilfsmittel im Dialog zuerst anbieten: Tabellenbuch Kfz, Schaltplan, Multimeter.
 - Am Ende eine kurze Sicherheits- und Prüffrage zur Fehlerdiagnose.
 ```
+
+## 4. Mehrteilige Quellen zusammensetzen (`quellen/bauplan.json`)
+Umfangreiche E-Learnings lassen sich in Teilquellen zerlegen (`<Thema>/quellen/` oder `Anpassungen/<Teamname>/quellen/<Name>/`), ohne dafür ein eigenes Python-Bauskript schreiben zu müssen. Vorhandene Bauskripte bleiben unverändert; neue mehrteilige Seiten nutzen `bauen.py --zusammensetzen`:
+
+```json
+{
+  "vorlage": "Fachunterricht.html",
+  "ziel": "../index.html",
+  "titel": "Werkstück 4 – Formelemente und Bemaßung",
+  "kopf": {
+    "h1": "Formelemente und Bemaßung",
+    "untertitel": "Lernfeld 1, Blockwoche 2",
+    "beruf": "Metallbauer/in",
+    "jahr": "1. Jahr",
+    "lernfeld": "LF1 · BW2",
+    "hilfsmittel": "Tabellenbuch, Taschenrechner"
+  },
+  "main": ["kapitel-1.html", "kapitel-2.html"],
+  "css": ["zusatz.css"],
+  "js": ["simulator.js"]
+}
+```
+
+- **Unterteile einbinden:** Innerhalb jeder HTML-Teildatei lädt `<!-- einbinden: aufgabe-1.html -->` weitere Bausteine aus demselben Ordner nach.
+- **Kurzkopf & Allgemeinbildung:** Bei `Allgemeinbildung.html` ergänzt `"augenbraue": "Ethik · 10. Klasse"` die Zeile über dem Titel; `"kurz": true` lässt die vier Berufszellen weg.
+- **Aufruf:** `python .agents/gemeinsam/scripts/bauen.py --zusammensetzen <Ordner-oder-bauplan.json> --schreiben` setzt die Vorlage, den Lösungs-Hash, vorhandene Versionsstände (`VERSIONEN`), den ausgelagerten Kern (`kern/`), Bilder (`bilder/`) und den Steckbrief in einem Schritt zusammen.

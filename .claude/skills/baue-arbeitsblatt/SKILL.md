@@ -1,6 +1,6 @@
 ---
 name: baue-arbeitsblatt
-description: Erstellt ein Arbeitsblatt zu einem beliebigen Thema in drei Schwierigkeitsstufen (Einsteigerniveau, Prüfungsniveau, Profiniveau) mit Lösung für die Lehrkraft. Verwenden, wenn die Lehrkraft ein Arbeitsblatt, Übungsblatt, Übungsaufgaben oder differenziertes Unterrichtsmaterial möchte.
+description: Erstellt schnell ein Arbeitsblatt zum Ausdrucken und analogen Bearbeiten (drei Niveaus oder ohne) mit eigenem Lösungsblatt, als Seite und PDF nur in NurLokal. Verwenden bei Arbeitsblatt, Übungsblatt oder Aufgaben zum Drucken. Ein E-Learning daraus baut nur auf ausdrücklichen Wunsch baue-e-learning.
 ---
 <!-- Erzeugt aus .agents/skills/baue-arbeitsblatt/SKILL.md, nicht von Hand ändern (python .agents/gemeinsam/scripts/pruefen.py --erneuern). -->
 

@@ -11,9 +11,9 @@ GIFT wird nicht verwendet.
 
 ## Schritt 1 – Angaben klären (nur was fehlt)
 **Es gibt keine Quizze mehr, nur Tests.** Egal ob die Lehrkraft "Quiz", "Fragen", "Test" oder "Lernpfad" sagt: Die Fragen werden immer für einen bewerteten Test geschrieben, ohne Niveaus, ohne Check-in, ohne Lernpfad (nicht danach fragen, Header "Niveaus" entfällt). Danach baut der Skill **moodle-test** gleich die fertige Test-Aktivität.
-Thema und (optional) eine Quelle: ein Arbeitsblatt in `Unterricht/`, eine Buchseite oder Notizen.
+Thema und (optional) eine Quelle: ein E-Learning in `Unterricht/`, ein Arbeitsblatt in `NurLokal/Arbeitsblaetter/`, eine Buchseite oder Notizen.
 Klasse, Fach und Abschnitt für den Ablageort per Auswahldialog nach `dialog.md` (nur was fehlt; nach Beruf, Hilfsmitteln, Niveaus und Sprachhilfen nicht fragen). Fragen und Rückmeldungen nach `sprache.md` schreiben (Pflicht in BVJ, BIK und BFS, sonst Richtschnur).
-Gibt es zu diesem Thema schon ein Arbeitsblatt, die Fragen darauf aufbauen, damit Unterrichtsmaterial und Test zusammenpassen.
+Gibt es zu diesem Thema schon ein E-Learning oder Arbeitsblatt, die Fragen darauf aufbauen, damit Unterrichtsmaterial und Test zusammenpassen.
 
 Regeln für die Fragen des Tests, Namensmuster **Test - Thema**:
 - Ordner `Unterricht/<Klasse>/<Fach>/<Abschnitt>/Test-<Thema>/`, Fragen `Fragen-<Thema>.xml` (Schreibweise nach `ablage.md`, z. B. `Test-Praxismodul-3D-Druck/Fragen-Praxismodul-3D-Druck.xml`),

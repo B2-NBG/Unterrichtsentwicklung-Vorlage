@@ -17,8 +17,9 @@ wird. Rulesets, Zugang zu den Teams und Freigabe: `schutz-admin.md`.
   `zurueckgehaltenes_freigeben`). Ohne den Haken `zurueckgehaltenes_freigeben` prüft auch der Handlauf die Kette und lässt aktuell
   zurückgehaltene Pfade aus.
 - Secrets (Settings → Environments → `zustellung`, nur `main` darf es nutzen; keine Repository-Secrets): `FLOW_URL`,
-  `FLOW_SCHLUESSEL` (Flow), `UNTERRICHT_LINKSEITE` (Adresse der Linkseite für den Kursbau), `TEAM_APP_ID`, `TEAM_APP_KEY`
-  (Teams lesen, `schutz-admin.md`). Nie ins Repo, nie in den Chat.
+  `FLOW_SCHLUESSEL` (Flow), `UNTERRICHT_LINKSEITE` (Adresse der Linkseite für den Kursbau), `TEAM_APP_KEY` (Teams lesen, `schutz-admin.md`). Nie ins Repo,
+  nie in den Chat. Dazu in derselben Umgebung die Variable `TEAM_APP_CLIENT_ID` (Client-ID der App, nicht geheim; ältere
+  Einrichtungen: Secret `TEAM_APP_ID`).
 - Einstellung: Settings → Actions → General → Workflow permissions: **Read and write** (für den Commit des Handbuchs).
 - Schulprofil (`schule.txt`): Der Schritt "Schulprofil" liest `Schutz` (in der Fassung des letzten grünen Laufs, im
   Zweifel an) und `Zustellung`. Bei `Schutz | aus` entfallen Zugang zu den Teams und Rulesets, bei

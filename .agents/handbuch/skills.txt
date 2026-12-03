@@ -8,7 +8,7 @@ baue-testvorbereitung | Testvorbereitung zu einem Thema aus deinen Unterlagen: L
 baue-lernpaket | Packt ein E-Learning als SCORM-Paket (ZIP) für die Lernplattform, mit Punkten, Version und Berichten | Erstelle ein Lernpaket aus Unterricht/MGF10/LF1-FT/BW2/Mein-Thema
 baue-kurs | Baut aus fertigem Unterrichtsmaterial (Lernpakete, Tests, Dateien) eine gestaltete Kurssicherung (.mbz), die du in der Lernplattform wiederherstellst | Erstelle einen Kurs für die Lernplattform aus BW1 und BW2
 kurs-umgestalten | Gestaltet einen vorhandenen Moodle-Kurs neu: Reiter je Klasse nach Blockplan, Farben aus dem Farbschema-Baukasten, Kursbild, mit farbiger Anleitung zum Wiederherstellen | /kurs-umgestalten MGF10 Fachunterricht
-baue-arbeitsblatt | Arbeitsblatt in drei Niveaus mit Lösung für die Lehrkraft | /baue-arbeitsblatt Kurbeltrieb, Grundbildung Metall
+baue-arbeitsblatt | Arbeitsblatt zum Ausdrucken (drei Niveaus oder ohne) mit Lösungsblatt, als PDF nur auf deinem Rechner; ein E-Learning daraus nur auf Wunsch | /baue-arbeitsblatt Kurbeltrieb, Grundbildung Metall
 moodle-fragenersteller | Fragen für einen Moodle-Test (Moodle-XML), mit Vorschau ohne Hochladen; baut danach gleich den Test | /moodle-fragenersteller Kurbeltrieb
 moodle-test | Fertiger Test als Aktivität: in der Lernplattform nur noch wiederherstellen, Zeit, Punkte und Notenstufen sind schon eingestellt | /moodle-test Praxismodul 3D-Druck
 uebungs-app | Kleines Lernspiel als eine Seite: Quiz, Lernkarten, Sortieren, Zuordnen | /uebungs-app Lernkarten zum Kurbeltrieb

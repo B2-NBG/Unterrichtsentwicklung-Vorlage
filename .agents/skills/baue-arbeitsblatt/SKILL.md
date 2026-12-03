@@ -1,25 +1,46 @@
 ---
 name: baue-arbeitsblatt
-description: Erstellt ein Arbeitsblatt zu einem beliebigen Thema in drei Schwierigkeitsstufen (Einsteigerniveau, Prüfungsniveau, Profiniveau) mit Lösung für die Lehrkraft. Verwenden, wenn die Lehrkraft ein Arbeitsblatt, Übungsblatt, Übungsaufgaben oder differenziertes Unterrichtsmaterial möchte.
+description: Erstellt schnell ein Arbeitsblatt zum Ausdrucken und analogen Bearbeiten (drei Niveaus oder ohne) mit eigenem Lösungsblatt, als Seite und PDF nur in NurLokal. Verwenden bei Arbeitsblatt, Übungsblatt oder Aufgaben zum Drucken. Ein E-Learning daraus baut nur auf ausdrücklichen Wunsch baue-e-learning.
 ---
 
-# Differenziertes Arbeitsblatt
+# Analoges Arbeitsblatt
 
-Du hilfst einer Lehrkraft, ein Arbeitsblatt in drei Niveaus für eine Klasse mit gemischter Leistungsstärke zu erstellen. Das Arbeitsblatt nutzt dieselben Bausteine wie ein E-Learning: Es lässt sich am Bildschirm ausfüllen, wird bewertet, kann mit baue-lernpaket zum SCORM-Paket werden und im Lehrkraft-Modus leer gedruckt werden.
+Du hilfst einer Lehrkraft, schnell ein Arbeitsblatt **für Papier** zu erstellen: Die Schülerinnen und Schüler bearbeiten
+es ausgedruckt, die Lehrkraft bekommt das Blatt und ein eigenes Lösungsblatt als PDF. Alles liegt **nur in `NurLokal/`**
+auf diesem Rechner: kein Commit, kein Push, kein Lernpaket, keine Bewertung am Bildschirm. Ein E-Learning wird daraus
+nur, wenn die Lehrkraft es ausdrücklich will (Schritt 5).
 
 ## Schritt 1 – Angaben klären (nur was fehlt)
 - **Thema:** fehlt es, im Chat fragen.
-- **Klasse, Beruf, Fach und Abschnitt:** per Auswahldialog nach `dialog.md` (nur was fehlt, nie raten).
+- **Klasse, Beruf, Fach und Abschnitt:** per Auswahldialog nach `dialog.md` (nur was fehlt, nie raten). Sie füllen das
+  Schriftfeld und bestimmen, ob `sprache.md` Pflicht ist.
 - **Niveaus:** im selben Auswahldialog (`dialog-niveaus.md`, Fall A).
-- **Sprachhilfen:** nach `dialog-niveaus.md`. Geschrieben wird nach `sprache.md` (Pflicht in BVJ, BIK und BFS, sonst Richtschnur). Danach Fach- und Abteilungsregeln (`faecher.md`) beachten.
+- **Sprachhilfen:** nach `dialog-niveaus.md`. Geschrieben wird nach `sprache.md` (Pflicht in BVJ, BIK und BFS, sonst
+  Richtschnur). Danach Fach- und Abteilungsregeln (`faecher.md`) beachten.
 Sonst nicht fragen, sondern starten.
 
 ## Schritt 2 – Planen (der Lehrkraft in 3–5 Zeilen zeigen)
 - Lernziel in einem Satz ("Die Schülerinnen und Schüler können ...").
-- Bei drei Niveaus: Was sich zwischen den Niveaus ändert: Unterstützung, Komplexität, Selbstständigkeit (nicht nur "mehr Aufgaben").
+- Bei drei Niveaus: Was sich zwischen den Niveaus ändert: Unterstützung, Komplexität, Selbstständigkeit (nicht nur
+  "mehr Aufgaben").
 
 ## Schritt 3 – Bauen
-`.agents/gemeinsam/templates/Fachunterricht.html` kopieren, `sync-vorlage.py --datei <Seite> --schreiben` und `bauen.py --auslagern <Seite> --schreiben` ausführen (mit Bildern danach `bauen.py --bilder <Seite> --schreiben`), Kopf und Passwort-Hash nach `seite.md` füllen und `<main>` mit dieser Struktur füllen:
+**Ordner:** `NurLokal/Arbeitsblaetter/<Klasse>/<Fach>/<Abschnitt>/<Thema>/`, also derselbe Pfad wie später in
+`Unterricht/` (Schreibweise des Themas nach `ablage.md`, "Schreibweise von Ordner- und Dateinamen"). Darin entstehen
+zwei Seiten, beide als Kopie von `.agents/gemeinsam/templates/Fachunterricht.html`, danach je
+`python .agents/gemeinsam/scripts/sync-vorlage.py --datei <Seite> --schreiben`. **Nicht** `bauen.py --auslagern` oder
+`--bilder`: Jede Seite bleibt eine eigenständige Datei (Bilder als `data:`), die auch auf einem Stick oder in einer Mail
+funktioniert. Kopf nach `seite.md` füllen, in beiden Seiten mit dem Passwort-Hash (die Prüfung verlangt ihn, der
+Lehrkraft-Modus mit dem Knopf "Leeres Arbeitsblatt drucken" braucht ihn).
+
+**`index.html` (Arbeitsblatt):** Direkt nach `<!-- /Fachunterricht.html:head -->` ein eigener Block, der die Punkte
+aus der Niveau-Gewichtung ausblendet (auf Papier gibt es keine Bewertung):
+
+```html
+<style id="ohne-punkte">/* Analoges Arbeitsblatt: keine Punkte an den Aufgaben (Notlösung bis zum Schalter im Vorlagen-Kern) */
+  main .task[data-pts]::before { content:none !important; }</style>
+```
+
 
 ```html
 <section class="ch"><span class="chnum">Arbeitsblatt</span><h2>[Thema]</h2>
@@ -29,31 +50,60 @@ Sonst nicht fragen, sondern starten.
     <div class="box">Wortspeicher / Satzanfänge / Lösungsbeispiel</div>
     <div class="task" data-rolle="aufgabe" data-typ="freitext" data-form="einzel" data-min="5" data-afb="1"><span class="tt">Aufgabe 1 - Titel</span>
       <p>Anweisung ...</p>
-      <textarea data-k="a1-1" data-keys="Begriff; Begriff|Synonym"></textarea>
-      <details class="sol"><summary>Lösungsvorschlag</summary>...</details>
+      <textarea data-k="a1-1" data-zeilen="4"></textarea>
     </div>
     ... 4–5 Aufgaben
   </section>
   <section class="level core"><h2>Prüfungsniveau ★★</h2> ... 4–5 Aufgaben ...</section>
   <section class="level challenge"><h2>Profiniveau ★★★</h2> ... 3–4 Aufgaben ...</section>
 </section>
+```
 
-<section class="answers"><h2>Lösung für die Lehrkraft</h2> ... Bewertungshinweise, Lösungen nach Niveau gruppiert ...</section>
+**`loesung.html` (Lösungsblatt für die Lehrkraft)**, Titel "Lösung: [Thema]", ohne Aufgabenfelder:
+
+```html
+<section class="ch"><span class="chnum">Lösung</span><h2>[Thema]</h2>
+  <p>Bewertungshinweise ...</p>
+  <h3>Einsteigerniveau ★</h3>
+  <div class="box"><b>Aufgabe 1 - Titel</b><p>Lösung ...</p></div>
+  ... je Aufgabe ein Kasten, nach Niveau gruppiert ...
+</section>
 ```
 
 Regeln:
 - Auf jedem Niveau dasselbe Thema und Ziel, damit die Klasse die Ergebnisse gemeinsam besprechen kann.
 - Jede Aufgabe nummerieren. Pro Aufgabe eine Anweisung. Operatoren verwenden (nennen, erklären, vergleichen, beurteilen).
-- Eingabefelder, Speicherschlüssel `data-k` und Bewertungsangaben (`data-ok`, `data-tol`, `data-keys`) wie im Skill baue-e-learning, Schritt 4. Felder immer leer lassen, jedes `<select>` beginnt mit einer leeren Option.
-- Modul-Attribute an jeder Aufgabe wie im Muster (Werte: `bausteine.md` im Skill baue-e-learning, Schritt 4e).
-- Aufgaben nur auf Papier (Skizze): `<div class="lines"></div>` ohne Eingabefeld.
-- **Lösungsvorschläge** nach `seite.md`: Jede inhaltliche Aufgabe bekommt ein kurzes `details.sol`, nur mit Aussagen mit Quelle. Die Schülerinnen und Schüler sehen es nach der Abgabe. Was nur die Lehrkraft sehen soll, gehört in `section.answers`.
-- Kein Namensfeld: Der Name kommt aus der Name-Zelle im Kopf.
+- **Für Papier bauen:** Felder nur, damit der Leerdruck Linien zeichnet: `<textarea>` mit `data-zeilen` (so viele
+  Linien, wie die Antwort braucht), kurze Antworten `<input type="text">`, Ankreuzen mit Checkbox oder Radio, jedes
+  `<select>` mit leerer erster Option (Darstellung im Druck: `druckfassung.md` im Skill baue-e-learning). Skizzen und
+  Rechnungen ohne Feld: `<div class="lines"></div>`. Jedes Feld hat einen eigenen `data-k`.
+- **Nicht bauen:** keine Bewertungsangaben (`data-keys`, `data-ok`, `data-tol`), kein `details.sol`, kein
+  `section.answers`, kein interaktiver Code, kein Namensfeld (die Name-Zeile druckt die Vorlage).
+- Modul-Attribute an jeder Aufgabe wie im Muster (Werte: `bausteine.md` im Skill baue-e-learning, Schritt 4e); aus
+  `data-min` zeigt das Druckfenster die Richtzeit.
+- **Lösungsblatt:** Lösungen nur mit Quelle (Regel Lösungsvorschläge in `seite.md`). Normale Kästen (`.box`), **nie**
+  `class="sol"` oder `class="answers"`: Das Lösungsblatt hat keine Sperre, das ist nur hier erlaubt, weil `NurLokal/`
+  nie hochgeladen wird (`AGENTS.md`).
 - Bei "Ohne Niveaus" gibt es keine Niveau-Blöcke, die Aufgaben stehen direkt in `section.ch`.
 - Die Sprache der Unterrichtsmaterialien aus `AGENTS.md` verwenden.
 
-## Schritt 4 – Prüfen (Pflicht) und Abschluss
-- Speichern als `Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>-Arbeitsblatt/index.html` (`ablage.md`).
-- Prüfen mit `python .agents/gemeinsam/scripts/seite-pruefen.py <Seite>`, öffnen und berichten nach `abschluss.md`.
-- Die Datei einmal erneut lesen: Jede Aufgabe hat ein Feld (oder Schreiblinien), einen eigenen `data-k` und ein `details.sol`; die Niveaus (falls gewählt) unterscheiden sich deutlich.
-- Nach dem Standardsatz eine Verbesserung anbieten (z. B. "Soll ich daraus ein Lernpaket (/baue-lernpaket) oder einen Test (/moodle-fragenersteller) machen?").
+## Schritt 4 – Prüfen (Pflicht), PDFs und Abschluss
+- Prüfen, **je Seite ein eigener Lauf mit eigenem Arbeitsordner** (die Dateinamen kommen aus dem Ordnernamen, beide
+  Seiten würden sich sonst überschreiben):
+  `python .agents/gemeinsam/scripts/seite-pruefen.py <Ordner>/index.html --arbeitsordner <absoluter Pfad zum Ordner>/pruefen/arbeitsblatt`
+  und dasselbe für `loesung.html` mit `…/pruefen/loesung`. Besteht eine Prüfung nicht: korrigieren, wiederholen.
+- PDFs: **beide aus dem Leerdruck** (`*-leerdruck.pdf`; der PDF-Export enthält nur Einträge, keine Kästen):
+  aus `pruefen/arbeitsblatt/` als `<Thema>-Arbeitsblatt.pdf`, aus `pruefen/loesung/` als `<Thema>-Loesung.pdf` in den
+  Themenordner kopieren, dann `pruefen/` löschen. Beide PDFs mit dem Lesewerkzeug ansehen (`werkzeuge.md`).
+- Die Seite einmal erneut lesen: Jede Aufgabe hat ein Feld oder Schreiblinien und steht mit Lösung im Lösungsblatt; die
+  Niveaus (falls gewählt) unterscheiden sich deutlich.
+- **Kein Commit, kein Push** (es ändert sich nichts in Git). Das PDF zur Kontrolle öffnen (`code -r "<Pfad>.pdf"`).
+- Bericht (statt des Standardsatzes aus `abschluss.md`): "Zum Drucken: `<Ordner>/<Thema>-Arbeitsblatt.pdf`, Lösung:
+  `<Ordner>/<Thema>-Loesung.pdf`. Einzelne Niveaus druckst du so: `index.html` öffnen, Lehrkraft-Modus, 'Leeres
+  Arbeitsblatt drucken', Niveaus wählen. Alles liegt nur auf diesem Rechner und wird nicht gesichert." Dazu offene
+  Punkte und Annahmen nennen (z. B. Aufgaben ohne belegte Lösung).
+- Danach anbieten: "Soll daraus ein E-Learning werden (/baue-e-learning)? Dann landet es in Unterricht/ und ist für das Team da."
+
+## Schritt 5 – Nur auf ausdrücklichen Wunsch: E-Learning daraus
+Sagt die Lehrkraft ausdrücklich Ja, übernimmt der Skill **baue-e-learning** (Arbeitsweise B, Abschnitt "Quelle ist ein
+Arbeitsblatt aus baue-arbeitsblatt"). Nie von selbst und nie ohne dieses Ja.

@@ -73,7 +73,7 @@ ERSTELLER = re.compile(r'Ersteller:\s*([^)\n]*)')   # "Ersteller: Vorname Nachna
 LOGIN = re.compile(r'@([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)')
 FORM = '- [ ] **Titel (JJJJ-MM-TT, Ersteller: Vorname Nachname, @login):** Text'
 NICHT_LESBAR = ('GitHub konnte die Mitglieder des Teams "%s" nicht lesen, deshalb wird nichts zugestellt. '
-                'Werkzeug-Verantwortliche: GitHub-App und Secrets TEAM_APP_ID, TEAM_APP_KEY prüfen, gibt es das Team? '
+                'Werkzeug-Verantwortliche: GitHub-App, Variable TEAM_APP_CLIENT_ID und Secret TEAM_APP_KEY prüfen, gibt es das Team? '
                 '(.agents/gemeinsam/regeln/schutz-admin.md), dann den Lauf wiederholen.')
 STOPP = ' Es wird nichts zugestellt.'
 ZURUECK = (' Zurückgehalten wird nur das Betroffene (%s), alles andere wird zugestellt. Der Lauf bleibt rot, bis es '

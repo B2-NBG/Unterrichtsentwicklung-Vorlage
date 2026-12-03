@@ -1,6 +1,6 @@
 # Eine Seite bauen oder ändern
 
-Gilt für jede `.html`-Seite in `Unterricht/`: E-Learning, Arbeitsblatt, Unterrichtsplan, Feedback, Testvorbereitung. Übungs-Apps (Vorlage im Skill uebungs-app) und Test-Anleitungen (erzeugt `build-test-mbz.py`) haben eine eigene Vorlage, der Rest gilt auch für sie.
+Gilt für jede `.html`-Seite in `Unterricht/`: E-Learning, Unterrichtsplan, Feedback, Testvorbereitung, und für das analoge Arbeitsblatt in `NurLokal/Arbeitsblaetter/` mit den Ausnahmen im Skill baue-arbeitsblatt (Seite und Lösungsblatt, Lösungsblatt ohne Sperre, Kern nicht ausgelagert). Übungs-Apps (Vorlage im Skill uebungs-app) und Test-Anleitungen (erzeugt `build-test-mbz.py`) haben eine eigene Vorlage, der Rest gilt auch für sie.
 
 ## Vorlage
 - Jede Seite ist EINE `.html`-Datei und beginnt mit `.agents/gemeinsam/templates/Fachunterricht.html` (Schriftfeld) oder

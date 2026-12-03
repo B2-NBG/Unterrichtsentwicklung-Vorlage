@@ -338,7 +338,8 @@ jobs:
         continue-on-error: true
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc   # v3.4.0
         with:
-          app-id: ${{ secrets.TEAM_APP_ID }}
+          # Client-ID der App (Variable der Umgebung zustellung); ältere Einrichtungen haben nur die App-ID als Secret, die nimmt GitHub ebenso
+          client-id: ${{ vars.TEAM_APP_CLIENT_ID || secrets.TEAM_APP_ID }}
           private-key: ${{ secrets.TEAM_APP_KEY }}
           owner: ${{ github.repository_owner }}
 

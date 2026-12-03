@@ -16,7 +16,7 @@
       "name": "BW1-Thema der ersten Blockwoche",
       "zusammenfassung": "<p>Abschnittstext mit Inline-Stilen.</p>",
       "dateien": [
-        {"datei": "Unterricht/MGF10/LF1-FT/BW1/Thema-Arbeitsblatt/Arbeitsblatt-BW1.pdf", "titel": "Arbeitsblatt BW1"},
+        {"datei": "Unterricht/MGF10/LF1-FT/BW1/Thema/Zeichnung-BW1.pdf", "titel": "Zeichnung BW1"},
         {"typ": "scorm", "datei": "FREIGABE-SYNC/Pakete/MGF10/LF1-FT/MGF10_LF1-FT_BW1_Kapitel-1_scorm.zip", "titel": "E-Learning BW1", "abschluss": "abgeschlossen"}
       ]
     },

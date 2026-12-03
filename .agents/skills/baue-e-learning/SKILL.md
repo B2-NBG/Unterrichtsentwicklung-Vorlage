@@ -13,6 +13,17 @@ Du baust aus Unterrichtsmaterial ein E-Learning, das genauso aussieht und funkti
 - **A. Aus PDFs:** ein Aufgabenblatt (Schülerversion, zum Ausfüllen) und eine Musterlösung. Beide werden gelesen und zusammengeführt.
 - **B. Aus bestehender HTML-Datei:** Inhalt übernehmen, in die Struktur der Vorlage umbauen.
 
+**Quelle ist ein Arbeitsblatt aus baue-arbeitsblatt** (`NurLokal/Arbeitsblaetter/<Klasse>/<Fach>/<Abschnitt>/<Thema>/`
+mit `index.html` und `loesung.html`, nur auf ausdrücklichen Wunsch der Lehrkraft): Arbeitsweise B mit diesen Abweichungen.
+- Klasse, Fach, Abschnitt und Thema aus dem Pfad, Beruf und Hilfsmittel aus dem Schriftfeld übernehmen und im
+  Auswahldialog nur bestätigen lassen. Vorlage ist `Fachunterricht.html`.
+- Die Niveaus sind entschieden: übernehmen, keinen Einteilungsvorschlag (Fall B nur "so übernehmen" oder auf Wunsch "Ohne Niveaus").
+- Ziel ist `Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/` (ohne `-Arbeitsblatt`). Danach der normale Ablauf: Kern
+  auslagern, Hash, Bewertung (`data-keys`, `data-ok`, …), `details.sol` aus den Lösungen in `loesung.html`,
+  Bewertungshinweise in `section.answers`, interaktive Aufgaben nur auf Wunsch, Prüfung, Commit nach `abschluss.md`.
+  Den Block `<style id="ohne-punkte">` nicht übernehmen (im E-Learning zählen die Punkte).
+- Die Dateien in `NurLokal/` bleiben unverändert.
+
 ## Zwei Vorlagen (Layout)
 - **Fachunterricht** (`Fachunterricht.html`): technisches Schriftfeld, eine lange Seite mit Kapiteln und Niveaus. Für Arbeitsblätter, Lernskripte, Übungen für eine Stunde.
 - **Allgemeinbildung** (`Allgemeinbildung.html`): dunkles Kopfband, Schritt-Leiste, eine Bildschirmseite je Schritt, Phasen mit Timer, Ergebnis-Seite (Beispiel: `Unterricht/ALLE10/Eth/BW1/Die-ethische-Brille/index.html`). Für Unterrichtsfolgen über mehrere Stunden.

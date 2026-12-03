@@ -57,11 +57,14 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
 - **Lauf von Hand:** nur Werkzeug-Verantwortliche (`pruefen.py --von-hand`). Auch der Handlauf prüft die Kette und lässt aktuell
   Zurückgehaltenes aus, sofern nicht ausdrücklich `zurueckgehaltenes_freigeben` angehakt wird.
 - **Zugang zu den Teams:** Die Mitglieder liest `pruefen.py` im Lauf über eine GitHub-App der Organisation (nur
-  Leserecht „Members“, Secrets `TEAM_APP_ID` und `TEAM_APP_KEY`), einmal je Team, Unterteams eingeschlossen. Fehlt der
+  Leserecht „Members“, Variable `TEAM_APP_CLIENT_ID` und Secret `TEAM_APP_KEY`), einmal je Team, Unterteams eingeschlossen. Fehlt der
   Zugang oder ein Team, ist der Lauf rot („konnte die Mitglieder des Teams … nicht lesen“) und nichts wird zugestellt.
   Neu einrichten: Organisation → Settings → Developer settings → GitHub Apps → New GitHub App (Webhook aus,
   Organization permissions → Members: Read-only, nur für diese Organisation), „Generate a private key“, „Install App“
-  für die Organisation, dann App-ID und Inhalt der `.pem`-Datei als Secrets eintragen (`gh secret set TEAM_APP_KEY --env zustellung < Datei.pem`).
+  für die Organisation, dann die Client-ID der App (Seite der App, „Client ID“, beginnt mit `Iv`) als Variable und den Inhalt der
+  `.pem`-Datei als Secret eintragen (`gh variable set TEAM_APP_CLIENT_ID --env zustellung --body <Client-ID>`,
+  `gh secret set TEAM_APP_KEY --env zustellung < Datei.pem`). Ältere Einrichtungen mit dem Secret `TEAM_APP_ID` (App-ID)
+  laufen weiter, der Workflow nimmt es, solange die Variable fehlt.
   Der Schlüssel kommt nie ins Repo und nie in den Chat.
 
 ## Einrichten

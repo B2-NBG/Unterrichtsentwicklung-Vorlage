@@ -1,7 +1,7 @@
 # Abschluss: prüfen, öffnen, berichten, Paket, Commit
 
 Die Reihenfolge gilt für jede Seite, egal aus welchem Skill: erst prüfen, dann der Lehrkraft zeigen, dann committen
-(bei Lernpaketen erst nach ihrem Ja). So kommt nichts Ungeprüftes zu den Schülerinnen und Schülern.
+(bei Lernpaketen erst nach ihrem Ja). So kommt nichts Ungeprüftes zu den Schülerinnen und Schülern. Das analoge Arbeitsblatt (`NurLokal/`) wird nie committet.
 
 ## 1. Prüfen (vor "Seite ist fertig", immer)
 `python .agents/gemeinsam/scripts/seite-pruefen.py <Seite> --arbeitsordner <absoluter Pfad>/pruefen` prüft die Quelle und

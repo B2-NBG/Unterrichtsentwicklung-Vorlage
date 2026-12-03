@@ -17,619 +17,834 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handbuch Lernpakete</title>
+<script>try{var _t=localStorage.getItem('handbuch-thema');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
 <!-- AUTO:erscheinungsbild --><style id="erscheinungsbild">:root { --haus-haupt:#2F4858; --haus-akzent:#F6AE2D; --haus-zweit:#33658A; --haus-dritt:#86BBD8; --haus-papier:#FAFAF7; --haus-band-text:#D5DEE5; --haus-akzent-16:rgba(246,174,45,.16); --haus-akzent-20:rgba(246,174,45,.2); }</style><!-- /AUTO:erscheinungsbild -->
 <style>
   :root {
-    --bg:var(--haus-papier); --panel:#FFFFFF; --panel2:#FBF9F3; --ink:#1B2433; --muted:#5A6474; --line:#E4DFD3; --raster:rgba(47,72,88,.055);
-    --band:var(--haus-haupt); --band2:#243660; --onBand:var(--haus-papier); --onBand2:#C3CCDB; --amber:var(--haus-akzent); --amberInk:#8A5200; --amberSoft:#FDF1DC;
-    --link:#1F5F99; --rot:#C8322F; --rotSoft:#FBE9E7; --gruen:#1F7A4A; --gruenSoft:#E4F3EA;
-    --stufe1:#1F5F99; --stufe2:#C8322F; --stufe3:#1B2433; --aufStufe:#FFFFFF;
-    --schatten:0 1px 2px rgba(47,72,88,.06), 0 10px 28px rgba(47,72,88,.07);
-    --kopf:Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-    --text:"Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-    --mono:Consolas, "SF Mono", Menlo, monospace;
+    /* Ruhiges, luftiges Studio-Farbsystem */
+    --bg:#F6F8FC;
+    --panel:#FFFFFF;
+    --panel2:#F8FAFC;
+    --glass:rgba(255,255,255,.82);
+    --glass-line:rgba(15,23,42,.08);
+    --ink:#0F172A;
+    --ink2:#334155;
+    --muted:#64748B;
+    --line:#E2E8F0;
+    --line-strong:#CBD5E1;
+
+    /* Semantische Akzente je Arbeitsweg */
+    --c-nutzen:#2563EB;
+    --c-nutzen-soft:#EFF6FF;
+    --c-nutzen-ink:#1D4ED8;
+    --c-korr:#059669;
+    --c-korr-soft:#ECFDF5;
+    --c-korr-ink:#047857;
+    --c-erst:#7C3AED;
+    --c-erst-soft:#F5F3FF;
+    --c-erst-ink:#6D28D9;
+
+    --akt:var(--c-nutzen);
+    --akt-soft:var(--c-nutzen-soft);
+    --akt-ink:var(--c-nutzen-ink);
+
+    --warn:#D97706;
+    --warn-soft:#FFFBEB;
+    --warn-ink:#92400E;
+    --rot:#E11D48;
+    --rot-soft:#FFF1F2;
+    --gruen:#059669;
+    --gruen-soft:#ECFDF5;
+
+    --schatten-sm:0 1px 2px rgba(15,23,42,.04), 0 4px 12px -4px rgba(15,23,42,.05);
+    --schatten:0 2px 6px rgba(15,23,42,.04), 0 14px 32px -12px rgba(15,23,42,.08);
+    --schatten-lg:0 12px 32px -8px rgba(15,23,42,.14), 0 28px 60px -16px rgba(15,23,42,.18);
+
+    --r-xl:22px;
+    --r-lg:16px;
+    --r-md:12px;
+
+    --kopf:"Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --text:"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    --mono:"Cascadia Code", Consolas, "SF Mono", monospace;
     color-scheme:light;
   }
+
   :root[data-theme="dark"] {
-    --bg:#10161F; --panel:#182231; --panel2:#141D2A; --ink:#E8EDF3; --muted:#A0ADBD; --line:#2B394B; --raster:rgba(200,215,235,.05);
-    --band:#0B1222; --band2:#17233D; --onBand2:#AFBBD0; --amberInk:#F2B866; --amberSoft:#33270F;
-    --link:#8DBDEC; --rot:#EF7B76; --rotSoft:#3A2020; --gruen:#62CC94; --gruenSoft:#17332A;
-    --stufe1:#3C7FBF; --stufe2:#CF4B47; --stufe3:#55637A;
-    --schatten:0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28);
+    --bg:#070B14;
+    --panel:#111827;
+    --panel2:#162033;
+    --glass:rgba(17,24,39,.82);
+    --glass-line:rgba(255,255,255,.1);
+    --ink:#F1F5F9;
+    --ink2:#CBD5E1;
+    --muted:#94A3B8;
+    --line:#1E293B;
+    --line-strong:#334155;
+
+    --c-nutzen:#60A5FA;
+    --c-nutzen-soft:rgba(59,130,246,.15);
+    --c-nutzen-ink:#93C5FD;
+    --c-korr:#34D399;
+    --c-korr-soft:rgba(16,185,129,.15);
+    --c-korr-ink:#6EE7B7;
+    --c-erst:#A78BFA;
+    --c-erst-soft:rgba(139,92,246,.16);
+    --c-erst-ink:#C4B5FD;
+
+    --warn:#FBBF24;
+    --warn-soft:rgba(245,158,11,.14);
+    --warn-ink:#FDE68A;
+    --rot:#FB7185;
+    --rot-soft:rgba(244,63,94,.14);
+    --gruen:#34D399;
+    --gruen-soft:rgba(16,185,129,.15);
+
+    --schatten-sm:0 1px 2px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+    --schatten:0 12px 30px -8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+    --schatten-lg:0 24px 64px -12px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08);
     color-scheme:dark;
   }
+  :root[data-theme="dark"] body { color:var(--ink); background-color:var(--bg); }
+
+  body[data-zeige="korrigieren"] { --akt:var(--c-korr); --akt-soft:var(--c-korr-soft); --akt-ink:var(--c-korr-ink); }
+  body[data-zeige="erstellen"] { --akt:var(--c-erst); --akt-soft:var(--c-erst-soft); --akt-ink:var(--c-erst-ink); }
+
   *, *::before, *::after { box-sizing:border-box; }
-  html { scroll-padding-top:24px; -webkit-text-size-adjust:100%; }
+  html { scroll-padding-top:92px; -webkit-text-size-adjust:100%; interpolate-size:allow-keywords; }
   @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
-  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.62 var(--text); }
-  h1, h2, h3 { font-family:var(--kopf); line-height:1.16; margin:0; font-weight:600; letter-spacing:-.005em; }
-  p { margin:.6em 0; }
-  a { color:var(--link); text-underline-offset:2px; }
-  code { font-family:var(--mono); font-size:.86em; background:var(--amberSoft); color:var(--amberInk); padding:1px 6px; border-radius:5px; overflow-wrap:anywhere; }
-  :focus-visible { outline:3px solid var(--amber); outline-offset:2px; border-radius:3px; }
-  .skip { position:absolute; left:-999px; top:8px; background:var(--panel); color:var(--ink); padding:8px 14px; z-index:50; border-radius:6px; }
-  .skip:focus { left:8px; }
 
-  /* Gerüst: Seitenleiste und Inhalt */
-  .shell { display:grid; grid-template-columns:292px minmax(0, 1fr); min-height:100vh; }
-  .side { position:sticky; top:0; height:100vh; overflow-y:auto; background:var(--band); color:var(--onBand); padding:20px 16px 16px; display:flex; flex-direction:column; gap:14px; scrollbar-width:thin; scrollbar-color:var(--band2) transparent; }
-  .brand { display:flex; align-items:center; gap:12px; color:inherit; text-decoration:none; padding:2px 6px; }
-  .brand img { width:40px; height:50px; object-fit:contain; background:var(--haus-papier); border-radius:8px; padding:4px; flex:none; }
-  .brand b { display:block; font:600 1.2rem/1.1 var(--kopf); }
-  .brand small { color:var(--onBand2); font-size:.8rem; }
-  .suche { position:relative; }
-  .suche input { width:100%; font:inherit; font-size:.95rem; padding:9px 12px 9px 34px; border-radius:9px; border:1px solid transparent; background:var(--band2); color:var(--onBand); }
-  .suche input::placeholder { color:var(--onBand2); opacity:1; }
-  .suche::before { content:""; position:absolute; left:12px; top:13px; width:11px; height:11px; border:2px solid var(--onBand2); border-radius:50%; }
-  .suche::after { content:""; position:absolute; left:22px; top:24px; width:7px; height:2px; background:var(--onBand2); transform:rotate(45deg); transform-origin:left; }
-  #treffer { position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; background:var(--panel); color:var(--ink); border-radius:10px; box-shadow:0 12px 34px rgba(0,0,0,.34); overflow:hidden; max-height:66vh; overflow-y:auto; }
-  #treffer[hidden] { display:none; }
-  #treffer a { display:block; padding:9px 12px; color:inherit; text-decoration:none; border-top:1px solid var(--line); font-size:.86rem; line-height:1.35; }
-  #treffer a:first-child { border-top:0; }
-  #treffer a:hover, #treffer a:focus { background:var(--amberSoft); }
-  #treffer b { display:block; font-size:.92rem; }
-  #treffer span { color:var(--muted); }
-  #treffer mark { background:var(--amber); color:#1B2433; border-radius:2px; padding:0 1px; }
-  #treffer p { margin:0; padding:10px 12px; font-size:.88rem; color:var(--muted); }
-  #navi { flex:1; font-size:.92rem; }
-  .navgruppe { margin:0 0 10px; }
-  #navi a { display:block; color:var(--onBand2); text-decoration:none; padding:4px 8px 4px 10px; border-left:3px solid transparent; border-radius:0 6px 6px 0; line-height:1.3; }
-  #navi a:hover { color:var(--onBand); background:var(--band2); }
-  #navi a.navkopf { color:var(--onBand); font:600 1rem/1.3 var(--kopf); padding-top:6px; padding-bottom:6px; }
-  #navi a.aktiv { color:var(--onBand); border-left-color:var(--amber); background:var(--band2); }
-  #navi a span { display:inline-block; min-width:1.9em; color:var(--amber); font-size:.8rem; font-weight:600; }
-  .werkzeug { display:flex; flex-wrap:wrap; gap:8px; }
-  .werkzeug .auf { flex:1 0 100%; }
-  .auf-oben { font:inherit; font-size:.88rem; color:var(--link); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 14px; margin:14px 0 0; cursor:pointer; }
-  .auf-oben:hover { border-color:var(--link); }
-  .werkzeug button { flex:1; font:inherit; font-size:.84rem; color:var(--onBand); background:transparent; border:1px solid var(--band2); border-radius:8px; padding:7px 6px; cursor:pointer; }
-  .werkzeug button:hover { background:var(--band2); }
-  .topbar { display:none; }
-  .schleier { display:none; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 var(--text);
+    -webkit-font-smoothing:antialiased; overflow-x:clip;
+    background-image:
+      radial-gradient(900px 420px at 15% -5%, color-mix(in srgb, var(--c-nutzen) 9%, transparent), transparent 60%),
+      radial-gradient(800px 400px at 85% -4%, color-mix(in srgb, var(--c-erst) 10%, transparent), transparent 58%);
+    background-repeat:no-repeat;
+  }
+
+  h1, h2, h3 { font-family:var(--kopf); margin:0; line-height:1.18; letter-spacing:-.02em; font-weight:750; }
+  p { margin:.55em 0; }
+  a { color:var(--akt-ink); text-underline-offset:3px; text-decoration-thickness:1.5px; transition:color .15s ease; }
+  a:hover { color:var(--ink); }
+  code {
+    font-family:var(--mono); font-size:.84em; background:var(--panel2); color:var(--ink);
+    border:1px solid var(--line); padding:2px 6px; border-radius:6px; overflow-wrap:anywhere;
+  }
+  :focus-visible { outline:2.5px solid var(--akt); outline-offset:2px; border-radius:6px; }
+  .skip { position:fixed; left:-999px; top:12px; z-index:200; background:var(--ink); color:var(--panel); padding:10px 18px; border-radius:999px; font-weight:600; text-decoration:none; }
+  .skip:focus { left:16px; }
+
+  /* Dezenter Lesefortschritt */
+  #lesebalken {
+    position:fixed; top:0; left:0; height:2.5px; width:0%; z-index:120;
+    background:linear-gradient(90deg, var(--c-nutzen), var(--c-korr), var(--c-erst));
+    transition:width .1s linear;
+  }
+
+  /* Schwebendes Glas-Dock oben */
+  .dock-rahmen { position:sticky; top:12px; z-index:90; max-width:1180px; margin:12px auto 0; padding:0 20px; }
+  .dock {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--glass); backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid var(--glass-line); border-radius:999px;
+    padding:7px 10px 7px 14px; box-shadow:var(--schatten);
+  }
+  .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); flex:none; }
+  .brand img { width:28px; height:32px; object-fit:contain; border-radius:7px; background:#fff; padding:2px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .brand-txt b { display:block; font:750 .94rem/1.1 var(--kopf); letter-spacing:-.02em; }
+  .brand-txt small { display:block; font-size:.7rem; color:var(--muted); }
+
+  .dock-wege {
+    display:flex; align-items:center; gap:3px; background:color-mix(in srgb, var(--ink) 5%, transparent);
+    padding:4px; border-radius:999px; overflow-x:auto; scrollbar-width:none;
+  }
+  .dock-wege::-webkit-scrollbar { display:none; }
+  .dock-weg {
+    display:inline-flex; align-items:center; gap:6px; text-decoration:none; white-space:nowrap;
+    font:600 .82rem/1 var(--kopf); color:var(--ink2); padding:8px 13px; border-radius:999px;
+    transition:background .15s ease, color .15s ease;
+  }
+  .dock-weg:hover { color:var(--ink); background:color-mix(in srgb, var(--panel) 60%, transparent); }
+  .dock-weg i { width:7px; height:7px; border-radius:50%; display:inline-block; }
+  .dock-weg[data-wahl="nutzen"] i { background:var(--c-nutzen); }
+  .dock-weg[data-wahl="korrigieren"] i { background:var(--c-korr); }
+  .dock-weg[data-wahl="erstellen"] i { background:var(--c-erst); }
+  .dock-weg.aktiv { background:var(--panel); color:var(--ink); box-shadow:var(--schatten-sm); font-weight:700; }
+
+  .dock-rechts { display:flex; align-items:center; gap:6px; flex:none; }
+  .such-knopf {
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    font:500 .83rem/1 var(--text); color:var(--muted); background:var(--panel);
+    border:1px solid var(--line); border-radius:999px; padding:7px 10px 7px 13px;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .such-knopf:hover { border-color:var(--line-strong); color:var(--ink); }
+  .such-knopf kbd {
+    font:600 .68rem/1 var(--mono); background:var(--panel2); color:var(--muted);
+    border:1px solid var(--line); border-radius:5px; padding:3px 6px;
+  }
+  .icon-btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    height:34px; min-width:34px; padding:0 10px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink2); font:600 .78rem/1 var(--text); cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .icon-btn:hover { background:var(--panel2); color:var(--ink); border-color:var(--line-strong); }
+  .icon-btn[aria-pressed="true"] { background:var(--akt-soft); color:var(--akt-ink); border-color:color-mix(in srgb, var(--akt) 35%, transparent); }
+  #toc-toggle { display:none; }
+
+  /* Haupt-Layout: viel Luft, schlanke rechte Minimap */
+  .buehne {
+    max-width:1180px; margin:0 auto; padding:28px 24px 80px;
+    display:grid; grid-template-columns:minmax(0, 1fr) 232px; gap:44px; align-items:start;
+  }
   main { min-width:0; }
-  .breite { max-width:900px; margin:0 auto; padding:0 44px; }
 
-  /* Einstieg: Zeichnungsraster, Maßlinie */
-  .hero { background-color:var(--panel); background-image:linear-gradient(var(--raster) 1px, transparent 1px), linear-gradient(90deg, var(--raster) 1px, transparent 1px); background-size:24px 24px; border-bottom:1px solid var(--line); padding:56px 0 44px; }
-  .augenbraue { font:600 .84rem/1.2 var(--kopf); letter-spacing:.09em; text-transform:uppercase; color:var(--amberInk); margin:0 0 14px; }
-  .hero h1 { font-size:clamp(2.1rem, 4.6vw, 3.25rem); max-width:17em; line-height:1.08; }
-  .masslinie { position:relative; height:13px; width:min(340px, 62%); margin:20px 0 18px; }
-  .masslinie::before { content:""; position:absolute; left:0; right:0; top:6px; height:1px; background:var(--amber); }
-  .masslinie::after { content:""; position:absolute; left:0; right:0; top:0; bottom:0; border-left:1px solid var(--amber); border-right:1px solid var(--amber); }
-  .lead { font-size:1.14rem; color:var(--muted); max-width:38em; margin:0; }
-  .kennzahlen { color:var(--muted); font-size:.92rem; margin:14px 0 0; }
-  .kennzahlen b { color:var(--ink); font-family:var(--kopf); font-size:1.08rem; }
-  .wege { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin:30px 0 0; }
-  .weg { display:flex; flex-direction:column; gap:4px; text-decoration:none; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--amber); border-radius:10px; padding:16px 18px 15px; box-shadow:var(--schatten); transition:transform .15s ease, box-shadow .15s ease; }
-  .weg:hover { transform:translateY(-2px); }
-  .weg b { font:600 1.2rem/1.2 var(--kopf); }
-  .weg span { font-size:.92rem; color:var(--muted); line-height:1.4; }
-  .weg em { margin-top:auto; padding-top:8px; font-style:normal; font-size:.86rem; font-weight:600; color:var(--amberInk); }
-  .weg.gewaehlt { box-shadow:0 0 0 3px var(--amber), var(--schatten); }
-  .tutorial { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:12px 22px; margin:26px 0 0; padding:18px 20px; background:var(--amberSoft); border:1px solid var(--amber); border-radius:12px; }
-  .tutorial-knopf { position:relative; font:700 1.15rem/1 var(--kopf); padding:17px 24px; border:0; border-radius:999px; background:var(--amber); color:#1B2433; cursor:pointer; white-space:nowrap; animation:tutorialPuls 2.2s ease-out infinite; transition:transform .15s ease; }
-  .tutorial-knopf:hover, .tutorial-knopf:focus-visible { transform:translateY(-2px) scale(1.03); }
-  .tutorial-neu { position:absolute; top:-11px; right:-10px; background:var(--rot); color:#FFFFFF; font:800 .74rem/1 var(--kopf); letter-spacing:.07em; padding:5px 9px; border-radius:999px; box-shadow:0 2px 6px rgba(0,0,0,.25); animation:tutorialBlink 1.1s ease-in-out infinite; }
-  .tutorial-text { margin:0; font-size:.96rem; line-height:1.45; color:var(--ink); }
-  .tutorial-themen { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
-  .tutorial-themen li { font-size:.8rem; padding:3px 10px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--muted); }
-  @keyframes tutorialPuls { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--amber) 75%, transparent), 0 4px 14px rgba(0,0,0,.18); } 70% { box-shadow:0 0 0 16px transparent, 0 4px 14px rgba(0,0,0,.18); } 100% { box-shadow:0 0 0 0 transparent, 0 4px 14px rgba(0,0,0,.18); } }
-  @keyframes tutorialBlink { 0%, 100% { opacity:1; transform:scale(1); } 50% { opacity:.35; transform:scale(.92); } }
-  #tutorial-fenster { width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#1E1E1E; }
-  #tutorial-fenster::backdrop { background:rgba(0,0,0,.6); }
-  .tutorial-leiste { display:flex; align-items:center; justify-content:space-between; gap:12px; height:42px; padding:0 8px 0 16px; background:var(--haus-haupt); color:var(--haus-papier); font:600 .95rem/1 var(--kopf); }
-  .tutorial-zu { font:600 .92rem/1 var(--kopf); padding:8px 14px; border:0; border-radius:6px; background:var(--amber); color:#1B2433; cursor:pointer; }
-  #tutorial-fenster iframe { display:block; width:100%; height:calc(100% - 42px); border:0; }
-  @media (max-width:760px) { .tutorial { grid-template-columns:1fr; } .tutorial-knopf { justify-self:start; } }
-  @media (prefers-reduced-motion:reduce) { .tutorial-knopf, .tutorial-neu { animation:none; } }
-  @media print { .tutorial { display:none; } }
-  .wegwahl { font-size:.95rem; color:var(--muted); margin:18px 0 0; }
-  .kontakt { font-size:.92rem; color:var(--muted); margin:8px 0 0; }
+  /* Rechte Kapitel-Minimap (AUTO:navi) */
+  .minimap {
+    position:sticky; top:86px; max-height:calc(100vh - 106px); overflow-y:auto;
+    padding:14px 12px; border-radius:var(--r-lg);
+    background:color-mix(in srgb, var(--panel) 72%, transparent);
+    backdrop-filter:blur(12px); border:1px solid var(--line); scrollbar-width:thin;
+  }
+  .minimap-titel {
+    font:700 .68rem/1 var(--kopf); letter-spacing:.09em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 10px 8px;
+  }
+  #navi { display:flex; flex-direction:column; gap:6px; font-size:.82rem; }
+  .navgruppe { display:flex; flex-direction:column; gap:1px; padding-bottom:6px; border-bottom:1px dashed var(--line); }
+  .navgruppe:last-child { border-bottom:0; padding-bottom:0; }
+  #navi a {
+    display:flex; align-items:center; gap:7px; text-decoration:none; color:var(--muted);
+    padding:5px 8px; border-radius:8px; line-height:1.28; transition:background .12s ease, color .12s ease;
+  }
+  #navi a:hover { color:var(--ink); background:var(--panel2); }
+  #navi a.navkopf { font:700 .75rem/1.25 var(--kopf); color:var(--ink); padding:6px 8px 4px; }
+  #navi a span {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:18px; height:18px; border-radius:5px; flex:none;
+    background:var(--panel2); border:1px solid var(--line); color:var(--muted);
+    font:700 .68rem/1 var(--kopf);
+  }
+  #navi a.aktiv { background:var(--akt-soft); color:var(--akt-ink); font-weight:650; }
+  #navi a.aktiv span { background:var(--akt); color:#fff; border-color:var(--akt); }
 
-  /* Drei Wege: nur zeigen, was gebraucht wird (ohne Skript ist alles sichtbar) */
+  /* HERO: Aufgeräumt, luftig, mit prominentem VS-Code-Tutorial */
+  .hero {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r-xl);
+    padding:34px 36px 30px; box-shadow:var(--schatten); position:relative; overflow:hidden;
+  }
+  .hero::before {
+    content:""; position:absolute; inset:0 0 auto 0; height:3.5px;
+    background:linear-gradient(90deg, var(--c-nutzen), var(--c-korr), var(--c-erst));
+  }
+  .hero-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; }
+  .schule-pill {
+    display:inline-flex; align-items:center; gap:7px; margin:0;
+    font:700 .72rem/1 var(--kopf); letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink2); background:var(--panel2); border:1px solid var(--line);
+    padding:6px 12px; border-radius:999px;
+  }
+  .schule-pill::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--c-korr); }
+  .kennzahlen { margin:0; font-size:.8rem; color:var(--muted); }
+  .kennzahlen b { color:var(--ink); font-weight:700; }
+
+  .hero h1 { font-size:clamp(1.85rem, 3.3vw, 2.55rem); margin-bottom:8px; letter-spacing:-.03em; }
+  .hero h1 em {
+    font-style:normal;
+    background:linear-gradient(120deg, var(--c-nutzen), var(--c-korr) 55%, var(--c-erst));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead { font-size:1.02rem; color:var(--muted); max-width:42em; margin:0; }
+
+  /* 3 schlanke Wege-Karten */
+  .wege { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; margin:24px 0 0; }
+  .weg {
+    display:flex; flex-direction:column; gap:8px; text-decoration:none; color:var(--ink);
+    background:var(--panel2); border:1.5px solid var(--line); border-radius:var(--r-lg);
+    padding:18px 20px; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .weg[data-wahl="nutzen"] { --w:var(--c-nutzen); --ws:var(--c-nutzen-soft); --wi:var(--c-nutzen-ink); }
+  .weg[data-wahl="korrigieren"] { --w:var(--c-korr); --ws:var(--c-korr-soft); --wi:var(--c-korr-ink); }
+  .weg[data-wahl="erstellen"] { --w:var(--c-erst); --ws:var(--c-erst-soft); --wi:var(--c-erst-ink); }
+  .weg-symbol {
+    width:38px; height:38px; border-radius:11px; background:var(--ws); color:var(--w);
+    display:inline-flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700;
+  }
+  .weg b { font:750 1.1rem/1.2 var(--kopf); letter-spacing:-.02em; margin-top:2px; }
+  .weg > span { font-size:.89rem; color:var(--muted); line-height:1.45; }
+  .weg em {
+    margin-top:auto; padding-top:6px; font-style:normal; font:700 .82rem/1 var(--kopf); color:var(--wi);
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .weg em::after { content:"→"; transition:transform .16s ease; }
+  .weg:hover { transform:translateY(-3px); background:var(--panel); border-color:var(--w); box-shadow:var(--schatten); color:var(--ink); }
+  .weg:hover em::after { transform:translateX(4px); }
+  .weg.gewaehlt {
+    background:var(--panel); border-color:var(--w);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--w) 18%, transparent), var(--schatten-sm);
+  }
+
+  /* Prominentes VS-Code-Tutorial als Haupt-Highlight im Hero */
+  .tutorial {
+    margin:18px 0 0; padding:20px 24px; border-radius:var(--r-lg);
+    background:linear-gradient(135deg, color-mix(in srgb, var(--c-erst) 11%, var(--panel)), color-mix(in srgb, var(--c-nutzen) 7%, var(--panel2)));
+    border:1.5px solid color-mix(in srgb, var(--c-erst) 34%, var(--line));
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+  }
+  .tutorial-inhalt { flex:1 1 320px; min-width:0; }
+  .tutorial-badge {
+    display:inline-block; font:700 .69rem/1 var(--kopf); letter-spacing:.07em; text-transform:uppercase;
+    padding:4px 9px; border-radius:999px; background:var(--c-erst-soft); color:var(--c-erst-ink);
+    margin-bottom:7px;
+  }
+  .tutorial-text { margin:0; font-size:.93rem; color:var(--ink2); line-height:1.48; }
+  .tutorial-text b { display:block; font:750 1.08rem/1.25 var(--kopf); color:var(--ink); margin-bottom:3px; }
+  .tutorial-knopf {
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer; flex:none;
+    font:700 .9rem/1 var(--kopf); padding:13px 22px; border:0; border-radius:12px;
+    background:var(--c-erst); color:#fff;
+    box-shadow:0 6px 18px color-mix(in srgb, var(--c-erst) 34%, transparent);
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .tutorial-knopf:hover { filter:brightness(1.08); transform:translateY(-2px); }
+
+  /* Ruhige einzeilige Linkseiten-Abkürzung darunter (spiegeln.py-konform) */
+  .wegwahl {
+    margin:14px 0 0; padding:12px 16px; border-radius:var(--r-md);
+    background:var(--panel2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    font-size:.88rem; color:var(--ink2);
+  }
+  .wegwahl a {
+    display:inline-flex; align-items:center; gap:5px; text-decoration:none; white-space:nowrap;
+    font:650 .83rem/1 var(--kopf); color:var(--c-nutzen-ink); background:var(--c-nutzen-soft);
+    padding:8px 14px; border-radius:9px; transition:background .14s ease, color .14s ease;
+  }
+  .wegwahl a::after { content:"↗"; }
+  .wegwahl a:hover { background:var(--c-nutzen); color:#fff; }
+
+  /* Drei-Wege-Filterlogik */
   body[data-zeige="start"] [data-weg]:not([data-weg="immer"]),
   body[data-zeige="nutzen"] [data-weg]:not([data-weg="immer"]):not([data-weg="nutzen"]),
   body[data-zeige="korrigieren"] [data-weg]:not([data-weg="immer"]):not([data-weg="korrigieren"]),
   body[data-zeige="erstellen"] [data-weg="nutzen"] { display:none; }
 
-  /* Zusatzinfos: Hintergründe zum Aufklappen */
-  details.mehr { margin:14px 0; border:1px solid var(--line); border-radius:9px; background:var(--panel2); }
-  details.mehr > summary { cursor:pointer; padding:9px 14px; font-weight:600; font-size:.95rem; line-height:1.4; }
-  details.mehr > summary:hover { color:var(--link); }
-  details.mehr[open] > summary { border-bottom:1px solid var(--line); }
-  details.mehr > div { padding:6px 16px 10px; font-size:.97rem; }
-  .tag { display:inline-block; font:600 .7rem/1 var(--kopf); letter-spacing:.07em; text-transform:uppercase; color:var(--amberInk); background:var(--amberSoft); padding:4px 8px; border-radius:20px; margin:0 6px 0 2px; }
-
-  /* Kapitel und Abschnitte */
-  .kapitel { padding:54px 0 6px; }
-  .kapitel > .breite > .marke { display:inline-block; font:600 .8rem/1 var(--kopf); letter-spacing:.08em; text-transform:uppercase; color:var(--band); background:var(--amber); padding:5px 9px; border-radius:4px; margin-bottom:12px; }
-  .kapitel h2 { font-size:clamp(1.7rem, 3vw, 2.2rem); }
-  .ziel { color:var(--muted); font-size:1.04rem; margin:.5em 0 0; max-width:40em; }
-  article { padding:30px 0 8px; border-top:1px solid var(--line); margin-top:26px; }
-  .kapitel h2 + .ziel + article, .kapitel h2 + article { margin-top:22px; }
-  article h3 { font-size:1.42rem; display:flex; align-items:baseline; gap:10px; margin-bottom:.45em; }
-  .nr { font:600 .78rem/1 var(--kopf); color:var(--onBand); background:var(--band); padding:5px 7px; border-radius:5px; flex:none; position:relative; top:-2px; }
-  :root[data-theme="dark"] .nr { background:var(--band2); }
-
-  ol.schritte { list-style:none; counter-reset:s; margin:14px 0; padding:0; }
-  ol.schritte > li { counter-increment:s; position:relative; padding:0 0 15px 44px; }
-  ol.schritte > li::before { content:counter(s); position:absolute; left:0; top:0; width:29px; height:29px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--band); color:var(--onBand); font:600 .9rem/1 var(--kopf); }
-  :root[data-theme="dark"] ol.schritte > li::before { background:var(--band2); }
-  ol.schritte > li:not(:last-child)::after { content:""; position:absolute; left:14px; top:32px; bottom:3px; width:1px; background:var(--line); }
-  ol.schritte ul { margin:6px 0 0; padding-left:20px; }
-  article ul { padding-left:22px; }
-  article ul li { margin:.32em 0; }
-
-  .hinweis { border-radius:9px; padding:12px 16px; margin:16px 0; font-size:.97rem; border-left:4px solid; }
-  .hinweis.merke { background:var(--amberSoft); border-color:var(--amber); }
-  .hinweis.achtung { background:var(--rotSoft); border-color:var(--rot); }
-  .hinweis p { margin:0; }
-  .prompt { position:relative; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--band); border-radius:8px; padding:10px 84px 10px 14px; margin:10px 0; font-size:.96rem; }
-  :root[data-theme="dark"] .prompt { border-left-color:var(--amber); }
-  .kopie { position:absolute; right:8px; top:8px; font:inherit; font-size:.76rem; color:var(--muted); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:3px 8px; cursor:pointer; }
-  .kopie:hover { color:var(--ink); border-color:var(--muted); }
-  .kopie.ok { color:var(--gruen); border-color:var(--gruen); }
-
-  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:.94rem; background:var(--panel); border-radius:9px; overflow:hidden; box-shadow:0 0 0 1px var(--line); }
-  th, td { padding:9px 12px; text-align:left; vertical-align:top; border-top:1px solid var(--line); }
-  th { background:var(--panel2); border-top:0; font-family:var(--kopf); font-weight:600; }
-
-  /* Punkte als Balken mit Maßlinie */
-  .balken { display:flex; flex-wrap:wrap; margin:20px 0 16px; }
-  .seg { padding:12px 14px 11px; color:var(--aufStufe); min-width:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .seg b { display:block; font:600 1.75rem/1 var(--kopf); }
-  .seg span { font-size:.84rem; line-height:1.25; display:block; margin-top:4px; }
-  .seg.s1 { width:40%; background:var(--stufe1); border-radius:9px 0 0 9px; }
-  .seg.s2 { width:40%; background:var(--stufe2); }
-  .seg.s3 { width:20%; background:var(--stufe3); border-radius:0 9px 9px 0; }
-  .mass { position:relative; flex:0 0 70%; height:26px; margin-top:7px; text-align:center; }
-  .mass::before { content:""; position:absolute; left:0; right:0; top:12px; height:1px; background:var(--muted); }
-  .mass::after { content:""; position:absolute; left:0; right:0; top:4px; height:17px; border-left:1px solid var(--muted); border-right:1px solid var(--muted); }
-  .mass span { position:relative; z-index:1; background:var(--bg); padding:0 10px; font-size:.86rem; font-weight:600; color:var(--ink); line-height:26px; }
-
-  /* Was ist neu */
-  ol.zeitleiste { list-style:none; margin:18px 0 0; padding:0; }
-  ol.zeitleiste li { display:grid; grid-template-columns:96px 84px minmax(0, 1fr); gap:10px; padding:10px 0; border-top:1px solid var(--line); align-items:baseline; }
-  ol.zeitleiste time { font-size:.88rem; color:var(--muted); font-variant-numeric:tabular-nums; }
-  ol.zeitleiste .art { justify-self:start; font-size:.72rem; font-weight:600; padding:2px 7px; border-radius:20px; background:var(--amberSoft); color:var(--amberInk); }
-  ol.zeitleiste .neu-paket .art, ol.zeitleiste li.neu-paket .art { background:var(--gruenSoft); color:var(--gruen); }
-  ol.zeitleiste p { margin:0; font-size:.95rem; line-height:1.45; }
-  details.aelter { margin-top:12px; }
-  details.aelter summary { cursor:pointer; font-weight:600; color:var(--link); font-size:.95rem; }
-
-  .karten { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:14px 0; }
-  .karte { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:13px 14px; display:flex; flex-direction:column; }
-  .karte p { margin:.45em 0; font-size:.93rem; line-height:1.42; }
-  .karte code.name { align-self:flex-start; font-weight:600; }
-  .karte .prompt { margin:auto 0 0; font-size:.87rem; background:var(--panel2); padding-right:70px; }
-
-  /* Knopf zur Linkseite, Gründe */
-  .knopf { display:inline-block; background:var(--band); color:var(--onBand); font-weight:600; text-decoration:none; padding:10px 18px; border-radius:9px; box-shadow:var(--schatten); }
-  .knopf:hover { background:var(--band2); }
-  :root[data-theme="dark"] .knopf { background:var(--amber); color:#1B2433; }
-  .klein { font-size:.88rem; color:var(--muted); }
-  .gruende .karte b { font:600 1.1rem/1.25 var(--kopf); }
-
-  footer { color:var(--muted); font-size:.88rem; padding:40px 0 64px; }
-
-  @media (max-width:1040px) {
-    .shell { display:block; }
-    .topbar { display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:20; background:var(--band); color:var(--onBand); padding:9px 14px; }
-    .topbar button { font:inherit; font-size:.9rem; color:var(--onBand); background:var(--band2); border:0; border-radius:7px; padding:6px 12px; cursor:pointer; }
-    .topbar b { font:600 1.02rem/1.2 var(--kopf); }
-    html { scroll-padding-top:66px; }
-    .side { position:fixed; left:0; top:0; bottom:0; width:min(300px, 86vw); height:auto; z-index:40; transform:translateX(-102%); transition:transform .2s ease; }
-    body.menue .side { transform:none; }
-    body.menue .schleier { display:block; position:fixed; inset:0; z-index:30; background:rgba(11,18,34,.5); }
-    .breite { padding:0 20px; }
+  /* Kapitel */
+  .kapitel { margin-top:44px; }
+  .kapitel-kopf { margin-bottom:16px; }
+  .marke {
+    display:inline-block; font:750 .69rem/1 var(--kopf); letter-spacing:.08em; text-transform:uppercase;
+    padding:5px 10px; border-radius:999px; margin-bottom:8px;
+    background:var(--akt-soft); color:var(--akt-ink);
   }
-  @media (max-width:680px) {
-    body { font-size:16px; }
-    .hero { padding:32px 0 30px; }
-    .wege { grid-template-columns:1fr; }
-    .karten { grid-template-columns:1fr; }
+  section[data-weg="nutzen"] { --akt:var(--c-nutzen); --akt-soft:var(--c-nutzen-soft); --akt-ink:var(--c-nutzen-ink); }
+  section[data-weg="korrigieren"] { --akt:var(--c-korr); --akt-soft:var(--c-korr-soft); --akt-ink:var(--c-korr-ink); }
+  section[data-weg="erstellen"] { --akt:var(--c-erst); --akt-soft:var(--c-erst-soft); --akt-ink:var(--c-erst-ink); }
+  .kapitel h2 { font-size:clamp(1.48rem, 2.4vw, 1.9rem); }
+  .ziel { color:var(--muted); font-size:.98rem; margin:.35em 0 0; max-width:44em; }
+
+  /* Artikel-Karten: ruhig & luftig */
+  article {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r-xl);
+    padding:26px 30px; margin:16px 0 0; box-shadow:var(--schatten-sm);
+  }
+  article > :last-child { margin-bottom:0; }
+  article h3 { font-size:1.2rem; display:flex; align-items:center; gap:12px; margin-bottom:.65em; }
+  .nr {
+    width:28px; height:28px; border-radius:8px; flex:none;
+    background:var(--akt); color:#fff; font:750 .82rem/1 var(--kopf);
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+
+  /* Sauberes Checklisten-Format OHNE Checkboxen (Timeline-Schritte) */
+  ol.schritte {
+    list-style:none; counter-reset:s; margin:14px 0; padding:0;
+    position:relative; display:flex; flex-direction:column; gap:10px;
+  }
+  ol.schritte::before {
+    content:""; position:absolute; left:13px; top:16px; bottom:16px; width:2px;
+    background:color-mix(in srgb, var(--akt) 22%, var(--line));
+  }
+  ol.schritte > li {
+    counter-increment:s; position:relative; padding:11px 16px 11px 44px;
+    background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-md);
+  }
+  ol.schritte > li::before {
+    content:counter(s); position:absolute; left:0; top:11px; width:28px; height:28px;
+    border-radius:999px; background:var(--panel); border:2px solid var(--akt);
+    color:var(--akt-ink); font:750 .78rem/1 var(--kopf);
+    display:flex; align-items:center; justify-content:center;
+  }
+  ol.schritte > li .prompt { margin:8px 0 2px; }
+
+  /* Kompakter Einstellungs-Spickzettel */
+  .moodle-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin:12px 0; }
+  .moodle-feld {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 12px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; font-size:.87rem;
+  }
+  .moodle-feld span { color:var(--ink2); }
+  .moodle-feld b {
+    font:700 .78rem/1.2 var(--kopf); background:var(--akt-soft); color:var(--akt-ink);
+    padding:3px 8px; border-radius:6px;
+  }
+
+  /* Dezente 3-Spalten-Karten */
+  .drei-raster { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin:14px 0 0; }
+  .mini-karte {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md);
+    padding:16px 18px; box-shadow:var(--schatten-sm);
+  }
+  article .mini-karte { background:var(--panel2); box-shadow:none; }
+  .mini-karte small {
+    display:inline-block; font:700 .68rem/1 var(--kopf); text-transform:uppercase; letter-spacing:.06em;
+    color:var(--akt-ink); margin-bottom:5px;
+  }
+  .mini-karte b { display:block; font:700 .98rem/1.25 var(--kopf); margin-bottom:4px; }
+  .mini-karte p { margin:0; font-size:.87rem; color:var(--muted); line-height:1.46; }
+
+  /* Hinweiskästen & KI-Prompts */
+  .hinweis { border-radius:12px; padding:12px 16px; margin:12px 0; font-size:.91rem; border:1px solid; border-left-width:4px; }
+  .hinweis.merke { background:var(--warn-soft); border-color:color-mix(in srgb, var(--warn) 28%, var(--line)); border-left-color:var(--warn); color:var(--ink); }
+  .hinweis.achtung { background:var(--rot-soft); border-color:color-mix(in srgb, var(--rot) 28%, var(--line)); border-left-color:var(--rot); color:var(--ink); }
+  .hinweis.tipp { background:var(--gruen-soft); border-color:color-mix(in srgb, var(--gruen) 30%, var(--line)); border-left-color:var(--gruen); color:var(--ink); }
+  .hinweis p { margin:0; }
+
+  .prompt {
+    position:relative; background:var(--panel2);
+    border:1px solid color-mix(in srgb, var(--akt) 26%, var(--line)); border-radius:11px;
+    padding:10px 98px 10px 34px; margin:10px 0; font:550 .9rem/1.45 var(--text); color:var(--ink);
+  }
+  .prompt::before { content:"✦"; position:absolute; left:13px; top:10px; color:var(--akt); font-size:.9rem; }
+  .kopie {
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    font:650 .74rem/1 var(--kopf); color:var(--akt-ink); background:var(--akt-soft);
+    border:1px solid color-mix(in srgb, var(--akt) 24%, transparent);
+    border-radius:7px; padding:6px 10px; cursor:pointer; transition:all .14s ease;
+  }
+  .kopie:hover { background:var(--akt); color:#fff; }
+  .kopie.ok { background:var(--gruen); color:#fff; border-color:var(--gruen); }
+
+  /* Aufklappkästen (Zusatzinfos & Detail-Skills) */
+  details.mehr { margin:12px 0; border:1px solid var(--line); border-radius:12px; background:var(--panel2); overflow:hidden; }
+  details.mehr > summary {
+    list-style:none; cursor:pointer; padding:11px 38px 11px 14px; position:relative;
+    font-weight:650; font-size:.89rem; display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  details.mehr > summary::-webkit-details-marker { display:none; }
+  details.mehr > summary::after {
+    content:"+"; position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    width:22px; height:22px; border-radius:6px; background:var(--panel); border:1px solid var(--line);
+    display:inline-flex; align-items:center; justify-content:center; font:700 .92rem/1 var(--mono); color:var(--muted);
+  }
+  details.mehr[open] > summary { border-bottom:1px solid var(--line); }
+  details.mehr[open] > summary::after { content:"−"; background:var(--akt-soft); color:var(--akt-ink); border-color:transparent; }
+  details.mehr > div { padding:12px 16px 14px; background:var(--panel); font-size:.9rem; }
+  .tag {
+    font:700 .65rem/1 var(--kopf); letter-spacing:.06em; text-transform:uppercase;
+    background:var(--akt-soft); color:var(--akt-ink); padding:4px 8px; border-radius:6px;
+  }
+
+  /* Tabellen & Stichwort-Liste */
+  table { width:100%; border-collapse:separate; border-spacing:0; margin:12px 0; font-size:.89rem; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
+  th, td { padding:9px 13px; text-align:left; vertical-align:top; border-top:1px solid var(--line); }
+  th { background:var(--panel2); border-top:0; font:700 .74rem/1.3 var(--kopf); text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .stichwort {
+    display:inline-block; font:650 .8rem/1.2 var(--kopf); color:var(--akt-ink); background:var(--akt-soft);
+    padding:3px 8px; border-radius:6px; margin:2px 4px 2px 0; white-space:nowrap;
+  }
+
+  /* Eingeklappte Skill-Karten (AUTO:skills) */
+  .karten { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin:10px 0 0; }
+  .karte {
+    background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-md);
+    padding:14px 16px; display:flex; flex-direction:column;
+  }
+  .karte code.name { align-self:flex-start; font-weight:700; color:var(--akt-ink); background:var(--akt-soft); border-color:transparent; padding:3px 8px; }
+  .karte p { margin:.4em 0; font-size:.85rem; color:var(--muted); line-height:1.42; }
+  .karte .prompt { margin:auto 0 0; background:var(--panel); font-size:.81rem; padding:8px 82px 8px 30px; }
+  .karte .prompt::before { left:10px; top:8px; font-size:.82rem; }
+
+  /* Primärknopf (Linkseite) */
+  .knopf {
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+    background:var(--akt); color:#fff; font:700 .9rem/1 var(--kopf);
+    padding:11px 18px; border-radius:10px;
+    box-shadow:0 4px 12px color-mix(in srgb, var(--akt) 28%, transparent);
+    transition:transform .14s ease, filter .14s ease;
+  }
+  .knopf::after { content:"↗"; }
+  .knopf:hover { color:#fff; filter:brightness(1.07); transform:translateY(-1px); }
+  .klein { font-size:.84rem; color:var(--muted); }
+
+  /* Zeitleiste (Was ist neu) */
+  ol.zeitleiste { list-style:none; margin:12px 0 0; padding:0; background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--schatten-sm); }
+  ol.zeitleiste li { display:grid; grid-template-columns:90px 84px minmax(0, 1fr); gap:12px; padding:11px 18px; border-top:1px solid var(--line); align-items:baseline; }
+  ol.zeitleiste li:first-child { border-top:0; }
+  ol.zeitleiste time { font-size:.82rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  ol.zeitleiste .art { justify-self:start; font:700 .68rem/1 var(--kopf); padding:4px 8px; border-radius:999px; background:var(--warn-soft); color:var(--warn-ink); }
+  ol.zeitleiste .neu-paket .art, ol.zeitleiste li.neu-paket .art { background:var(--gruen-soft); color:var(--gruen); }
+  ol.zeitleiste p { margin:0; font-size:.89rem; line-height:1.45; }
+  details.aelter { margin-top:10px; }
+  details.aelter > summary { cursor:pointer; font-weight:650; color:var(--akt-ink); font-size:.89rem; padding:6px 2px; }
+
+  footer { color:var(--muted); font-size:.83rem; padding:26px 0 8px; border-top:1px solid var(--line); margin-top:24px; }
+
+  /* SPOTLIGHT-SUCHE (Strg+K) */
+  #suche-dialog {
+    width:min(620px, 92vw); margin:10vh auto auto; padding:0; border:1px solid var(--line-strong);
+    border-radius:18px; background:var(--panel); color:var(--ink); box-shadow:var(--schatten-lg); overflow:hidden;
+  }
+  #suche-dialog::backdrop { background:rgba(7,11,20,.55); backdrop-filter:blur(5px); }
+  .spotlight-kopf { display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line); }
+  .spotlight-kopf input { flex:1; border:0; background:transparent; color:var(--ink); font:500 1rem/1.3 var(--text); outline:none; }
+  .spotlight-esc { font:600 .72rem/1 var(--mono); background:var(--panel2); color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:5px 8px; cursor:pointer; }
+  .spotlight-chips { padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel2); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .spotlight-chips small { font:700 .68rem/1 var(--kopf); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-right:4px; }
+  .spot-chip { font:600 .76rem/1 var(--text); background:var(--panel); color:var(--ink2); border:1px solid var(--line); border-radius:999px; padding:5px 10px; cursor:pointer; }
+  .spot-chip:hover { border-color:var(--akt); color:var(--akt-ink); }
+  #treffer { max-height:52vh; overflow-y:auto; }
+  #treffer a { display:block; padding:11px 16px; color:inherit; text-decoration:none; border-top:1px solid var(--line); font-size:.86rem; line-height:1.4; }
+  #treffer a:first-child { border-top:0; }
+  #treffer a:hover, #treffer a:focus, #treffer a.fokus { background:var(--akt-soft); outline:none; }
+  #treffer b { display:block; font-size:.91rem; margin-bottom:2px; color:var(--ink); }
+  #treffer span { color:var(--muted); }
+  #treffer mark { background:color-mix(in srgb, var(--warn) 35%, transparent); color:var(--ink); border-radius:3px; padding:0 2px; font-weight:650; }
+  #treffer p { margin:0; padding:18px 16px; color:var(--muted); font-size:.89rem; text-align:center; }
+
+  /* VS-Code-Tutorial Vollbild-Dialog */
+  #tutorial-fenster { width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#1E1E1E; }
+  #tutorial-fenster::backdrop { background:rgba(7,11,20,.7); }
+  .tutorial-leiste { display:flex; align-items:center; justify-content:space-between; gap:12px; height:44px; padding:0 12px 0 18px; background:#0F172A; color:#F8FAFC; font:650 .92rem/1 var(--kopf); }
+  .tutorial-zu { font:650 .85rem/1 var(--kopf); padding:7px 14px; border:0; border-radius:7px; background:var(--c-erst); color:#fff; cursor:pointer; }
+  #tutorial-fenster iframe { display:block; width:100%; height:calc(100% - 44px); border:0; }
+
+  /* Responsive */
+  @media (max-width:1060px) {
+    .buehne { grid-template-columns:minmax(0, 1fr); }
+    #toc-toggle { display:inline-flex; }
+    .minimap {
+      position:fixed; right:16px; top:74px; width:min(290px, 88vw); z-index:95;
+      background:var(--panel); box-shadow:var(--schatten-lg);
+      transform:translateY(-10px); opacity:0; pointer-events:none; transition:opacity .15s ease, transform .15s ease;
+    }
+    body.toc-offen .minimap { transform:none; opacity:1; pointer-events:auto; }
+    .such-knopf span { display:none; }
+  }
+  @media (max-width:800px) {
+    .dock { border-radius:18px; flex-wrap:wrap; padding:8px 10px; }
+    .dock-wege { order:3; width:100%; justify-content:flex-start; }
+    .hero { padding:24px 20px; }
+    .wege, .drei-raster, .karten { grid-template-columns:1fr; }
+    article { padding:20px 18px; }
     ol.zeitleiste li { grid-template-columns:auto 1fr; }
     ol.zeitleiste p { grid-column:1 / -1; }
-    .seg { padding:10px 9px; }
-    .seg span { font-size:.72rem; }
-    table { display:block; overflow-x:auto; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
   }
 
-  @page { size:A4; margin:18mm 16mm 18mm; @bottom-right { content:"Seite " counter(page) " von " counter(pages); font:9pt Arial, sans-serif; color:#555; } }
+  /* Sauberer A4-Druck */
+  @page { size:A4; margin:16mm; @bottom-right { content:"Seite " counter(page) " von " counter(pages); font:9pt Arial, sans-serif; color:#555; } }
   @media print {
-    :root:root:root { --bg:#fff; --panel:#fff; --panel2:#f6f6f4; --ink:#111; --muted:#444; --line:#ccc; --band:var(--haus-haupt); --band2:#243660; --onBand:#fff; --amberSoft:#fdf1dc; --amberInk:#6d4100; --rotSoft:#fbe9e7; --link:#123; --stufe1:#1F5F99; --stufe2:#C8322F; --stufe3:#1B2433; color-scheme:light; }
-    body { font-size:10.5pt; line-height:1.45; }
-    .side, .topbar, .schleier, .kopie, .skip { display:none !important; }
-    .shell { display:block; }
-    .breite { max-width:none; padding:0; }
-    .hero { background-image:none; padding:0 0 14px; }
-    .weg { box-shadow:none; }
-    .kapitel { padding-top:20px; }
-    a { color:inherit; text-decoration:none; }
-    h2, h3 { break-after:avoid; }
-    tr, .karte, .hinweis, .prompt, ol.schritte > li, ol.zeitleiste li, .balken, summary { break-inside:avoid; }
-    details.aelter { display:none; }
-    .prompt { padding-right:14px; }
-    table { box-shadow:none; border:1px solid var(--line); }
-    .knopf { box-shadow:none; }
+    :root:root:root { --bg:#fff; --panel:#fff; --panel2:#f8fafc; --ink:#111; --ink2:#222; --muted:#444; --line:#ccc; color-scheme:light; }
+    body { background:#fff; font-size:10pt; line-height:1.45; }
+    .dock-rahmen, .minimap, #lesebalken, #suche-dialog, .tutorial, .wegwahl, .weg em, .kopie, .skip { display:none !important; }
+    .buehne { display:block; padding:0; }
+    .hero, article, .mini-karte, ol.zeitleiste { box-shadow:none; border-radius:6px; }
+    article { padding:14px 0; border:0; border-top:1px solid #ccc; }
     body[data-zeige="start"] main [data-weg] { display:block !important; }
-    .wegwahl, .weg em, .auf-oben { display:none; }
-    details.mehr > summary { list-style:none; }
+    h2, h3 { break-after:avoid; }
+    article, .hinweis, .prompt, ol.schritte > li { break-inside:avoid; }
+    details.aelter { display:none; }
   }
 </style>
 </head>
-<body>
+<body data-zeige="start">
+<div id="lesebalken" aria-hidden="true"></div>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
-<div class="topbar"><button type="button" id="menue" aria-expanded="false" aria-controls="seite">Menü</button><b>Handbuch Lernpakete</b></div>
-<div class="schleier" id="schleier"></div>
-<div class="shell">
-  <aside class="side" id="seite" aria-label="Seitenleiste">
-    <a class="brand" href="#start"><!-- AUTO:logo --><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJ8AAADICAIAAAB58qT4AAAIq0lEQVR42u2de1BUVRzHdy+7y/IGeaQmBMhLdAM0REkRTcFQCc3S0vFZU0xOU5aTaWP5aHyUYenoUMOQSb4YiEhF1HyFqSEYEiCiIhIPWVh2gWWX1d3tD5rr2UWXCyzLLvf7+Ytz5tyzP86H3znnnnuZ5apUCg4YpFAYAtgFsAtgF8AugF0Au7ALYBdYFDxjdRQevxyjaSzys1ON0g+3jyeRkGrOmntvF17N3zEFteZPr0ebgtpBLJiC2kEsuGfrruEPMNZODxaNNcg9sPu0T4VUE2tmPuAU1FrcVpn5FE1B7SAWTA34eQrov3Gmepe4UDvggpmkL4WsHcQZjGdEHPY+AcTZhUWfb1CYlgfx5IyZGe9mANgFsAtgF8AugF3YBbALYBfALoBdALsAdmEXwC6AXQC7AHYB7ALYhV0AuwB2AewC2AWwC2AXdgHsAtgFsAtgF8Au7ALYBbALYBfALoBdALuwC2AXwC6AXQC7AHYB7MIugF0AuwB2AewC2AWwC7sAdgHsAtgFsAuYw+vvD8g6dfHLPY+/nnDF63MSF8/rS4fld6suXbuRX1TWIGlulrYoO1TOjvbOTg6jA3wnhI6JHCeyEVoz761Z1nom76/8G2WV1bViiVSh7BDwefa2tiOGuQf4eEVFhIU/P4qiqAGJzQLsGpGSW3eTUg4XlVXo1YslUrFEWlFZnZV7YYiT49L5s16bNY3P6+ZXk7crkg9mZeScVT18RNYrO1TKDlVjs/Tv0oqjx38fMdTjw7cWRo0PM2VsrJuZM0+eX/nJl12HTw+JrCUp5dA767ZLpC2Gk2zBqs8OZZ/SU9uVf+sbPtry3d4DGSaLjXV2D/92euve/Wq1hmH74pu3l3286WmDWFpR+fbarQ8aJcwDSE0/dvDXUyaIjXUzc35RaVLKYZ2grawSYqJioiJ8vZ61EQolUlnhP+VHjp0praik29Q1NK37at/ezWv0Vs1mWeuHm3YplB1k5eTxobOnvSgKHOns5NChelh+pyrr9MXcC1e0Wi3dZvePR6MnhA1/xr3/YmOd3Udq9dZ9P2k0jzPDfYjzt1+s9vf2pGuGurvGTY18OXpiypHs5INZdH1B8c30E2cXzJ5OdvhNyiGJ7HHe2Aqtt6xJnBweQtfwebxxoqBxoqDIsaLPk36gBT9Sq3/KzFmbuKT/YmPdzJx9+o/q2gd0UcDn7dn0MTl8NFwu962FryycM4OsTPvl5CO1mi5W1dTnXrhCXrJt7XukWpKXoyeueH02WXPuzwINkc3GjY2Ndn89fZEsLkqY6ev1rIH2q5bOd3a0p4v14qa8/CK6mJFzjpxsY6MiJo4VGejtjfgYd1eX8JDgZfNnbV/73o87N1Bcbj/FxrqZuaVNXnb7HlkzNzba8CXWAkHc1EhyB1RQfDN6wtjOny9cvU42nh83zXBvTg72J1K/MU1srMvdm3eqyFQbMdRjmIdrt1eNEwWRxcKS8v9vSKQttQ/EdL3QWjAmYKSZxMZGuzX1DWTR38eTyVV6K1+9uKnzh8rqWrLex3O4lRVlJrGx0a6sVa4zTxKLlgEc7e3IYltbe+dWSNrSRtY72NmaT2xsXHc7VA/Joo01o0NaoW4zjVbbrlDa29qoHur0JuDzu15bdvvektUbDXS+ftXyhJgoo8fGxty1sxGSRYVSyeQquUKhdzdiK7TuXGgNNBvY2Nho19HBTu+YiclVUt1mDna2nUdCri5OZH1js8x8YmOjXQ9XF47O0f99DqPHcDrNnnEbQm+jyPp/6xrk7QoziY2N6+7zQX4URdFHffXipsrqWj1JXfmrqIQshgT704ni7+1Zca+6s6jVai8XFk+fNJ5sPMrPOz87lazZkZyWfvz3/o6NjblrayMc5edN1qSfONvNAUirPPfi1afdYk7RPTo4+iRtAxUbG08i58ZOIYsZOecMP0bdkXyAfP7j5uJMPnhPiIki17nrJbcyT543k9jYaDduaqSH2+MVTqPRrN787fWSW11bqtWar7//WS85FiXECvg8cp2bp6tkR/IBveNiDvEI6MixM8fPXjJNbGx8Asjn8Ta8v/L9z3fSd/0tbfJ3122Lmxo566UX/b09bYTCpmZZ/o3Sn7Ny796vIa8VBY5cGD9Dr8PExa9eKiiua2ikx33L7tST56/MmxkdGuzv7OQgb1dW1dRdLizOPpMnbmo2ZWxGh6tSGdo3hscv16vR23RwevjWHBPCQ4L3bl5D1uzPOLFnf3qPOnFzcd6/cwOZWzQV96oT1++Qtbb1eK0VWu/ZvEYUOLL/YutmZHqowzLevFn6atz6Vct5VlYM2wf6Pmdg+Py9PX/Y9mm3+1s9IkJHp+3aqKfW6LGx9J3IhJioYD/vfWmZedeKDB/kLp47881XYqwFAgPNfDyHp+3aeCAz51D2KcNJbGVFTR4f9mb8jLDRgaaJjaVvvAb4eiVt+OBOVU3etaL8otKaerG0pVXZoXJ0sBvi5Bjk5x0ROnpyeIgds2NbAZ+3csGcRQmxfxbcuFxYXH73fl1Do7xdqdVq7e1shnm4Bfh4jR0TOOmFEL1jKRPEZjHrLjAig3PdBfg/IgC7sAtgF8AugF0AuwB2AezCLoBdALsAdgHsAtgFsAu7AHYB7ALYBbALYBd2AewC2AWwC2AXwC6AXdgFsAtgF8AugF0AuwB2YRfALoBdALsAdgHsAtiFXQC7AHYB7ALYBbALuwB2AewC2AWwC2AXwC7sAtgFsAtgF8AugF1gFLtdvwIWcAboy3f7ahffpWzOdGsHMzNmZkzOFjgtM7L7xPSH4AFXy2TRpEz81wRMOc5UX1ZvCB4otQx3u1Qft2cQbLZqORwOV6VSGGuWwO2TCabiHg1yz+wiWc38BrevuyokqKWo7eWeGYItQm3v74gg2PzV9mbdxTJsEV6NYxeazVCq8e0CDp7eA9gFsAtgF3YB7ALYBbALYBf0jf8Aj30wS8HPenwAAAAASUVORK5CYII=" alt="Logo der Schule"><!-- /AUTO:logo --><span><b>Handbuch</b><small>E-Learnings und Lernpakete</small></span></a>
-    <div class="suche">
-      <input id="suche" type="search" placeholder="Suchen (Strg+K)" aria-label="Im Handbuch suchen" autocomplete="off">
-      <div id="treffer" hidden></div>
-    </div>
-    <nav id="navi" aria-label="Inhalt"><!-- AUTO:navi -->
-<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#warum">Warum wir so arbeiten</a>
-</div>
-<div class="navgruppe" data-weg="nutzen"><a class="navkopf" href="#weg-nutzen">Lernpaket nutzen</a>
-<a href="#einbinden"><span>1</span> Paket per Link einbinden</a>
-<a href="#ergebnisse"><span>2</span> Ergebnisse ansehen</a>
-<a href="#schueler"><span>3</span> Das erleben die Lernenden</a>
-<a href="#bepunktung"><span>4</span> So wird bepunktet</a>
-<a href="#zuruecknehmen"><span>5</span> Abgabe zurücknehmen</a>
-<a href="#passwort"><span>6</span> Lehrkraft-Passwort</a>
-<a href="#probleme"><span>7</span> Wenn etwas nicht klappt</a>
-<a href="#versionen"><span>8</span> Versionen</a>
-</div>
-<div class="navgruppe" data-weg="korrigieren"><a class="navkopf" href="#weg-korrigieren">Fehler korrigieren</a>
-<a href="#einrichten"><span>1</span> Einmal einrichten</a>
-<a href="#korrektur"><span>2</span> Erste Korrektur</a>
-<a href="#zusammenarbeit"><span>3</span> Drei Regeln</a>
-</div>
-<div class="navgruppe" data-weg="erstellen"><a class="navkopf" href="#weg-erstellen">Selbst erstellen</a>
-<a href="#erstellen"><span>1</span> Vom PDF zum Lernpaket</a>
-<a href="#skills"><span>2</span> Was die KI alles kann</a>
-</div>
-<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#neu">Was ist neu</a>
-</div>
-<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#datenschutz">Datenschutz</a>
-</div>
-<!-- /AUTO:navi --></nav>
-    <div class="werkzeug"><button type="button" class="auf" aria-pressed="false">Alles aufklappen</button><button type="button" id="thema">Hell / Dunkel</button><button type="button" id="drucken">Drucken / PDF</button></div>
-  </aside>
 
+<div class="dock-rahmen">
+  <header class="dock" aria-label="Hauptnavigation">
+    <a class="brand" href="#start" data-wahl="start">
+      <!-- AUTO:logo --><img src="data:image/png;base64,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" alt="Logo der Schule"><!-- /AUTO:logo -->
+      <span class="brand-txt"><b>Handbuch</b><small>Lernpakete &amp; KI</small></span>
+    </a>
+
+    <nav class="dock-wege" aria-label="Arbeitsweg wählen">
+      <a class="dock-weg aktiv" href="#start" data-wahl="start">Start</a>
+      <a class="dock-weg" href="#weg-nutzen" data-wahl="nutzen"><i></i>Nutzen</a>
+      <a class="dock-weg" href="#weg-korrigieren" data-wahl="korrigieren"><i></i>Korrigieren</a>
+      <a class="dock-weg" href="#weg-erstellen" data-wahl="erstellen"><i></i>Erstellen</a>
+      <a class="dock-weg" href="#weg-nutzen" data-wahl="alle">Alle</a>
+    </nav>
+
+    <div class="dock-rechts">
+      <button type="button" class="such-knopf" id="such-oeffnen" aria-label="Im Handbuch suchen">
+        <span>🔍 Suchen …</span><kbd>Strg K</kbd>
+      </button>
+      <button type="button" class="icon-btn auf" aria-pressed="false" title="Alle Zusatzinfos einblenden">Aufklappen</button>
+      <button type="button" class="icon-btn" id="thema" title="Hell / Dunkel umschalten">◐</button>
+      <button type="button" class="icon-btn" id="drucken" title="Drucken oder als PDF speichern">⎙</button>
+      <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="seite">Inhalt</button>
+    </div>
+  </header>
+</div>
+
+<div class="buehne">
   <main id="inhalt">
     <header class="hero" id="start">
-      <div class="breite">
-        <p class="augenbraue"><!-- AUTO:kurzname -->BS Musterstadt<!-- /AUTO:kurzname --> · Handbuch fürs Kollegium</p>
-        <h1>Was willst du tun?</h1>
-        <div class="masslinie" aria-hidden="true"></div>
-        <p class="lead">Wähle einen Weg. Du siehst dann nur, was du dafür brauchst.</p>
-        <div class="tutorial" id="bedienung">
-          <button type="button" class="tutorial-knopf" id="tutorial-knopf"><span class="tutorial-neu">NEU!</span>🧭 VS-Code-Tutorial starten</button>
-          <p class="tutorial-text"><b>Neu in VS Code?</b> Probier eine nachgebaute VS-Code-Oberfläche gefahrlos aus: Eine geführte Tour in 8 Schritten zeigt dir alles Wichtige, kleine Hinweisfenster erklären jedes Symbol, und du siehst die aktuelle Ordnerstruktur unseres Projekts mit deinen Schreibrechten.</p>
-          <ul class="tutorial-themen"><li>Projekt holen (Clone)</li><li>Projektbaum und Schreibrechte</li><li>Git-Farben und Hochladen</li><li>E-Learnings im Integrierten Browser</li><li>Notizen im Markdown-Editor</li><li>Erweiterungen</li><li>KI-Chat und Modellwahl</li></ul>
-        </div>
-        <button type="button" class="auf auf-oben" aria-pressed="false">Alles aufklappen</button>
-        <div class="wege">
-          <a class="weg" href="#weg-nutzen" data-wahl="nutzen"><b>Lernpaket nutzen</b><span>Per Link in den Kurs einbinden, Ergebnisse lesen, Abgabe zurücknehmen.</span><em>Für alle, nur die Lernplattform nötig</em></a>
-          <a class="weg" href="#weg-korrigieren" data-wahl="korrigieren"><b>Fehler korrigieren</b><span>Ein Satz an die KI, und der Fehler im Lernpaket ist behoben.</span><em>Einmal einrichten, dann mit KI</em></a>
-          <a class="weg" href="#weg-erstellen" data-wahl="erstellen"><b>Selbst erstellen</b><span>Aus einem PDF wird ein E-Learning, ein Lernpaket, ein Test oder ein Kurs.</span><em>Für alle, die mehr wollen</em></a>
-        </div>
-        
-        <p class="kontakt">Du suchst etwas Bestimmtes? Nutze die Suche (Strg+K) oder <a href="#weg-nutzen" data-wahl="alle">zeige alles</a>. Neu hier? Wir fangen gemeinsam an: die Werkzeug-Verantwortlichen zeigen dir den ersten Schritt und geben dir Zugänge, Download-Links und das Passwort.</p>
+      <div class="hero-meta">
+        <p class="schule-pill"><!-- AUTO:kurzname -->BS Musterstadt<!-- /AUTO:kurzname --> · Handbuch fürs Kollegium</p>
         <p class="kennzahlen"><!-- AUTO:zahlen --><b>3</b> Lernpakete · <b>14</b> Skills<!-- /AUTO:zahlen --> · Stand <!-- AUTO:stand -->03.12.2026<!-- /AUTO:stand --></p>
       </div>
+      <h1>Was möchtest du <em>heute tun?</em></h1>
+      <p class="lead">Wähle deinen Weg – du siehst nur die Schritte, die du gerade brauchst.</p>
+
+      <div class="wege">
+        <a class="weg" href="#weg-nutzen" data-wahl="nutzen">
+          <span class="weg-symbol" aria-hidden="true">▶</span>
+          <b>Lernpaket nutzen</b>
+          <span>Fertiges Paket per Link in deinen Kurs der Lernplattform einbinden und Ergebnisse ansehen.</span>
+          <em>Zur Anleitung</em>
+        </a>
+        <a class="weg" href="#weg-korrigieren" data-wahl="korrigieren">
+          <span class="weg-symbol" aria-hidden="true">✎</span>
+          <b>Fehler korrigieren</b>
+          <span>Tippfehler oder Aufgaben per deutschem Satz im KI-Chat beheben – sofort aktuell in allen Kursen.</span>
+          <em>Einrichtung &amp; Ablauf</em>
+        </a>
+        <a class="weg" href="#weg-erstellen" data-wahl="erstellen">
+          <span class="weg-symbol" aria-hidden="true">✦</span>
+          <b>Selbst erstellen</b>
+          <span>Aus deinen PDFs neue E-Learnings, Lernpakete, Tests oder ganze Kurse erstellen.</span>
+          <em>Loslegen</em>
+        </a>
+      </div>
+
+      <div class="tutorial" id="bedienung">
+        <div class="tutorial-inhalt">
+          <span class="tutorial-badge">Empfohlener Einstieg · 8 Schritte im Browser</span>
+          <p class="tutorial-text"><b>Interaktives VS-Code-Tutorial</b>Probier unsere Oberfläche gefahrlos direkt im Browser aus – vom Projekt-Klonen bis zum ersten KI-Auftrag, ohne etwas verstellen zu können.</p>
+        </div>
+        <button type="button" class="tutorial-knopf" id="tutorial-knopf">🧭 VS-Code-Tutorial starten</button>
+      </div>
+
+      
     </header>
 
     <section class="kapitel" data-weg="immer">
-      <div class="breite">
-        <span class="marke">Warum</span>
-        <h2 id="warum" data-nav="Warum wir so arbeiten">Warum wir so arbeiten</h2>
-        <p class="ziel">Jedes Lernpaket liegt genau einmal an einem Ort, und alle Kurse greifen per Link darauf zu. Das bringt dir:</p>
-        <div class="karten gruende">
-          <div class="karte"><b>Eine Fassung für alle</b><p>Alle Kurse zeigen auf dasselbe Paket. Es gibt keine parallelen Versionen und keine veralteten Kopien in einzelnen Kursen.</p></div>
-          <div class="karte"><b>Fehler nur einmal beheben</b><p>Eine Korrektur ist nach etwa einer Minute in allen Kursen. Niemand muss etwas neu hochladen.</p></div>
-          <div class="karte"><b>Lernstand ohne Korrekturstapel</b><p>Die Lernplattform zeigt dir die Punkte je Aufgabe und je Niveau. Du siehst sofort, wer wo Hilfe braucht.</p></div>
-          <div class="karte"><b>Einmal erstellt, von allen genutzt</b><p>Gutes Unterrichtsmaterial bleibt nicht auf einem Rechner liegen. Jede Verbesserung kommt allen Klassen zugute.</p></div>
-          <div class="karte"><b>Die KI nimmt dir die Technik ab</b><p>Du sagst in einem Satz, was du möchtest, und prüfst das Ergebnis. Fachlich entscheidest immer du.</p></div>
-          <div class="karte"><b>Nichts geht verloren</b><p>Jede frühere Fassung lässt sich wiederherstellen. Auf jeder Abgabe steht, mit welcher Version gearbeitet wurde.</p></div>
-        </div>
+      <div class="kapitel-kopf">
+        <span class="marke">Das Prinzip</span>
+        <h2 id="warum" data-nav="Warum wir so arbeiten">Eine gemeinsame Quelle für alle Kurse</h2>
+      </div>
+      <div class="drei-raster">
+        <div class="mini-karte"><small>01 · Einmal pflegen</small><b>Keine veralteten Kopien</b><p>Jedes Lernpaket liegt genau einmal zentral. Eine Korrektur ist rund eine Minute später in allen verlinkten Kursen wirksam.</p></div>
+        <div class="mini-karte"><small>02 · Mit KI arbeiten</small><b>Du entscheidest fachlich</b><p>Du sagst der KI auf Deutsch, was sich ändern soll. Format, Prüfung und Paketbau laufen automatisch im Hintergrund.</p></div>
+        <div class="mini-karte"><small>03 · Sicher nachvollziehbar</small><b>Jederzeit umkehrbar</b><p>Jede Abgabe trägt ihre Versionsnummer, und frühere Fassungen lassen sich jederzeit wiederherstellen.</p></div>
       </div>
     </section>
 
     <section class="kapitel" data-weg="nutzen">
-      <div class="breite">
-        <span class="marke">Nutzen</span>
+      <div class="kapitel-kopf">
+        <span class="marke">Weg 1 · Nutzen</span>
         <h2 id="weg-nutzen" data-nav="Lernpaket nutzen">Lernpakete im Unterricht nutzen</h2>
-        <p class="ziel">Du brauchst nur die Lernplattform. Für den Anfang reichen die ersten zwei Abschnitte, den Rest liest du, wenn du ihn brauchst.</p>
-
-        <article>
-          <h3 id="einbinden" data-nav="Paket per Link einbinden"><span class="nr">1</span> Lernpaket per Link in den Kurs einbinden</h3>
-          <p>Jedes Lernpaket hat einen festen Download-Link. Alle Links stehen auf unserer Linkseite:</p>
-          <p>Den Download-Link eines Pakets gibt es je nach Zustellweg der Schule: bei Power Automate auf der Linkseite, sonst lädst du das Paket als ZIP aus dem Lauf auf GitHub herunter und lädst es in die Lernplattform hoch.</p>
-          
-          <ol class="schritte">
-            <li><b>Link kopieren:</b> Auf der Linkseite das Paket suchen und auf „Kopieren“ klicken.</li>
-            <li><b>Aktivität anlegen:</b> Im Moodle-Kurs <b>Bearbeiten einschalten</b>, <b>Aktivität hinzufügen</b> und <b>SCORM-Paket</b> wählen.</li>
-            <li><b>Link eintragen:</b> Im Abschnitt „Paket“ den Typ <b>Heruntergeladenes Paket</b> wählen, den Link bei <b>URL</b> einfügen und die <b>Auto-Update-Häufigkeit</b> auf <b>Alle Nutzungszeiten</b> stellen.</li>
-            <li><b>Einstellungen</b> aus der Tabelle setzen und speichern.</li>
-            <li><b>Ausprobieren:</b> einmal mit einem Testzugang durchspielen.</li>
-          </ol>
-          <div class="hinweis merke"><p><b>Warum mit Link und nicht als Datei?</b> Der Link zeigt immer auf die aktuelle Fassung, und die Lernplattform holt das Paket bei jedem Start neu (Auto-Update-Häufigkeit „Alle Nutzungszeiten“). So arbeiten alle Klassen mit derselben Fassung: Es gibt keine parallelen Versionen, und nach einer Korrektur muss niemand etwas neu hochladen.</p></div>
-          <table>
-            <tr><th>Einstellung</th><th>Wert</th></tr>
-            <tr><td>Anzahl der Versuche</td><td>1</td></tr>
-            <tr><td>Neuen Versuch erzwingen</td><td>Nein</td></tr>
-            <tr><td>Nach dem letzten Versuch sperren</td><td>Nein</td></tr>
-            <tr><td>Bewertungsmethode</td><td>Höchstnote</td></tr>
-            <tr><td>Maximale Bewertung</td><td>100</td></tr>
-            <tr><td>Note zum Bestehen</td><td>70</td></tr>
-            <tr><td>Abschlussbedingungen</td><td>„abgeschlossen“ (= abgegeben) und/oder „bestanden“ (= mindestens 70 %)</td></tr>
-          </table>
-          <div class="hinweis achtung"><p>Ohne diese Einstellungen gibt es mehrere Versuche, oder die Schülerinnen und Schüler sehen nach der Abgabe ihre Lösungen nicht mehr.</p></div>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Notlösung: Paket als Datei hochladen</summary><div>
-            <p>Nur wenn der Link nicht geht: Lade die ZIP-Datei aus dem Teamordner hoch (Ordner <code>Pakete</code>, dann Klasse und Fach). Damit entsteht eine eigene Kopie in deinem Kurs, die keine Korrekturen mehr bekommt. Neue Fassungen musst du selbst wieder hochladen. Der Dateiname nennt Klasse, Fach, Abschnitt und Thema, zum Beispiel <code>MGF10_LF1-FT_BW2_Toleranzen-1-Pruefen-Messen-Lehren_scorm.zip</code>.</p>
-          </div></details>
-        </article>
-
-        <article>
-          <h3 id="ergebnisse" data-nav="Ergebnisse ansehen"><span class="nr">2</span> Ergebnisse in der Lernplattform ansehen</h3>
-          <table>
-            <tr><th>Wo</th><th>Was du dort siehst</th></tr>
-            <tr><td><b>Bewertungen</b> (Notenübersicht des Kurses)</td><td>Die Gesamtpunkte je Paket.</td></tr>
-            <tr><td>SCORM-Aktivität &gt; Berichte &gt; <b>Ziele</b></td><td>Punkte je Niveau und je Aufgabe.</td></tr>
-            <tr><td>SCORM-Aktivität &gt; Berichte &gt; <b>Interaktionen</b></td><td>Die Antworten je Aufgabe. Hier liest du Freitexte.</td></tr>
-          </table>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Berichte und Kennungen lesen</summary><div>
-            <ul>
-              <li>In der Notenübersicht stehen nur die Gesamtpunkte, weil Moodle eine Note je Aktivität kennt. Das lässt sich nicht ändern.</li>
-              <li>Im Bericht <b>Ziele</b> (englisch „Objectives“) erscheinen die Punkte erst, wenn du sie in den Optionen des Berichts einschaltest (englisch „Show objective score“).</li>
-              <li><b>Basisbericht</b> &gt; Versuch anklicken: alle Einzelheiten eines Versuchs, auch der volle Aufgabentitel.</li>
-              <li><code>Aufgabe-1.1_Einsteiger_10P</code> heißt: Aufgabe 1.1, Einsteigerniveau, höchstens 10 Punkte.</li>
-              <li><code>1-Einsteigerniveau_40P</code> heißt: das ganze Einsteigerniveau, höchstens 40 Punkte.</li>
-              <li>Status <code>completed</code> = bearbeitet, <code>incomplete</code> = offen.</li>
-              <li>Ergebnis <code>correct</code> = richtig, <code>incorrect</code> = falsch, eine Zahl wie <code>0.5</code> = zur Hälfte richtig, <code>neutral</code> = nur bearbeitet, nicht automatisch prüfbar.</li>
-              <li>Pakete aus älteren Vorlagen zeigen unter „Ziele“ nur die Niveaus, nicht die einzelnen Aufgaben.</li>
-            </ul>
-          </div></details>
-        </article>
-
-        <article>
-          <h3 id="schueler" data-nav="Das erleben die Lernenden"><span class="nr">3</span> Was die Schülerinnen und Schüler erleben</h3>
-          <ol class="schritte">
-            <li>Sie öffnen das Paket in der Lernplattform. Ihr Name steht automatisch im Kopf. Eine Aufgabe gilt als <b>bearbeitet</b>, sobald etwas eingetragen ist. Alles wird automatisch gespeichert, sie können später weitermachen.</li>
-            <li>Mit <b>Abgeben</b> ist der eine Versuch beendet. Vorher zeigt die Seite, was noch offen ist.</li>
-            <li>Danach sehen sie ihre Punkte und die Lösungsvorschläge und können direkt darunter eigene Notizen zum Vergleich eintragen. Mit <b>Als PDF speichern</b> bekommen sie Antworten, Lösungen und eingetragene Notizen als Datei.</li>
-          </ol>
-        </article>
-
-        <article>
-          <h3 id="bepunktung" data-nav="So wird bepunktet"><span class="nr">4</span> So wird bepunktet</h3>
-          <p>Ein Paket gibt <b>100 Punkte</b>, bestanden ist es ab <b>70 Punkten</b>. Das Profiniveau ist freiwillig. Unser Ziel für alle bleiben Einsteigerniveau und Prüfungsniveau, zusammen 80 Punkte.</p>
-          <div class="balken" role="img" aria-label="Einsteigerniveau 40 Punkte, Prüfungsniveau 40 Punkte, Profiniveau freiwillig 20 Punkte. Bestanden ab 70 Punkten.">
-            <div class="seg s1"><b>40</b><span>Einsteigerniveau</span></div>
-            <div class="seg s2"><b>40</b><span>Prüfungsniveau</span></div>
-            <div class="seg s3"><b>20</b><span>Profiniveau, freiwillig</span></div>
-            <div class="mass"><span>Bestanden ab 70 Punkten</span></div>
-          </div>
-          <p>Die Punkte laufen schon während der Bearbeitung mit: Du siehst den Stand in der Lernplattform in der Bewertung, die Schülerinnen und Schüler sehen rechts unten eine Ampel (rot „Es ist noch viel zu tun“ unter 40 %, gelb „Es ist nicht mehr weit“, grün „Bestehensgrenze erreicht“ ab der Bestehensgrenze, über 90 % ein Stern „Profilevel erreicht“). „Abgeschlossen“ und „bestanden“ gibt es erst mit der Abgabe. Meinungen und Skizzen zählen als bearbeitet: Vergleiche sie selbst mit dem Lösungsvorschlag.</p>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Niveaus, Gewichtung und ältere Pakete</summary><div>
-            <ul>
-              <li><b>Fehlt ein Niveau,</b> werden die anderen hochgerechnet. Ohne Profiniveau zählen Einsteigerniveau und Prüfungsniveau je 50 Punkte.</li>
-              <li><b>Unterrichtsmaterial ohne Niveaus:</b> Die Punkte verteilen sich auf alle Aufgaben, bestanden ist es auch hier ab 70 Punkten.</li>
-              <li><b>Ausgleichen:</b> Es zählen die Punkte insgesamt. Wer im Prüfungsniveau etwas verliert, kann es im Profiniveau wieder holen.</li>
-              <li><b>Gewichtung:</b> Innerhalb eines Niveaus sind alle Aufgaben gleich viel wert. Soll eine Aufgabe mehr zählen, sag es der KI. Das Niveau behält seinen Anteil, er wird nur anders verteilt (bei doppeltem Gewicht für Aufgabe 1.3 von drei Aufgaben: 10, 10 und 20 von 40 Punkten).</li>
-              <li><b>Ältere Pakete:</b> Bis zum 11.11.2026 lag die Grenze bei 80 Punkten. Ein Paket bekommt die neue Grenze, sobald es neu gebaut wird.</li>
-            </ul>
-            <p class="prompt">Aufgabe 1.3 soll doppelt zählen.</p>
-          </div></details>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> So zählen die Antworten (Teilpunkte)</summary><div>
-            <table>
-              <tr><th>Antwortart</th><th>So zählt sie</th></tr>
-              <tr><td>Auswahl (ein Kreuz, Auswahlliste)</td><td>richtig = volle Punkte, sonst 0</td></tr>
-              <tr><td>Mehrfachauswahl</td><td>(richtige Kreuze minus falsche Kreuze) geteilt durch die Zahl der richtigen, mindestens 0</td></tr>
-              <tr><td>Kurzantwort</td><td>richtig, wenn sie einer hinterlegten Antwort entspricht. Groß- und Kleinschreibung sind egal.</td></tr>
-              <tr><td>Zahl</td><td>richtig innerhalb der Toleranz, eine Einheit dahinter ist erlaubt</td></tr>
-              <tr><td>Freitext</td><td>Anteil der gefundenen Schlüsselbegriffe, zum Beispiel 3 von 4 = 75 %</td></tr>
-              <tr><td>Spiel oder Simulation</td><td>Ergebnis „6 von 8“ = 75 %</td></tr>
-              <tr><td>Ohne hinterlegte Lösung (Meinung, Skizze)</td><td>bearbeitet = volle Punkte</td></tr>
-            </table>
-            <p>Hat eine Aufgabe mehrere Felder, zählt der Durchschnitt. Oben rechts an jeder Aufgabe stehen ihre Punkte, nach der Abgabe das Ergebnis, zum Beispiel „6 von 8 P.“. Es gibt nur ganze Punkte, zusammen sind es immer 100: Geht die Verteilung nicht auf, bekommen die letzten Aufgaben eines Niveaus einen Punkt mehr (drei gleiche Aufgaben im Einsteigerniveau = 13, 13 und 14 Punkte).</p>
-            <div class="hinweis achtung"><p><b>Grenzen:</b> Schlüsselbegriffe sind ein grober Maßstab, ein Begriff im falschen Zusammenhang zählt trotzdem. Lies Freitexte deshalb im Bericht „Interaktionen“. Die hinterlegten Lösungen stehen im Quelltext der Seite. Für bewertete Prüfungen nimm einen Moodle-Test.</p></div>
-          </div></details>
-        </article>
-
-        <article>
-          <h3 id="zuruecknehmen" data-nav="Abgabe zurücknehmen"><span class="nr">5</span> Aus Versehen abgegeben</h3>
-          <ol class="schritte">
-            <li>Die Schülerin oder der Schüler öffnet das Paket.</li>
-            <li>Du klickst auf <b>Abgabe zurücknehmen</b> und gibst das Lehrkraft-Passwort ein.</li>
-            <li>Die Eingaben bleiben erhalten, es kann weitergearbeitet und neu abgegeben werden.</li>
-          </ol>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Wenn das nicht geht</summary><div>
-            <p>Die Punkte der ersten Abgabe bleiben stehen, bis neu abgegeben wird. Notlösung: den Versuch in der SCORM-Aktivität unter Berichte löschen. Dann beginnt die Person mit einer leeren Seite.</p>
-          </div></details>
-        </article>
-
-        <article>
-          <h3 id="passwort" data-nav="Lehrkraft-Passwort"><span class="nr">6</span> Lehrkraft-Modus und Passwort</h3>
-          <p>Der Button <b>Lehrkraft-Modus</b> zeigt Lösungen, Bewertung und Hinweise. Alle E-Learnings haben <b>ein gemeinsames Passwort</b>, du bekommst es bei den Werkzeug-Verantwortlichen. Es steht bewusst nirgends im Klartext.</p>
-          <div class="hinweis achtung"><p><b>Nicht selbst ein neues Passwort festlegen.</b> Es gilt für alle E-Learnings, eine Änderung entscheiden wir gemeinsam.</p></div>
-          <p>Unter dem Titel erscheint dann auch eine <b>Übersicht für dich</b>: Richtzeit, Sozialformen, Anforderungsbereiche, Material und Lernorte. Die Schülerinnen und Schüler sehen sie nicht.</p>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Leeres Arbeitsblatt auf Papier drucken</summary><div>
-            <p>Zuerst wählst du aus, was auf das Blatt soll: Kapitel oder Schritte, Niveaus, mit oder ohne Infokarten, nur Hausaufgaben.</p>
-            <p><b>Leeres Arbeitsblatt drucken</b> (nur im Lehrkraft-Modus) druckt eine unausgefüllte Fassung: mit einer Zeile für Name, Klasse und Datum, Kästchen zum Ankreuzen und Schreiblinien. Interaktive Aufgaben (Sortieren, 3D, Spiele) erscheinen in einer Papierfassung, sofern das E-Learning eine hat. Im Druckdialog kannst du auch „Als PDF speichern“ wählen.</p>
-          </div></details>
-        </article>
-
-        <article>
-          <h3 id="probleme" data-nav="Wenn etwas nicht klappt"><span class="nr">7</span> Wenn etwas nicht klappt</h3>
-          <table>
-            <tr><th>Meldung</th><th>Was tun</th></tr>
-            <tr><td>„Nicht gespeichert!“</td><td>Die Anmeldung ist abgelaufen oder die Verbindung weg. Als PDF speichern, Paket schließen, neu anmelden und am selben Rechner wieder öffnen. Die Eingaben kommen meist zurück.</td></tr>
-            <tr><td>„Gespeicherter Stand passt nicht ganz zu dieser Version“</td><td>Das Paket wurde während der Bearbeitung geändert. Nichts weiter eintragen lassen und den Werkzeug-Verantwortlichen Bescheid sagen.</td></tr>
-            <tr><td>Eine Seite sieht außerhalb des Projektordners kaputt aus (kein Aussehen, keine Bilder)</td><td>Die Seite im Projektordner ist nur die Quelle und holt Aussehen und Bilder aus Nachbarordnern. Sag der KI: „Erzeuge mir diese Seite als einzelne Datei.“ Sie legt eine vollständige Datei im Temp-Ordner ab, die du überall öffnen kannst.</td></tr>
-            <tr><td>Roter Fehlerkasten oder leere Seite</td><td>Die rote Meldung kopieren und an die KI oder an die Werkzeug-Verantwortlichen weitergeben.</td></tr>
-            <tr><td>Es gibt mehrere Versuche</td><td>Einstellungen aus <a href="#einbinden">Paket einbinden</a> prüfen.</td></tr>
-            <tr><td>0 Punkte, obwohl abgegeben</td><td>Im Basisbericht den Status prüfen: Das Paket wurde nicht abgegeben, oder es stammt aus einer alten Fassung.</td></tr>
-          </table>
-        </article>
-
-        <article>
-          <h3 id="versionen" data-nav="Versionen"><span class="nr">8</span> Versionen</h3>
-          <p>Oben rechts in jedem E-Learning steht die Version, zum Beispiel <b>V1.3</b>. So siehst du bei jeder Abgabe, mit welcher Fassung gearbeitet wurde.</p>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Was die Nummern bedeuten</summary><div>
-            <ul>
-              <li><b>Nebennummer</b> (V1.3 auf V1.4): Korrektur, zum Beispiel ein Tippfehler. Unkritisch.</li>
-              <li><b>Hauptnummer</b> (V1.4 auf V2.0): Aufgaben, Punkte oder Aufbau haben sich geändert. Laufende Versuche können durcheinanderkommen. Solche Änderungen deshalb nicht mitten in einer Bearbeitungsphase freigeben.</li>
-            </ul>
-          </div></details>
-        </article>
+        <p class="ziel">Du brauchst nur deinen Browser und die Lernplattform.</p>
       </div>
+
+      <article>
+        <h3 id="einbinden" data-nav="Paket per Link einbinden"><span class="nr">1</span> Lernpaket per Link in deinen Kurs einbinden</h3>
+        <p>Den Download-Link eines Pakets gibt es je nach Zustellweg der Schule: bei Power Automate auf der Linkseite, sonst lädst du das Paket als ZIP aus dem Lauf auf GitHub herunter und lädst es in die Lernplattform hoch.</p>
+        
+
+        <ol class="schritte">
+          <li><b>Link kopieren:</b> Auf der Linkseite dein Thema suchen und auf „Kopieren“ klicken.</li>
+          <li><b>Aktivität anlegen:</b> In der Lernplattform <b>Bearbeiten einschalten</b> → <b>Aktivität oder Material anlegen</b> → <b>SCORM-Paket</b>.</li>
+          <li><b>Link &amp; Auto-Update setzen:</b> Typ <b>Heruntergeladenes Paket</b> wählen, Adresse bei <b>URL</b> einfügen und <b>Auto-Update-Häufigkeit</b> auf <b>Alle Nutzungszeiten</b> stellen.</li>
+          <li><b>Pflicht-Einstellungen übernehmen</b> (siehe Übersicht unten) und speichern.</li>
+          <li><b>Kurzcheck:</b> Einmal öffnen – erscheint dein Name oben rechts im Schriftfeld, steht die Verbindung.</li>
+        </ol>
+
+        <div class="moodle-grid" role="list" aria-label="Pflicht-Einstellungen in der Lernplattform">
+          <div class="moodle-feld" role="listitem"><span>Anzahl der Versuche</span><b>1</b></div>
+          <div class="moodle-feld" role="listitem"><span>Neuen Versuch erzwingen</span><b>Nein</b></div>
+          <div class="moodle-feld" role="listitem"><span>Nach letztem Versuch sperren</span><b>Nein</b></div>
+          <div class="moodle-feld" role="listitem"><span>Bewertungsmethode</span><b>Höchstnote</b></div>
+          <div class="moodle-feld" role="listitem"><span>Maximale Bewertung</span><b>100</b></div>
+          <div class="moodle-feld" role="listitem"><span>Note zum Bestehen</span><b>70</b></div>
+          <div class="moodle-feld" role="listitem"><span>Abschlussbedingungen</span><b>abgeschlossen / bestanden</b></div>
+        </div>
+        <div class="hinweis achtung"><p><b>Wichtig bei „Nach letztem Versuch sperren = Nein“:</b> Sonst können Schülerinnen und Schüler nach der Abgabe ihre Musterlösungen nicht mehr ansehen.</p></div>
+
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Warum per Link – und Notlösung als ZIP</summary><div>
+          <p>Nur über den Link mit „Alle Nutzungszeiten“ kommen Korrekturen automatisch in deinen Kurs. Falls der Link technisch blockiert ist, kannst du die ZIP-Datei aus dem Teamordner (<code>Pakete/&lt;Klasse&gt;/&lt;Fach&gt;/…_scorm.zip</code>) hochladen – Updates musst du dann selbst einspielen.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="schueler" data-nav="Sicht der Lernenden"><span class="nr">2</span> Das erleben die Schülerinnen und Schüler</h3>
+        <div class="drei-raster">
+          <div class="mini-karte"><small>Arbeiten</small><b>Automatisch gespeichert</b><p>Name steht automatisch im Kopf; Eingaben sichern laufend im Hintergrund.</p></div>
+          <div class="mini-karte"><small>Abgeben</small><b>Prüfung vor Abgabe</b><p>Ein Dialog zeigt noch offene Aufgaben, bevor der Versuch endgültig beendet wird.</p></div>
+          <div class="mini-karte"><small>Vergleichen</small><b>Lösungen &amp; PDF</b><p>Eingaben sind gesperrt, Lösungsvorschläge und Notizfeld klappen auf, alles lässt sich als PDF sichern.</p></div>
+        </div>
+      </article>
+
+      <article>
+        <h3 id="bepunktung" data-nav="Punkte &amp; Bestehen"><span class="nr">3</span> Punkte und optionale Niveaus</h3>
+        <p>Jedes Lernpaket zählt bis <b>100 Punkte</b> und gilt ab <b>70 Punkten</b> als bestanden. Eine Aufteilung in Niveaus ist <b>optional</b>: Pakete funktionieren genauso ganz ohne Niveaus oder auf Wunsch mit drei Schwierigkeitsstufen.</p>
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Optionale 40/40/20-Aufteilung, Teilpunkte und Ampel</summary><div>
+          <p>Werden drei Niveaus genutzt, gelten standardmäßig <b>40 Punkte</b> Einsteigerniveau, <b>40 Punkte</b> Prüfungsniveau und <b>20 Punkte</b> freiwilliges Profiniveau (zusammen 100 Punkte; Einsteiger + Prüfung reichen mit 80 Punkten zum Bestehen).</p>
+          <table>
+            <tr><th>Aufgabenart</th><th>Automatische Wertung</th></tr>
+            <tr><td>Einzelauswahl / Dropdown</td><td>Richtig = volle Punkte, sonst 0</td></tr>
+            <tr><td>Mehrfachauswahl</td><td>(Richtige minus falsche Kreuze) / richtige Optionen (mind. 0)</td></tr>
+            <tr><td>Zahl / Kurzantwort</td><td>Exakt bzw. innerhalb der hinterlegten Toleranz</td></tr>
+            <tr><td>Freitext mit Schlüsselbegriffen</td><td>Anteil gefundener Fachbegriffe (im Bericht gegenlesen)</td></tr>
+            <tr><td>Freie Aufgabe ohne Prüfmuster</td><td>Bearbeitet = volle Punkte</td></tr>
+          </table>
+          <p>Unten rechts zeigt eine kleine Ampel den Fortschritt (Rot &lt; 40 P., Gelb 40–69 P., Grün ab 70 P., Stern &gt; 90 P.). Für benotete Leistungsnachweise immer einen echten <b>Test in der Lernplattform</b> nutzen.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="ergebnisse" data-nav="Ergebnisse ansehen"><span class="nr">4</span> Ergebnisse in der Lernplattform auslesen</h3>
+        <table>
+          <tr><th>Frage</th><th>Klickweg in der Lernplattform</th></tr>
+          <tr><td><b>Gesamtüberblick der Klasse</b></td><td>Kurs-Reiter <b>Bewertungen</b> (laufende Gesamtpunkte 0–100)</td></tr>
+          <tr><td><b>Punkte je Aufgabe / Niveau</b></td><td>SCORM-Aktivität → <b>Berichte</b> → <b>Ziele</b> („Punkte anzeigen“ aktivieren)</td></tr>
+          <tr><td><b>Konkrete Freitext-Antworten</b></td><td>SCORM-Aktivität → <b>Berichte</b> → <b>Interaktionen</b></td></tr>
+        </table>
+      </article>
+
+      <article>
+        <h3 id="zuruecknehmen" data-nav="Abgabe zurücknehmen"><span class="nr">5</span> Aus Versehen abgegeben: Abgabe zurücknehmen</h3>
+        <ol class="schritte">
+          <li>Paket am Gerät der Schülerin oder des Schülers öffnen.</li>
+          <li>Oben auf <b>Abgabe zurücknehmen</b> klicken und das Lehrkraft-Passwort eingeben.</li>
+          <li>Alle Antworten bleiben erhalten und können sofort weiterbearbeitet werden.</li>
+        </ol>
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Kompletten Neustart erzwingen</summary><div>
+          <p>Soll alles auf null gesetzt werden, in der SCORM-Aktivität unter <b>Berichte</b> den Versuch der Person löschen.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="passwort" data-nav="Lehrkraft-Modus"><span class="nr">6</span> Lehrkraft-Modus &amp; Leerdruck</h3>
+        <p>Mit dem gemeinsamen <b>Kollegiums-Passwort</b> (über die Werkzeug-Verantwortlichen) schaltest du im Paket alle Musterlösungen, das Didaktik-Cockpit und den <b>Leerdruck als A4-Arbeitsblatt</b> frei.</p>
+        <div class="hinweis achtung"><p><b>Passwort nie im Alleingang ändern:</b> Es ist zentral über alle Lernpakete hinweg einheitlich hinterlegt.</p></div>
+      </article>
+
+      <article>
+        <h3 id="versionen" data-nav="Versionen &amp; Hinweise"><span class="nr">7</span> Versionen &amp; kurze Hinweise bei Störungen</h3>
+        <p>Rechts oben im Schriftfeld steht die Version: <b>Nebenversionen</b> (z. B. <code>V1.3 → V1.4</code>) sind reine Textkorrekturen und jederzeit gefahrlos; <b>Hauptversionen</b> (<code>V1.4 → V2.0</code>) ändern Aufgaben oder Punkte und gehören zwischen zwei Unterrichtsblöcke.</p>
+        <details class="mehr" id="probleme"><summary><span class="tag">Hinweise</span> Wenn etwas klemmt (Speichern, Anzeige, Versuch 2)</summary><div>
+          <ul>
+            <li><b>„Nicht gespeichert!“:</b> Sofort als PDF sichern, neu in der Lernplattform anmelden und am selben Gerät wieder öffnen – die Browser-Sicherung spielt Eingaben zurück.</li>
+            <li><b>0 Punkte trotz Abgabe:</b> Im Basisbericht prüfen, ob wirklich auf „Abgeben“ geklickt wurde (Status „abgeschlossen“).</li>
+            <li><b>Lernende starten Versuch 2:</b> Die 7 Pflicht-Einstellungen unter <a href="#einbinden">Paket einbinden</a> prüfen.</li>
+            <li><b>Roter Fehlerkasten oder fehlende Bilder lokal:</b> Fehlertext einfach in den KI-Chat kopieren oder der KI sagen: „Erzeuge mir diese Seite als einzelne Datei“.</li>
+          </ul>
+        </div></details>
+      </article>
     </section>
 
     <section class="kapitel" data-weg="korrigieren">
-      <div class="breite">
-        <span class="marke">Korrigieren</span>
-        <h2 id="weg-korrigieren" data-nav="Fehler korrigieren">Fehler korrigieren mit der KI</h2>
-        <p class="ziel">Du sagst die KI in einem Satz, was nicht stimmt. Die KI ändert, prüft und zeigt dir das Ergebnis. Programmieren musst du nicht. Die Einrichtung machen wir beim ersten Mal gemeinsam.</p>
-
-        <article>
-          <h3 id="einrichten" data-nav="Einmal einrichten"><span class="nr">1</span> Einmal einrichten</h3>
-          <ol class="schritte">
-            <li><b>Zugang:</b> GitHub-Konto anlegen und bei den Werkzeug-Verantwortlichen den Zugang zum Projekt anfragen.</li>
-            <li><b>KI-Abo abschließen:</b> Du brauchst unbedingt ein bezahltes Abo deines Anbieters (zum Beispiel <b>Pro</b> oder <b>Plus</b>). Mit einem kostenlosen Zugang geht es nicht.</li>
-            <li><b>Drei Programme installieren</b> (Windows: im <b>Microsoft Store</b>, auf Dienstgeräten im <b>Unternehmensportal</b>): „Python 3“, „Visual Studio Code“ und Git (von <a href="https://git-scm.com">git-scm.com</a>, Standardeinstellungen).</li>
-            <li><b>KI-Erweiterung installieren:</b> In VS Code links bei den Erweiterungen die KI-Erweiterung deines Anbieters suchen (Anthropic, OpenAI, GitHub Copilot oder Google), installieren und mit dem Abo anmelden.</li>
-            <li><b>Projekt holen:</b> In VS Code links die Quellcodeverwaltung öffnen, <b>Repository klonen</b> wählen und <code>https://github.com/&lt;Organisation&gt;/&lt;Repo&gt;.git</code> einfügen. Als Ziel einen eigenen Ordner wählen, zum Beispiel <code>C:\git</code>, nicht den OneDrive-Ordner. Danach den Ordner öffnen und ihm vertrauen.</li>
-            <li><b>Automatisch aktualisieren:</b> <b>Strg+Shift+P</b> drücken, „Tasks: Manage Automatic Tasks“ wählen, <b>Allow</b> anklicken und VS Code neu starten. Dann holt VS Code beim Öffnen immer die neueste Fassung.</li>
-            <li><b>Teamordner synchronisieren</b> (nur bei Zustellung über Power Automate): den Ordner im Browser öffnen, oben auf „…“ klicken und <b>Synchronisieren</b> wählen.</li>
-            <li><b>Prüfen:</b> Das KI-Fenster öffnen und sagen:
-              <p class="prompt">Prüfe, ob alles eingerichtet ist: Teamordner, Python, Browser.</p>
-            </li>
-          </ol>
-          <div class="hinweis achtung"><p><b>Ohne bezahltes Abo geht es nicht.</b> Die KI muss im Projekt Dateien lesen, ändern und prüfen. Das können die kostenlosen Zugänge nicht, und ihr Kontingent reicht nicht einmal für eine Korrektur.</p></div>
-          <div class="hinweis merke"><p><b>Mehrere KIs nutzen:</b> Jede Kollegin und jeder Kollege nutzt die KI-Erweiterung des eigenen Abos (Anthropic, OpenAI, GitHub Copilot oder Google). Im Team dürfen alle eine andere nutzen. Alle KIs arbeiten nach denselben Regeln, prüfen gleich und liefern dieselben Seiten. Nach einem Wechsel der KI oder nach dem Aktualisieren startest du am besten eine neue Sitzung.</p></div>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Am Mac einrichten</summary><div>
-            <ul>
-              <li>Git und Python: im Terminal <code>xcode-select --install</code> eingeben.</li>
-              <li>VS Code: von <a href="https://code.visualstudio.com">code.visualstudio.com</a>. Statt Strg drückst du Cmd.</li>
-              <li>Zugriff erlauben: Systemeinstellungen → Datenschutz &amp; Sicherheit → <b>Festplattenvollzugriff</b>, dort <b>Visual Studio Code</b> einschalten (fehlt es, über „+“ aus dem Ordner Programme hinzufügen). Dann VS Code ganz beenden (Cmd+Q) und neu öffnen. Ohne diese Freigabe findet die KI den Teamordner nicht.</li>
-            </ul>
-          </div></details>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Wenn bei der Einrichtung etwas hakt</summary><div>
-            <ul>
-              <li>Öffnet sich unter Windows beim Prüfen von Python der Microsoft Store, installiere Python direkt von <a href="https://www.python.org/downloads/">python.org</a> (Haken bei „Add python.exe to PATH“ setzen) oder über das Unternehmensportal.</li>
-              <li>Liegt das Projekt versehentlich im OneDrive- oder iCloud-Ordner, meldet die Prüfung das sofort: Verschiebe den ganzen Ordner nach <code>C:\git</code> (am Mac <code>~/git</code>).</li>
-              <li>Fehlt beim Teamordner „Synchronisieren“, geht auch „Verknüpfung zu Meine Dateien hinzufügen“ – die Prüfung findet den Ordner dort automatisch.</li>
-              <li>Hast du Änderungen, die noch nicht hochgeladen sind, bricht das automatische Aktualisieren ab, statt etwas zu überschreiben. Die Meldung steht beim Öffnen unten im Terminal „Git Pull beim Start“.</li>
-              <li>Hast du einen alten Stand? Prüfe, ob „Tasks: Manage Automatic Tasks“ auf <b>Allow</b> steht, und lies die Meldung im Terminal. Mit Gemini einmal bestätigen, dass die Projekt-Hooks laufen dürfen. Die KI holt den Stand zusätzlich vor jeder Anfrage.</li>
-            </ul>
-          </div></details>
-        </article>
-
-        <article>
-          <h3 id="korrektur" data-nav="Erste Korrektur"><span class="nr">2</span> Deine erste Korrektur</h3>
-          <ol class="schritte">
-            <li>VS Code mit dem Projektordner öffnen, das KI-Fenster öffnen.</li>
-            <li>Der KI sagen, was nicht stimmt. Nenne das E-Learning und die Aufgabe:
-              <p class="prompt">Im E-Learning Toleranzen 4 steht in Aufgabe 2.3 ‚Passfder‘. Korrigiere das zu ‚Passfeder‘.</p>
-            </li>
-            <li>Die KI ändert die Stelle, prüft die Seite und öffnet sie für dich. <b>Schau sie dir an.</b></li>
-            <li>Die KI fragt: „Committen und pushen?“ Das heißt: für alle freigeben. Antworte mit <b>Ja</b>, wenn alles stimmt. Etwa eine Minute später liegt das neue Paket im Teamordner.</li>
-          </ol>
-          <div class="hinweis merke"><p>Du kannst nichts kaputt machen: Solange du nicht freigibst, bleibt alles bei dir am Rechner, und jede frühere Fassung lässt sich wiederherstellen. Bist du unsicher, frag zuerst: „Was würdest du ändern?“</p></div>
-          <p><b>Weitere Beispiele:</b></p>
-          <p class="prompt">In Aufgabe 4.2 ist der Lösungsvorschlag falsch, richtig sind 12,5 mm.</p>
-          <p class="prompt">Bei Aufgabe 3.1 soll auch ‚Passfedern‘ als richtig zählen.</p>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Praktische Tasten und Befehle im KI-Fenster</summary><div>
-            <table>
-              <tr><th>Taste oder Befehl</th><th>Wirkung</th></tr>
-              <tr><td><code>Esc</code></td><td>Die KI anhalten</td></tr>
-              <tr><td><code>/clear</code></td><td>Ein neues Gespräch beginnen (spart Guthaben)</td></tr>
-              <tr><td><code>/usage</code></td><td>Zeigt, wie viel deines Guthabens verbraucht ist</td></tr>
-              <tr><td><code>Shift + Tab</code></td><td>Weniger „Darf ich?“-Fragen, während die KI Dateien bearbeitet</td></tr>
-            </table>
-          </div></details>
-        </article>
-
-        <article>
-          <h3 id="zusammenarbeit" data-nav="Drei Regeln"><span class="nr">3</span> Drei Regeln fürs Miteinander</h3>
-          <ul>
-            <li><b>Nur über die KI ändern,</b> nie direkt im Teamordner. Dort wird alles bei der nächsten Änderung überschrieben.</li>
-            <li><b>Aufgaben oder Punkte ändern:</b> vorher kurz mit denen klären, die das Paket gerade einsetzen.</li>
-            <li><b>Meldet die KI einen Konflikt,</b> hat jemand dieselbe Stelle geändert. Dann anhalten und nachfragen, nicht raten.</li>
-          </ul>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Was die KI und GitHub von selbst tun</summary><div>
-            <ul>
-              <li>Die KI holt beim Start und vor jeder Anfrage die neueste Fassung (höchstens alle fünf Minuten). Eigene, noch nicht hochgeladene Arbeit überschreibt sie dabei nie, sondern sagt Bescheid.</li>
-              <li>Ändert sich ein Lernpaket, fragt die KI vor dem Freigeben, denn danach ist die Änderung sofort bei den Schülerinnen und Schülern. Alles andere (Kurse, Tests, Notizen, Werkzeug) gibt die KI nach der Prüfung selbst frei.</li>
-              <li>Nach jedem Freigeben prüft GitHub noch einmal und stellt nur Geprüftes in den Teamordner. Bei einem Fehler kommt eine Mail, und es wird nichts zugestellt.</li>
-            </ul>
-          </div></details>
-        </article>
+      <div class="kapitel-kopf">
+        <span class="marke">Weg 2 · Korrigieren</span>
+        <h2 id="weg-korrigieren" data-nav="Fehler korrigieren">Fehler selbst mit der KI beheben</h2>
+        <p class="ziel">Ohne Programmierkenntnisse: einmal einrichten, danach reicht ein deutscher Satz im Chat.</p>
       </div>
+
+      <article>
+        <h3 id="einrichten" data-nav="Einmal einrichten"><span class="nr">1</span> Einmalig einrichten (Checkliste)</h3>
+        <ol class="schritte">
+          <li><b>GitHub-Konto anlegen:</b> Kostenloses Konto auf GitHub erstellen und den Werkzeug-Verantwortlichen für die Team-Freischaltung nennen.</li>
+          <li><b>KI-Zugang aktivieren:</b> Für <b>gelegentliche Nutzung</b> reicht <b>GitHub Copilot Pro</b> (für Lehrkräfte über einen GitHub-Teacher-Account kostenfrei). Für <b>intensive Nutzung sind Bezahl-Abos</b> (z. B. Pro/Plus) ausdrücklich empfohlen.</li>
+          <li><b>Grundprogramme installieren:</b> „Python 3“, „Visual Studio Code“ (Windows Store / Unternehmensportal) und Git (<a href="https://git-scm.com">git-scm.com</a>).</li>
+          <li><b>KI-Erweiterung in VS Code:</b> Erweiterung deines gewählten Anbieters installieren (z. B. GitHub Copilot, Anthropic, OpenAI oder Google) und anmelden.</li>
+          <li><b>Projekt klonen:</b> In VS Code auf <b>Repository klonen</b> klicken und <code>https://github.com/&lt;Organisation&gt;/&lt;Repo&gt;.git</code> lokal unter <code>C:\git</code> speichern (nie in OneDrive).</li>
+          <li><b>Auto-Update erlauben:</b> <code>Strg+Shift+P</code> → „Tasks: Manage Automatic Tasks“ → <b>Allow</b>, danach VS Code neu starten.</li>
+          <li><b>Teamordner synchronisieren</b> (nur bei Zustellung über Power Automate): den Ordner im Browser öffnen, oben auf „…“ klicken und <b>Synchronisieren</b> wählen.</li>
+          <li><b>Kurzcheck durch die KI:</b> Im KI-Chat von VS Code prüfen lassen:
+            <p class="prompt">Prüfe, ob alles eingerichtet ist: Teamordner, Python, Browser.</p>
+          </li>
+        </ol>
+
+        <div class="hinweis tipp"><p><b>Gelegentlich vs. intensiv:</b> Über den kostenlosen <b>GitHub-Teacher-Account</b> (GitHub Education, kurzer Schulnachweis) ist <b>GitHub Copilot Pro kostenfrei</b> nutzbar – das reicht für gelegentliche Korrekturen aus, ist aber nicht direkt mit vollwertigen Bezahl-Abos vergleichbar. Für intensive Nutzung sind <b>Bezahl-Abos</b> ausdrücklich empfohlen.</p></div>
+
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Einrichtung am Mac &amp; häufige Stolpersteine</summary><div>
+          <ul>
+            <li><b>macOS:</b> Im Terminal <code>xcode-select --install</code> ausführen, VS Code von <a href="https://code.visualstudio.com">code.visualstudio.com</a> laden und unter Systemeinstellungen → Datenschutz &amp; Sicherheit → <b>Festplattenvollzugriff</b> für Visual Studio Code aktivieren.</li>
+            <li><b>Warum kein kostenloser Standard-Tarif?</b> Die KI bearbeitet und prüft mehrere Dateien am Stück; unbestätigte Gratis-Konten brechen dabei ab (Ausnahme: der kostenfreie GitHub-Teacher-Account mit Copilot Pro).</li>
+            <li><b>Projekt in OneDrive geklont?</b> Ordner nach <code>C:\git</code> bzw. <code>~/git</code> verschieben.</li>
+          </ul>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="korrektur" data-nav="Erste Korrektur"><span class="nr">2</span> Deine erste Korrektur</h3>
+        <ol class="schritte">
+          <li>Projekt in VS Code öffnen und dein Anliegen auf Deutsch in den KI-Chat schreiben:
+            <p class="prompt">Im E-Learning Toleranzen 4 steht in Aufgabe 2.3 ‚Passfder‘. Korrigiere das zu ‚Passfeder‘.</p>
+          </li>
+          <li>Die KI ändert, prüft und öffnet die Vorschau im Browser – kurz gegenlesen.</li>
+          <li>Auf die Rückfrage „Committen und pushen?“ mit <b>Ja</b> antworten. Eine Minute später ist das Paket in allen Kursen aktuell.</li>
+        </ol>
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Nützliche Kurzbefehle im KI-Chat</summary><div>
+          <p><code>Esc</code> stoppt die KI sofort · <code>/clear</code> startet für ein neues Thema ein frisches Gespräch (spart Kontingent) · <code>/usage</code> zeigt deinen Verbrauch.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="zusammenarbeit" data-nav="Spielregeln"><span class="nr">3</span> Drei Spielregeln im Team</h3>
+        <div class="drei-raster">
+          <div class="mini-karte"><small>Regel 1</small><b>Immer über die KI ändern</b><p>Nie direkt Dateien im Teamordner bearbeiten – sie werden beim nächsten Lauf überschrieben.</p></div>
+          <div class="mini-karte"><small>Regel 2</small><b>Umbauten abstimmen</b><p>Tippfehler gehen immer sofort; Änderungen an Aufgaben oder Punkten kurz im Team klären.</p></div>
+          <div class="mini-karte"><small>Regel 3</small><b>Bei Konflikt innehalten</b><p>Meldet die KI zeitgleiche Änderungen an derselben Stelle, gemeinsam entscheiden statt überschreiben.</p></div>
+        </div>
+      </article>
     </section>
 
     <section class="kapitel" data-weg="erstellen">
-      <div class="breite">
-        <span class="marke">Erstellen</span>
-        <h2 id="weg-erstellen" data-nav="Selbst erstellen">Neues Unterrichtsmaterial erstellen mit der KI</h2>
-        <p class="ziel">Aus deinen Unterlagen wird ein E-Learning und daraus ein Lernpaket. Voraussetzung ist die <a href="#einrichten">Einrichtung</a>.</p>
+      <div class="kapitel-kopf">
+        <span class="marke">Weg 3 · Erstellen</span>
+        <h2 id="weg-erstellen" data-nav="Selbst erstellen">Material mit der KI erstellen</h2>
+        <p class="ziel">Lege deine vorhandenen PDFs bereit – Layout, Lösungssperre, Leerdruck und Paketbau laufen automatisch.</p>
+      </div>
 
-        <article>
-          <h3 id="erstellen" data-nav="Vom PDF zum Lernpaket"><span class="nr">1</span> Vom PDF zum Lernpaket</h3>
-          <ol class="schritte">
-            <li><b>E-Learning bauen:</b> Aufgaben-PDF und Musterlösung in den Projektordner legen. Die KI fragt Klasse, Fach und Abschnitt ab und legt alles richtig ab.
-              <p class="prompt">Mach aus diesem PDF ein E-Learning.</p>
-            </li>
-            <li><b>Kontrollieren:</b> Die Seite im Browser durchgehen: Aufgaben, Lösungsvorschläge, Punkte.</li>
-            <li><b>Lernpaket bauen:</b>
-              <p class="prompt">Erstelle ein Lernpaket aus diesem E-Learning.</p>
-            </li>
-            <li><b>Freigeben:</b> Auf „Committen und pushen?“ mit Ja antworten. Das Paket bekommt von selbst einen Link auf der <a href="#einbinden">Linkseite</a>.</li>
-            <li><b>In die Lernplattform:</b> wie unter <a href="#einbinden">Paket einbinden</a>.</li>
-          </ol>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Sprachsensibel schreiben und Sprachhilfen</summary><div>
-            <ul>
-              <li><b>Sprachhilfen wählen:</b> Beim Bauen fragt die KI, welche Sprachhilfen das Unterrichtsmaterial bekommt: Wortliste vor dem Text, Satzanfänge für Antworten, Glossar zum Nachschlagen oder keine. Sie hängen nicht an den Niveaus.</li>
-              <li><b>BVJ, BIK und BFS:</b> Hier schreibt die KI immer sprachsensibel: bekannte Wörter, ein Begriff bleibt ein Begriff, kurze Hauptsätze im Aktiv, ein Absatz je Gedanke. Fachbegriffe bleiben und werden vorher erklärt. In BFS stehen Aufgaben im Prüfungsniveau und Profiniveau so, wie sie in der Prüfung stehen.</li>
-              <li><b>Alle anderen Klassen:</b> Dieselben Regeln sind eine Richtschnur. Fachsprache und Prüfungssprache gehen vor.</li>
-              <li><b>Deine Texte bleiben wörtlich.</b> Die KI nennt in BVJ, BIK und BFS nur die Stellen, die schwer zu verstehen sind, und bietet das Umschreiben an.</li>
-              <li><b>Bestehende Seiten</b> ändert die KI erst, wenn sie ohnehin überarbeitet werden.</li>
-            </ul>
-            <p>Grundlage sind die Checklisten „Besser verstehen!“ des ISB (Berufssprache Deutsch).</p>
-          </div></details>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Einen Moodle-Test bauen</summary><div>
-            <p class="prompt">Erstelle einen Moodle-Test zum Kurbeltrieb.</p>
-            <ul>
-              <li><b>Ansehen, ohne hochzuladen:</b> Im Test-Ordner liegt eine <code>Vorschau.html</code>. Per Doppelklick siehst du den Test wie in der Lernplattform, in der Schülersicht oder mit allen Lösungen und Hinweisen auf typische Fehler.</li>
-              <li><b>In die Lernplattform bringen:</b> Die KI baut aus den geprüften Fragen eine Datei <code>.mbz</code> und eine Anleitung. Du stellst die Datei im Kurs wieder her („Mehr“ → „Kurs wiederverwenden“ → „Wiederherstellen“). Arbeitszeit, ein Versuch, Punkte, Notenstufen und Safe Exam Browser sind schon eingestellt. Du vergibst nur noch Kennwort und Zeitraum. Probier es zuerst in einem Testkurs aus.</li>
-              <li><b>Im Teamordner:</b> Etwa eine Minute nach dem Freigeben liegt der Test-Ordner unter <code>FREIGABE-SYNC/Tests</code>.</li>
-              <li>Fragen einer Kollegin oder eines Kollegen ansehen: <code>.agents/skills/moodle-fragenersteller/templates/quiz-vorschau.html</code> öffnen und die <code>.xml</code> hineinziehen. Nichts wird hochgeladen.</li>
-            </ul>
-          </div></details>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Einen ganzen Kurs bauen</summary><div>
-            <p class="prompt">Erstelle einen Kurs für die Lernplattform.</p>
-            <p>Die Kurssicherung (<code>.mbz</code>) liegt etwa eine Minute nach dem Freigeben im Teamordner unter <code>FREIGABE-SYNC/Kurse</code>, dann Klasse und Fach (wie bei den Lernpaketen). Du stellst sie in der Lernplattform wieder her. Die Download-Links der Lernpakete trägt die KI selbst ein.</p>
-          </div></details>
-          <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Einen vorhandenen Moodle-Kurs umgestalten</summary><div>
-            <p class="prompt">Gestalte meinen Moodle-Kurs um (die Sicherung liegt in meinem Download-Ordner).</p>
-            <ul>
-              <li><b>Sicherung:</b> Kurs in der Lernplattform ohne Nutzerdaten sichern und der KI sagen, wo die <code>.mbz</code> liegt. Sie bleibt auf deinem Rechner, die neue Fassung legt die KI in den Temp-Ordner.</li>
-              <li><b>Blockplan:</b> Sollen Reiter je Klasse nach Blockwochen aufgehen, holt die KI den aktuellen Blockplan von der Webseite der Schule. Im Projekt liegen keine Blockpläne.</li>
-              <li><b>Farben:</b> Die KI öffnet einen Farbschema-Baukasten mit deinem echten Kurs. Du wählst Farben und Stil und gibst der KI den Gestaltungscode.</li>
-              <li><b>Kursbeginn:</b> Die KI fragt nach dem Kursbeginn, der im Zielkurs unter Einstellungen steht. Du kannst ihn in der Lernplattform nicht ändern. Passt er nicht zur Sicherung, verschieben sich alle Termine.</li>
-              <li><b>Wiederherstellen:</b> Du bekommst die neue Fassung und eine farbige Anleitung mit den Terminen zum Nachsehen.</li>
-            </ul>
-          </div></details>
-        </article>
+      <article>
+        <h3 id="erstellen" data-nav="Vom PDF zum Lernpaket"><span class="nr">1</span> Vom PDF zum fertigen Lernpaket</h3>
+        <ol class="schritte">
+          <li><b>PDFs in <code>NurLokal/</code> ablegen</b> und die KI starten (sie fragt Klasse, Fach, Abschnitt und ob du Niveaus möchtest):
+            <p class="prompt">Mach aus diesem PDF ein E-Learning.</p>
+          </li>
+          <li><b>Vorschau prüfen:</b> Aufgaben, Lösungsvorschläge und Leerdruck im Browser durchgehen.</li>
+          <li><b>Als Lernpaket schnüren:</b>
+            <p class="prompt">Erstelle ein Lernpaket aus diesem E-Learning.</p>
+          </li>
+          <li><b>Freigeben:</b> „Committen und pushen?“ mit <b>Ja</b> bestätigen – der feste Link erscheint auf der <a href="#einbinden">Linkseite</a>.</li>
+        </ol>
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Sprachsensible Texte (BVJ, BIK, BFS)</summary><div>
+          <p>In BVJ, BIK und BFS formuliert die KI standardmäßig sprachsensibel; unabhängig vom Niveau lassen sich jederzeit Wortlisten, Satzanfänge oder ein Glossar dazuschalten.</p>
+        </div></details>
+      </article>
 
-        <article>
-          <h3 id="skills" data-nav="Was die KI alles kann"><span class="nr">2</span> Was die KI alles kann</h3>
-          <p>Sprich die KI in normalen Sätzen an, oder rufe ein fertiges Rezept (Skill) mit <code>/Name</code> auf.</p>
+      <article>
+        <h3 id="skills" data-nav="Was über Stichworte geht"><span class="nr">2</span> Was du über Stichworte umsetzen kannst</h3>
+        <p>Du musst keine Befehle auswendig lernen – nenne im Chat einfach das passende Stichwort:</p>
+        <table>
+          <tr><th>Stichwort im Chat</th><th>Was die KI daraus baut</th></tr>
+          <tr><td><span class="stichwort">E-Learning</span> <span class="stichwort">Arbeitsblatt</span> <span class="stichwort">Übungs-App</span></td><td>Interaktive Unterrichtsseite aus deinen PDFs, schnelles Arbeitsblatt zum Ausdrucken mit Lösungsblatt (bleibt auf deinem Rechner, ein E-Learning daraus nur auf Wunsch) sowie kleine Lernspiele und Selbsttests.</td></tr>
+          <tr><td><span class="stichwort">Lernpaket</span></td><td>SCORM-Paket für die Lernplattform inklusive automatischer Auswertung, Lösungssperre und PDF-Export.</td></tr>
+          <tr><td><span class="stichwort">Testvorbereitung</span> <span class="stichwort">Test für die Lernplattform</span></td><td>Übungsskript mit Prüfungssimulation oder fertige, bewertete Test-Aktivität (<code>.mbz</code>) samt Vorschau und Safe Exam Browser.</td></tr>
+          <tr><td><span class="stichwort">Kurs erstellen</span> <span class="stichwort">Kurs umgestalten</span> <span class="stichwort">Kursbanner</span></td><td>Komplette Kurssicherung (<code>.mbz</code>) mit Blockplan, Hausfarben, verlinkten Lernpaketen und einheitlichem Kursbild.</td></tr>
+          <tr><td><span class="stichwort">Einheit planen</span> <span class="stichwort">Feedback</span> <span class="stichwort">Notizen</span></td><td>Stunden- und Terminplanung nach Schulkalender, Rückmeldungen nach deinem Bewertungsraster sowie gemeinsame Team-Notizen.</td></tr>
+        </table>
+
+        <details class="mehr"><summary><span class="tag">Alle Befehle</span> Sämtliche einzelnen Slash-Befehle im Detail</summary><div>
           <!-- AUTO:skills -->
 <div class="karten">
 <div class="karte"><code class="name">/baue-e-learning</code><p>Macht aus Aufgaben-PDF und Musterlösung ein E-Learning, baut eine vorhandene HTML-Seite auf die Vorlage um oder arbeitet ein neueres Skript (z. B. fürs Technische Zeichnen) in vorhandene E-Learnings ein, mit Papierfassung für das leere Arbeitsblatt</p><p class="prompt">Mach aus diesem PDF ein E-Learning (PDFs dazulegen)</p></div>
@@ -637,7 +852,7 @@
 <div class="karte"><code class="name">/baue-lernpaket</code><p>Packt ein E-Learning als SCORM-Paket (ZIP) für die Lernplattform, mit Punkten, Version und Berichten</p><p class="prompt">Erstelle ein Lernpaket aus Unterricht/MGF10/LF1-FT/BW2/Mein-Thema</p></div>
 <div class="karte"><code class="name">/baue-kurs</code><p>Baut aus fertigem Unterrichtsmaterial (Lernpakete, Tests, Dateien) eine gestaltete Kurssicherung (.mbz), die du in der Lernplattform wiederherstellst</p><p class="prompt">Erstelle einen Kurs für die Lernplattform aus BW1 und BW2</p></div>
 <div class="karte"><code class="name">/kurs-umgestalten</code><p>Gestaltet einen vorhandenen Moodle-Kurs neu: Reiter je Klasse nach Blockplan, Farben aus dem Farbschema-Baukasten, Kursbild, mit farbiger Anleitung zum Wiederherstellen</p><p class="prompt">/kurs-umgestalten MGF10 Fachunterricht</p></div>
-<div class="karte"><code class="name">/baue-arbeitsblatt</code><p>Arbeitsblatt in drei Niveaus mit Lösung für die Lehrkraft</p><p class="prompt">/baue-arbeitsblatt Kurbeltrieb, Grundbildung Metall</p></div>
+<div class="karte"><code class="name">/baue-arbeitsblatt</code><p>Arbeitsblatt zum Ausdrucken (drei Niveaus oder ohne) mit Lösungsblatt, als PDF nur auf deinem Rechner; ein E-Learning daraus nur auf Wunsch</p><p class="prompt">/baue-arbeitsblatt Kurbeltrieb, Grundbildung Metall</p></div>
 <div class="karte"><code class="name">/moodle-fragenersteller</code><p>Fragen für einen Moodle-Test (Moodle-XML), mit Vorschau ohne Hochladen; baut danach gleich den Test</p><p class="prompt">/moodle-fragenersteller Kurbeltrieb</p></div>
 <div class="karte"><code class="name">/moodle-test</code><p>Fertiger Test als Aktivität: in der Lernplattform nur noch wiederherstellen, Zeit, Punkte und Notenstufen sind schon eingestellt</p><p class="prompt">/moodle-test Praxismodul 3D-Druck</p></div>
 <div class="karte"><code class="name">/uebungs-app</code><p>Kleines Lernspiel als eine Seite: Quiz, Lernkarten, Sortieren, Zuordnen</p><p class="prompt">/uebungs-app Lernkarten zum Kurbeltrieb</p></div>
@@ -648,25 +863,20 @@
 <div class="karte"><code class="name">/kursbanner</code><p>Erstellt ein einheitliches Kursbanner (16:9) für einen Moodle-Kurs mit Fach, Stufe, Bild und Schullogo in den Schulfarben</p><p class="prompt">/kursbanner Ethik, 10. Klasse</p></div>
 </div>
 <!-- /AUTO:skills -->
-          <details class="mehr" id="eigene-skills"><summary><span class="tag">Zusatzinfos</span> Eigene Skills und Wünsche ans Werkzeug</summary><div>
-            <ul>
-              <li><b>Das Werkzeug ändern nur die Werkzeug-Verantwortlichen:</b> Skills, Vorlagen, Regeln, Skripte und dieses Handbuch, damit sie für alle gleich und heil bleiben. Dein Unterrichtsmaterial, deine Kurse und deine Tests änderst du wie bisher.</li>
-              <li><b>Du hast einen Wunsch oder einen Fehler im Werkzeug gefunden?</b> Sag es den Werkzeug-Verantwortlichen. Die KI ändert das Werkzeug an deinem Rechner nicht.</li>
-              <li><b>Eigene Vorlagen, Regeln und Skill-Erweiterungen je Abteilung:</b> Jede Abteilung und jeder Fachbereich kann eigene Vorlagen, Fachregeln und Erweiterungen zu den Skills im eigenen Bereich pflegen (ohne Freigabe durch Werkzeug-Verantwortliche); die KI nutzt sie automatisch für das jeweilige Team. Rein persönliche Skills legst du weiterhin lokal auf deinem Rechner an („Lege mir einen eigenen Skill an, nur für mich.“).</li>
-              <li><b>Falls doch jemand etwas am Werkzeug ändert,</b> nimmt GitHub das Hochladen gar nicht erst an. Die KI sagt dir dann, welche Datei gesperrt ist. Erzwingen lässt sich das nicht: Gib den Wunsch an die Werkzeug-Verantwortlichen weiter.</li>
-              <li><b>Unterricht ändert die zuständige Abteilung oder der Fachbereich.</b> Jede Klasse gehört zu einer Abteilung (z. B. MGF10 zur Grundstufe), Fächer wie PuG oder Ethik gehören in allen Klassen zu ihrem Fachbereich. Ändert jemand anderes dort etwas, nimmt GitHub das Hochladen nicht an: Bitte dann jemanden aus dem zuständigen Team oder die Werkzeug-Verantwortlichen. In welchen Teams du bist, siehst du auf GitHub in der Organisation eurer Schule unter „Teams“. Fehlst du in einem Team, sag es den Werkzeug-Verantwortlichen.</li>
-            </ul>
-          </div></details>
-        </article>
-      </div>
+        </div></details>
+
+        <details class="mehr" id="eigene-skills"><summary><span class="tag">Team &amp; Rechte</span> Abteilungs-Erweiterungen und Schreibrechte</summary><div>
+          <p>Globale Vorlagen und Regeln pflegen die Werkzeug-Verantwortlichen. Eigene Vorlagen, Fachregeln und Erweiterungen legt jedes Team frei unter <code>Anpassungen/&lt;Teamname&gt;/</code> ab. Deine Team-Zugehörigkeit siehst du in der Organisation eurer Schule unter „Teams“.</p>
+        </div></details>
+      </article>
     </section>
 
     <section class="kapitel" data-weg="immer">
-      <div class="breite">
+      <div class="kapitel-kopf">
         <span class="marke">Aktuell</span>
-        <h2 id="neu" data-nav="Was ist neu">Was ist neu</h2>
-        <p class="ziel">Die neuesten Fassungen der Lernpakete. Diese Liste entsteht automatisch.</p>
-        <!-- AUTO:neu -->
+        <h2 id="neu" data-nav="Was ist neu">Was ist neu im Projekt</h2>
+      </div>
+      <!-- AUTO:neu -->
 <ol class="zeitleiste">
 <li class="neu-paket"><time>02.12.2026</time><span class="art">Lernpaket</span><p><b>2 Lernpakete:</b> Technischer Umbau: neue Fassung des Werkzeugs, Inhalt unverändert.</p></li>
 <li class="neu-paket"><time>24.11.2026</time><span class="art">Lernpaket</span><p><b>3 Lernpakete:</b> Erste Fassung (Beispielseite)</p></li>
@@ -676,17 +886,17 @@
 <li class="neu-paket"><time>24.11.2026</time><span class="art">Lernpaket</span><p><b>5 Lernpakete:</b> Technischer Umbau: neue Fassung des Werkzeugs, Inhalt unverändert.</p></li>
 </ol></details>
 <!-- /AUTO:neu -->
-      </div>
     </section>
 
     <section class="kapitel" data-weg="immer">
-      <div class="breite">
-        <span class="marke">Immer</span>
-        <h2 id="datenschutz" data-nav="Datenschutz">Datenschutz</h2>
-        <div class="hinweis achtung"><p>Keine Schülernamen, Noten oder andere personenbezogenen Daten in die KI eingeben. Verwende „Schülerin oder Schüler A“. Ergebnisse bleiben in der Lernplattform. Die KI entwirft, du entscheidest.</p></div>
-        <p id="melden"><b>Frage offen oder Fehler gefunden?</b> Sag es den Werkzeug-Verantwortlichen oder der KI:</p>
+      <div class="kapitel-kopf">
+        <span class="marke">Datenschutz &amp; Kontakt</span>
+        <h2 id="datenschutz" data-nav="Datenschutz">Datenschutz &amp; Fragen melden</h2>
+      </div>
+      <article>
+        <div class="hinweis achtung"><p><b>Datenschutz:</b> Niemals echte Namen, Noten oder personenbezogene Daten von Schülerinnen und Schülern in den KI-Chat eingeben (Platzhalter „Schülerin oder Schüler A“ nutzen). Alle Leistungsdaten bleiben in der Lernplattform.</p></div>
+        <p id="melden">Dir fehlt eine Antwort im Handbuch? Schreib einfach an die KI:</p>
         <p class="prompt">Nimm diese Frage ins Handbuch auf: …</p>
-        <p>Die KI antwortet dir sofort. Steht die Antwort noch nicht im Handbuch, notiert die KI deine Frage im Notizbuch für alle, und die Werkzeug-Verantwortlichen ergänzen das Handbuch. Du musst sonst nichts tun.</p>
         <div hidden>
         <!-- AUTO:fragen -->
 <ul class="fragen">
@@ -734,193 +944,61 @@
 </ul>
 <!-- /AUTO:fragen -->
         </div>
-        <footer>Dieses Handbuch liegt als <code>#Handbuch.html</code> im Projekt, eine Kopie im Teamordner.</footer>
-      </div>
+        <footer>Dieses Handbuch liegt als <code>#Handbuch.html</code> im Projekt und wird automatisch im Teamordner aktualisiert.</footer>
+      </article>
     </section>
   </main>
+
+  <aside class="minimap" id="seite" aria-label="Auf dieser Seite">
+    <p class="minimap-titel">Auf dieser Seite</p>
+    <nav id="navi" aria-label="Inhalt"><!-- AUTO:navi -->
+<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#warum">Warum wir so arbeiten</a>
+</div>
+<div class="navgruppe" data-weg="nutzen"><a class="navkopf" href="#weg-nutzen">Lernpaket nutzen</a>
+<a href="#einbinden"><span>1</span> Paket per Link einbinden</a>
+<a href="#schueler"><span>2</span> Sicht der Lernenden</a>
+<a href="#bepunktung"><span>3</span> Punkte &amp; Bestehen</a>
+<a href="#ergebnisse"><span>4</span> Ergebnisse ansehen</a>
+<a href="#zuruecknehmen"><span>5</span> Abgabe zurücknehmen</a>
+<a href="#passwort"><span>6</span> Lehrkraft-Modus</a>
+<a href="#versionen"><span>7</span> Versionen &amp; Hinweise</a>
+</div>
+<div class="navgruppe" data-weg="korrigieren"><a class="navkopf" href="#weg-korrigieren">Fehler korrigieren</a>
+<a href="#einrichten"><span>1</span> Einmal einrichten</a>
+<a href="#korrektur"><span>2</span> Erste Korrektur</a>
+<a href="#zusammenarbeit"><span>3</span> Spielregeln</a>
+</div>
+<div class="navgruppe" data-weg="erstellen"><a class="navkopf" href="#weg-erstellen">Selbst erstellen</a>
+<a href="#erstellen"><span>1</span> Vom PDF zum Lernpaket</a>
+<a href="#skills"><span>2</span> Was über Stichworte geht</a>
+</div>
+<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#neu">Was ist neu</a>
+</div>
+<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#datenschutz">Datenschutz</a>
+</div>
+<!-- /AUTO:navi --></nav>
+  </aside>
 </div>
 
-<script>
-(function () {
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
-  var root = document.documentElement, body = document.body;
+<!-- Spotlight-Schnellsuche (Strg+K) -->
+<dialog id="suche-dialog" aria-label="Handbuch durchsuchen">
+  <div class="spotlight-kopf">
+    <span aria-hidden="true">🔍</span>
+    <input id="suche" type="search" placeholder="Frage oder Stichwort tippen …" aria-label="Im Handbuch suchen" autocomplete="off">
+    <button type="button" class="spotlight-esc" id="suche-zu">Esc</button>
+  </div>
+  <div class="spotlight-chips">
+    <small>Schnellwahl:</small>
+    <button type="button" class="spot-chip" data-q="Paket">Paket einbinden</button>
+    <button type="button" class="spot-chip" data-q="abgegeben">Abgabe zurücknehmen</button>
+    <button type="button" class="spot-chip" data-q="Copilot">Copilot kostenfrei</button>
+    <button type="button" class="spot-chip" data-q="Stichwort">Was kann die KI?</button>
+  </div>
+  <div id="treffer"></div>
+</dialog>
 
-  /* Hell / Dunkel: Standard hell, Wahl bleibt in diesem Browser */
-  try { var gemerkt = localStorage.getItem('handbuch-thema'); if (gemerkt === 'dark' || gemerkt === 'light') root.setAttribute('data-theme', gemerkt); } catch (e) { /* ohne Speicher weiter */ }
-  $('#thema').addEventListener('click', function () {
-    var neu = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', neu);
-    try { localStorage.setItem('handbuch-thema', neu); } catch (e) { /* still */ }
-  });
-  $('#drucken').addEventListener('click', function () { window.print(); });
-
-  /* Seitenleiste auf kleinen Bildschirmen */
-  function menue(auf) { body.classList.toggle('menue', auf); $('#menue').setAttribute('aria-expanded', auf ? 'true' : 'false'); }
-  $('#menue').addEventListener('click', function () { menue(!body.classList.contains('menue')); });
-  $('#schleier').addEventListener('click', function () { menue(false); });
-  $('#seite').addEventListener('click', function (e) { if (e.target.closest('a')) menue(false); });
-
-  /* Beispielsätze kopieren */
-  function kopieren(text, fertig) {
-    function ersatz() {
-      var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
-      body.appendChild(t); t.select();
-      try { document.execCommand('copy'); fertig(); } catch (e) { /* still */ }
-      t.remove();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(fertig, ersatz); else ersatz();
-  }
-  $$('.prompt').forEach(function (p) {
-    var text = p.textContent.trim(), b = document.createElement('button');
-    b.type = 'button'; b.className = 'kopie'; b.textContent = 'Kopieren'; b.setAttribute('aria-label', 'Beispielsatz kopieren');
-    b.addEventListener('click', function () {
-      kopieren(text, function () { b.textContent = 'Kopiert'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Kopieren'; b.classList.remove('ok'); }, 1400); });
-    });
-    p.appendChild(b);
-  });
-
-  /* Seitenleiste: aktueller Abschnitt */
-  var ziele = $$('main h2[id], main h3[id]'), links = {}, leiste = $('#seite'), aktiv = null, wartet = false;
-  $$('#navi a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
-  function spy() {
-    wartet = false;
-    var grenze = window.innerHeight * 0.3, h = null;
-    ziele.forEach(function (z) { if (links[z.id] && z.getClientRects().length && z.getBoundingClientRect().top <= grenze) h = z; });
-    var a = h ? links[h.id] : null;
-    if (a === aktiv) return;
-    if (aktiv) aktiv.classList.remove('aktiv');
-    aktiv = a;
-    if (!a) return;
-    a.classList.add('aktiv');
-    var o = a.getBoundingClientRect(), l = leiste.getBoundingClientRect();
-    if (o.top < l.top + 120) leiste.scrollTop -= l.top + 120 - o.top; else if (o.bottom > l.bottom - 70) leiste.scrollTop += o.bottom - l.bottom + 70;
-  }
-  window.addEventListener('scroll', function () { if (!wartet) { wartet = true; requestAnimationFrame(spy); } }, { passive: true });
-
-  /* Drei Wege: Die Wahl bleibt in diesem Browser. 'erstellen' zeigt auch 'korrigieren', 'alle' zeigt alles. */
-  var WEGE = ['start', 'nutzen', 'korrigieren', 'erstellen', 'alle'];
-  function weg(w, merken) {
-    if (WEGE.indexOf(w) < 0) w = 'start';
-    body.setAttribute('data-zeige', w);
-    $$('.weg[data-wahl]').forEach(function (a) {
-      var an = a.getAttribute('data-wahl') === w;
-      a.classList.toggle('gewaehlt', an);
-      if (an) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    });
-    if (merken) { try { localStorage.setItem('handbuch-weg', w); } catch (e) { /* still */ } }
-    spy();
-  }
-  /* Ziel eines Sprungs sichtbar machen: Weg einschalten, Kästen um das Ziel öffnen */
-  function zeigeZiel(id) {
-    var el = id ? document.getElementById(id) : null;
-    if (!el) return null;
-    var teil = el.closest('[data-weg]');
-    if (teil && getComputedStyle(teil).display === 'none') weg(body.getAttribute('data-zeige') === 'start' ? teil.getAttribute('data-weg') : 'alle', false);
-    for (var d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-    return el;
-  }
-  var gemerkterWeg = 'start';
-  try { gemerkterWeg = localStorage.getItem('handbuch-weg') || 'start'; } catch (e) { /* ohne Speicher weiter */ }
-  weg(gemerkterWeg, false);
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    if (a.hasAttribute('data-wahl')) weg(a.getAttribute('data-wahl'), true); else zeigeZiel(a.getAttribute('href').slice(1));
-  });
-  window.addEventListener('hashchange', function () { zeigeZiel(location.hash.slice(1)); });
-  var erstes = zeigeZiel(location.hash.slice(1));
-  if (erstes && erstes.id !== 'start') erstes.scrollIntoView();
-
-  /* Zusatzinfos: alle Kästen auf einmal, beim Drucken ist alles offen */
-  /* Alles aufklappen: öffnet alle Zusatzinfos und zeigt alle Wege, in Text und linkem Menü. Zuklappen stellt den gewählten Weg wieder her. */
-  var aufKnoepfe = $$('.auf'), offen = false, wegVorher = 'start';
-  function aufKnoepfeZeigen() {
-    aufKnoepfe.forEach(function (b) {
-      b.textContent = offen ? 'Alles zuklappen' : 'Alles aufklappen';
-      b.setAttribute('aria-pressed', offen ? 'true' : 'false');
-    });
-  }
-  aufKnoepfe.forEach(function (k) {
-    k.addEventListener('click', function () {
-      offen = !offen;
-      if (offen) { wegVorher = body.getAttribute('data-zeige'); weg('alle', false); } else { weg(wegVorher, false); }
-      $$('main details.mehr').forEach(function (d) { d.open = offen; });
-      aufKnoepfeZeigen();
-    });
-  });
-  /* Wählt jemand einen Weg, endet "alles aufklappen" (sonst passen Knopf und Anzeige nicht zusammen) */
-  $$('a[data-wahl]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      if (!offen) return;
-      offen = false; aufKnoepfeZeigen();
-      $$('main details.mehr').forEach(function (d) { d.open = false; });
-    });
-  });
-  var vorDruck = [];
-  window.addEventListener('beforeprint', function () {
-    vorDruck = $$('main details').filter(function (d) { return !d.open; });
-    vorDruck.forEach(function (d) { d.open = true; });
-  });
-  window.addEventListener('afterprint', function () { vorDruck.forEach(function (d) { d.open = false; }); vorDruck = []; });
-
-  /* Suche: Abschnitte und Häufige Fragen */
-  var stellen = ziele.map(function (h) {
-    var el = h.closest('article') || h.closest('section');
-    var text = (h.tagName === 'H2' && el.querySelector('article')) ? (($('.ziel', el) || {}).textContent || '') : el.textContent;
-    return { titel: (h.getAttribute('data-nav') || h.textContent).trim(), ziel: '#' + h.id, text: text.replace(/\s+/g, ' ').trim() };
-  });
-  $$('.fragen a').forEach(function (a) { stellen.push({ titel: a.textContent.trim(), ziel: a.getAttribute('href'), text: '' }); });
-  var feld = $('#suche'), liste = $('#treffer');
-  function ausschnitt(text, wort) {
-    var i = text.toLowerCase().indexOf(wort), s = document.createElement('span');
-    if (i < 0) return null;
-    var von = Math.max(0, i - 40), m = document.createElement('mark');
-    s.appendChild(document.createTextNode((von ? '… ' : '') + text.slice(von, i)));
-    m.textContent = text.substr(i, wort.length); s.appendChild(m);
-    s.appendChild(document.createTextNode(text.slice(i + wort.length, i + wort.length + 60) + ' …'));
-    return s;
-  }
-  function oeffneKasten(id, wort) {   /* Treffer steht in einem zugeklappten Kasten: aufmachen */
-    var h = document.getElementById(id), el = h ? (h.closest('article') || (h.tagName === 'H2' ? null : h.closest('section'))) : null;
-    if (el) $$('details.mehr', el).forEach(function (d) { if (d.textContent.toLowerCase().indexOf(wort) > -1) d.open = true; });
-  }
-  function suchen() {
-    var worte = feld.value.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
-    liste.textContent = '';
-    if (!worte.length) { liste.hidden = true; return; }
-    var funde = [];
-    stellen.forEach(function (st) {
-      var t = st.titel.toLowerCase(), g = (t + ' ' + st.text.toLowerCase()), wert = 0;
-      if (!worte.every(function (w) { return g.indexOf(w) > -1; })) return;
-      worte.forEach(function (w) { if (t.indexOf(w) > -1) wert += 5; });
-      funde.push({ st: st, wert: wert });
-    });
-    funde.sort(function (a, b) { return b.wert - a.wert; });
-    funde.slice(0, 8).forEach(function (f) {
-      var a = document.createElement('a'), b = document.createElement('b');
-      a.href = f.st.ziel; b.textContent = f.st.titel; a.appendChild(b);
-      var x = f.st.text ? ausschnitt(f.st.text, worte[0]) : null; if (x) a.appendChild(x);
-      a.addEventListener('click', function () { oeffneKasten(f.st.ziel.slice(1), worte[0]); feld.value = ''; liste.hidden = true; });
-      liste.appendChild(a);
-    });
-    if (!funde.length) { var p = document.createElement('p'); p.textContent = 'Nichts gefunden.'; liste.appendChild(p); }
-    liste.hidden = false;
-  }
-  feld.addEventListener('input', suchen);
-  feld.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { feld.value = ''; suchen(); feld.blur(); }
-    if (e.key === 'Enter') { var a = $('a', liste); if (a) a.click(); }
-  });
-  document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); menue(true); feld.focus(); feld.select(); }
-  });
-  document.addEventListener('click', function (e) { if (!e.target.closest('.suche')) liste.hidden = true; });
-
-})();
-</script>
 <dialog id="tutorial-fenster" aria-label="VS-Code-Tutorial">
-  <div class="tutorial-leiste"><span>🧭 VS-Code-Tutorial</span><button type="button" class="tutorial-zu">Schließen ✕</button></div>
+  <div class="tutorial-leiste"><span>🧭 Interaktives VS-Code-Tutorial</span><button type="button" class="tutorial-zu">Schließen ✕</button></div>
   <iframe title="VS-Code-Tutorial"></iframe>
 </dialog>
 <!-- AUTO:bedienung -->
@@ -1217,29 +1295,249 @@ nBDziVG2LW6CkSrn2TkejLyoAhFmsDp2f0A2wkxaU/5ARw8av61lFBIg2mQQeqSrIwifELW/YyM1JfwT
 /tYq3lZ5Gy/tav3Fd55GluLwOoeeEz3IXnhkrztSiqTbCv77ZD0cohfaNnxDYzz8i3zn9oP/H9hhat3FgAEA
 </script>
 <!-- /AUTO:bedienung -->
+
 <script>
 (function () {
-  var knopf = document.getElementById('tutorial-knopf'), fenster = document.getElementById('tutorial-fenster');
-  if (!knopf || !fenster || !fenster.showModal) return;
-  var rahmen = fenster.querySelector('iframe'), geladen = null;
-  function laden() {
-    if (geladen) return geladen;
-    var q = document.getElementById('bedienung-quelle');
-    if (!q || typeof DecompressionStream === 'undefined') return Promise.reject(new Error('kein Tutorial'));
-    var b = atob(q.textContent.replace(/\s+/g, '')), u = new Uint8Array(b.length);
-    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-    geladen = new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-      .then(function (t) { rahmen.srcdoc = t; });
-    return geladen;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var root = document.documentElement, body = document.body;
+
+  /* 1. Hell / Dunkel & Drucken */
+  $('#thema').addEventListener('click', function () {
+    var neu = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', neu);
+    try { localStorage.setItem('handbuch-thema', neu); } catch (e) {}
+  });
+  $('#drucken').addEventListener('click', function () { window.print(); });
+
+  /* 2. Mobile Inhalts-Minimap */
+  var tocBtn = $('#toc-toggle');
+  function setToc(an) { body.classList.toggle('toc-offen', an); tocBtn.setAttribute('aria-expanded', an ? 'true' : 'false'); }
+  tocBtn.addEventListener('click', function () { setToc(!body.classList.contains('toc-offen')); });
+  $('#seite').addEventListener('click', function (e) { if (e.target.closest('a')) setToc(false); });
+
+  /* 3. Beispielsätze kopieren */
+  function kopieren(text, okFn) {
+    function fallback() {
+      var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+      body.appendChild(t); t.select();
+      try { document.execCommand('copy'); okFn(); } catch (e) {}
+      t.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(okFn, fallback); else fallback();
   }
-  function auf() {
-    laden().then(function () { fenster.showModal(); document.documentElement.style.overflow = 'hidden'; })
-      .catch(function () { geladen = null; window.location.href = '.agents/handbuch/Bedienung.html'; });
+  $$('.prompt').forEach(function (p) {
+    var text = p.textContent.trim(), b = document.createElement('button');
+    b.type = 'button'; b.className = 'kopie'; b.textContent = 'Kopieren'; b.setAttribute('aria-label', 'Beispielsatz kopieren');
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      kopieren(text, function () { b.textContent = '✓ Kopiert'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Kopieren'; b.classList.remove('ok'); }, 1500); });
+    });
+    p.appendChild(b);
+  });
+
+  /* 4. Lesefortschritt & Scroll-Spy */
+  var balken = $('#lesebalken'), ziele = $$('main h2[id], main h3[id]'), links = {}, aktivLink = null, spyTick = false;
+  $$('#navi a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function spy() {
+    spyTick = false;
+    var maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+    balken.style.width = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)).toFixed(1) + '%';
+    var grenze = window.innerHeight * 0.28, treffer = null;
+    ziele.forEach(function (z) { if (links[z.id] && z.getClientRects().length && z.getBoundingClientRect().top <= grenze) treffer = z; });
+    var neu = treffer ? links[treffer.id] : null;
+    if (neu === aktivLink) return;
+    if (aktivLink) aktivLink.classList.remove('aktiv');
+    aktivLink = neu;
+    if (neu) neu.classList.add('aktiv');
   }
-  knopf.addEventListener('click', auf);
-  fenster.querySelector('.tutorial-zu').addEventListener('click', function () { fenster.close(); });
-  fenster.addEventListener('close', function () { document.documentElement.style.overflow = ''; knopf.focus(); });
-  if (location.hash === '#tutorial') auf();
+  window.addEventListener('scroll', function () { if (!spyTick) { spyTick = true; requestAnimationFrame(spy); } }, { passive: true });
+
+  /* 5. Drei Wege mit View-Transition */
+  var WEGE = ['start', 'nutzen', 'korrigieren', 'erstellen', 'alle'];
+  function setzeWeg(w, merken, zielId) {
+    if (WEGE.indexOf(w) < 0) w = 'start';
+    var anwenden = function () {
+      body.setAttribute('data-zeige', w);
+      $$('.weg[data-wahl]').forEach(function (a) {
+        var an = a.getAttribute('data-wahl') === w;
+        a.classList.toggle('gewaehlt', an);
+        if (an) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      $$('.dock-weg[data-wahl]').forEach(function (a) {
+        a.classList.toggle('aktiv', a.getAttribute('data-wahl') === w);
+      });
+      if (merken) { try { localStorage.setItem('handbuch-weg', w); } catch (e) {} }
+      if (zielId) {
+        if (zielId === 'start') window.scrollTo(0, 0);
+        else { var z = document.getElementById(zielId); if (z) z.scrollIntoView({ block: 'start' }); }
+      }
+      spy();
+    };
+    if (merken && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(anwenden);
+    } else {
+      anwenden();
+    }
+  }
+  function zeigeZiel(id) {
+    var el = id ? document.getElementById(id) : null;
+    if (!el) return null;
+    var teil = el.closest('[data-weg]');
+    if (teil && getComputedStyle(teil).display === 'none') {
+      setzeWeg(body.getAttribute('data-zeige') === 'start' ? teil.getAttribute('data-weg') : 'alle', false);
+    }
+    for (var d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    return el;
+  }
+  var startWeg = 'start';
+  try { startWeg = localStorage.getItem('handbuch-weg') || 'start'; } catch (e) {}
+  setzeWeg(startWeg, false);
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (a.hasAttribute('data-wahl')) {
+      e.preventDefault();
+      try { if (history.replaceState) history.replaceState(null, '', '#' + id); } catch (err) {}
+      setzeWeg(a.getAttribute('data-wahl'), true, id);
+    } else {
+      zeigeZiel(id);
+    }
+  });
+  window.addEventListener('hashchange', function () { zeigeZiel(location.hash.slice(1)); });
+  var hashEl = zeigeZiel(location.hash.slice(1));
+  if (hashEl && hashEl.id !== 'start') hashEl.scrollIntoView();
+
+  /* 6. Alles aufklappen */
+  var aufKnoepfe = $$('.auf'), allesOffen = false, vorigerWeg = 'start';
+  function syncAuf() {
+    aufKnoepfe.forEach(function (b) {
+      b.textContent = allesOffen ? 'Zuklappen' : 'Aufklappen';
+      b.setAttribute('aria-pressed', allesOffen ? 'true' : 'false');
+    });
+  }
+  aufKnoepfe.forEach(function (b) {
+    b.addEventListener('click', function () {
+      allesOffen = !allesOffen;
+      if (allesOffen) { vorigerWeg = body.getAttribute('data-zeige'); setzeWeg('alle', false); } else { setzeWeg(vorigerWeg, false); }
+      $$('main details.mehr').forEach(function (d) { d.open = allesOffen; });
+      syncAuf();
+    });
+  });
+  $$('a[data-wahl]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (!allesOffen) return;
+      allesOffen = false; syncAuf();
+      $$('main details.mehr').forEach(function (d) { d.open = false; });
+    });
+  });
+  var geschlossenVorDruck = [];
+  window.addEventListener('beforeprint', function () {
+    geschlossenVorDruck = $$('main details').filter(function (d) { return !d.open; });
+    geschlossenVorDruck.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { geschlossenVorDruck.forEach(function (d) { d.open = false; }); geschlossenVorDruck = []; });
+
+  /* 7. Spotlight-Schnellsuche (Strg+K) */
+  var suchDialog = $('#suche-dialog'), feld = $('#suche'), liste = $('#treffer'), fokusIdx = -1;
+  var stellen = ziele.map(function (h) {
+    var el = h.closest('article') || h.closest('section');
+    var text = (h.tagName === 'H2' && el.querySelector('article')) ? (($('.ziel', el) || {}).textContent || '') : el.textContent;
+    return { titel: (h.getAttribute('data-nav') || h.textContent).trim(), ziel: '#' + h.id, text: text.replace(/\s+/g, ' ').trim() };
+  });
+  $$('.fragen a').forEach(function (a) { stellen.push({ titel: 'Frage: ' + a.textContent.trim(), ziel: a.getAttribute('href'), text: '' }); });
+
+  function ausschnitt(text, wort) {
+    var i = text.toLowerCase().indexOf(wort), s = document.createElement('span');
+    if (i < 0) return null;
+    var von = Math.max(0, i - 42), m = document.createElement('mark');
+    s.appendChild(document.createTextNode((von ? '… ' : '') + text.slice(von, i)));
+    m.textContent = text.substr(i, wort.length); s.appendChild(m);
+    s.appendChild(document.createTextNode(text.slice(i + wort.length, i + wort.length + 64) + ' …'));
+    return s;
+  }
+  function oeffneKasten(id, wort) {
+    var h = document.getElementById(id), el = h ? (h.closest('article') || (h.tagName === 'H2' ? null : h.closest('section'))) : null;
+    if (el && wort) $$('details.mehr', el).forEach(function (d) { if (d.textContent.toLowerCase().indexOf(wort) > -1) d.open = true; });
+  }
+  function markiereFokus() {
+    var alleA = $$('a', liste);
+    alleA.forEach(function (a, i) { a.classList.toggle('fokus', i === fokusIdx); });
+    if (alleA[fokusIdx]) alleA[fokusIdx].scrollIntoView({ block: 'nearest' });
+  }
+  function suchen() {
+    var worte = feld.value.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
+    liste.textContent = ''; fokusIdx = -1;
+    if (!worte.length) return;
+    var funde = [];
+    stellen.forEach(function (st) {
+      var t = st.titel.toLowerCase(), g = t + ' ' + st.text.toLowerCase(), wert = 0;
+      if (!worte.every(function (w) { return g.indexOf(w) > -1; })) return;
+      worte.forEach(function (w) { if (t.indexOf(w) > -1) wert += 5; });
+      funde.push({ st: st, wert: wert });
+    });
+    funde.sort(function (a, b) { return b.wert - a.wert; });
+    funde.slice(0, 9).forEach(function (f) {
+      var a = document.createElement('a'), b = document.createElement('b');
+      a.href = f.st.ziel; b.textContent = f.st.titel; a.appendChild(b);
+      var x = f.st.text ? ausschnitt(f.st.text, worte[0]) : null; if (x) a.appendChild(x);
+      a.addEventListener('click', function () {
+        oeffneKasten(f.st.ziel.slice(1), worte[0]);
+        zeigeZiel(f.st.ziel.slice(1));
+        suchDialog.close();
+      });
+      liste.appendChild(a);
+    });
+    if (funde.length) { fokusIdx = 0; markiereFokus(); }
+    else { var p = document.createElement('p'); p.textContent = 'Kein Treffer – probier ein kürzeres Stichwort.'; liste.appendChild(p); }
+  }
+  function oeffneSuche(vorbelegen) {
+    if (!suchDialog.open) suchDialog.showModal();
+    if (typeof vorbelegen === 'string') feld.value = vorbelegen;
+    feld.focus(); feld.select(); suchen();
+  }
+  $('#such-oeffnen').addEventListener('click', function () { oeffneSuche(); });
+  $('#suche-zu').addEventListener('click', function () { suchDialog.close(); });
+  suchDialog.addEventListener('click', function (e) { if (e.target === suchDialog) suchDialog.close(); });
+  $$('.spot-chip[data-q]').forEach(function (c) {
+    c.addEventListener('click', function () { feld.value = c.getAttribute('data-q'); suchen(); feld.focus(); });
+  });
+  feld.addEventListener('input', suchen);
+  feld.addEventListener('keydown', function (e) {
+    var alleA = $$('a', liste);
+    if (e.key === 'ArrowDown' && alleA.length) { e.preventDefault(); fokusIdx = (fokusIdx + 1) % alleA.length; markiereFokus(); }
+    else if (e.key === 'ArrowUp' && alleA.length) { e.preventDefault(); fokusIdx = (fokusIdx - 1 + alleA.length) % alleA.length; markiereFokus(); }
+    else if (e.key === 'Enter' && alleA.length) { e.preventDefault(); (alleA[Math.max(0, fokusIdx)] || alleA[0]).click(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); oeffneSuche(); }
+  });
+
+  /* 8. VS-Code-Tutorial im Vollbild */
+  var tKnopf = $('#tutorial-knopf'), tFenster = $('#tutorial-fenster');
+  if (tKnopf && tFenster && tFenster.showModal) {
+    var rahmen = $('iframe', tFenster), geladen = null;
+    function laden() {
+      if (geladen) return geladen;
+      var q = $('#bedienung-quelle');
+      if (!q || typeof DecompressionStream === 'undefined') return Promise.reject(new Error('kein Tutorial'));
+      var b = atob(q.textContent.replace(/\s+/g, '')), u = new Uint8Array(b.length);
+      for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      geladen = new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+        .then(function (t) { rahmen.srcdoc = t; });
+      return geladen;
+    }
+    function startTour() {
+      laden().then(function () { tFenster.showModal(); root.style.overflow = 'hidden'; })
+        .catch(function () { geladen = null; window.location.href = '.agents/handbuch/Bedienung.html'; });
+    }
+    tKnopf.addEventListener('click', startTour);
+    $('.tutorial-zu', tFenster).addEventListener('click', function () { tFenster.close(); });
+    tFenster.addEventListener('close', function () { root.style.overflow = ''; tKnopf.focus(); });
+    if (location.hash === '#tutorial') startTour();
+  }
 })();
 </script>
 </body>

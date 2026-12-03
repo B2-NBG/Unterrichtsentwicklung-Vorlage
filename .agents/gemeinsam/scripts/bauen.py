@@ -14,14 +14,19 @@ Aufruf (im Projektordner, am Mac python3 statt python):
   python .agents/gemeinsam/scripts/bauen.py --auslagern [<Seite> ...]   Probelauf: Kern auslagern (ohne Seite: alle in Unterricht/)
   ... --auslagern ... --schreiben                                       wirklich schreiben, nur wenn gebaut(neu) == alt
   python .agents/gemeinsam/scripts/bauen.py --bilder [<Seite> ...]      Probelauf: Bilder nach bilder/ auslagern (mit --schreiben wirklich)
+  python .agents/gemeinsam/scripts/bauen.py --zusammensetzen <bauplan.json> [--schreiben]
+                                                                        mehrteilige Quelle (HTML/CSS/JS in quellen/) aus Vorlage
+                                                                        und Bauplan zur fertigen Quellseite zusammensetzen
 
 Als Modul: bauen.gebaut(pfad) liefert den Text der eigenständigen Seite (Text ohne BOM), bauen.gebaut_bytes(pfad) die
-Bytes. Fehler (fehlende Datei, Verweis aus dem Projektordner hinaus): BauFehler.
+Bytes, bauen.zusammensetzen(plan_oder_pfad, basis_ordner, schreiben) baut eine Seite aus Teilquellen. Fehler: BauFehler.
 Nur Python-Standardbibliothek (Windows und Mac).
 """
 import argparse
 import base64
 import glob
+import html
+import json
 import os
 import re
 import sys
@@ -510,17 +515,317 @@ def alle_seiten():
     return sorted(glob.glob(os.path.join(ROOT, 'Unterricht', '**', 'index.html'), recursive=True))
 
 
+# ---------- Mehrteilige Quellen zusammensetzen (quellen/bauplan.json) ----------
+
+EINBINDEN = re.compile(r'<!--\s*einbinden:\s*([^\s>]+)\s*-->')
+SCHRIFT_META = '<meta name="schrift" content="zeichnen">'
+PASSWORT_DATEI = '.agents/gemeinsam/data/solution-password.txt'
+
+
+def _liste(wert):
+    if wert is None or wert == '':
+        return []
+    if isinstance(wert, str):
+        return [wert]
+    if isinstance(wert, (list, tuple)):
+        return list(wert)
+    raise BauFehler('Liste oder Dateiname erwartet, nicht %s' % type(wert).__name__)
+
+
+def _lokaler_pfad(basis, rel, muss_existieren=True):
+    """Löst einen Pfad relativ zu basis (oder ab ROOT bei Unterricht/ bzw. Anpassungen/) sicher innerhalb des Projekts auf."""
+    if not isinstance(rel, str) or not rel.strip():
+        raise BauFehler('Leerer Pfad im Bauplan')
+    rel_s = rel.strip()
+    if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', rel_s) or os.path.isabs(rel_s) or rel_s.startswith(('/', '\\')):
+        raise BauFehler('Pfad im Bauplan muss relativ sein: ' + rel_s)
+    anker = ROOT if rel_s.replace('\\', '/').startswith(('Unterricht/', 'Anpassungen/')) else basis
+    p = os.path.normpath(os.path.join(anker, rel_s.replace('/', os.sep)))
+    if not _im_projekt(p):
+        raise BauFehler('Pfad führt aus dem Projektordner hinaus: ' + rel_s)
+    if muss_existieren and not os.path.isfile(p):
+        raise BauFehler('Teilquelle fehlt: %s (%s)' % (os.path.relpath(p, ROOT), rel_s))
+    return p
+
+
+def _loesung_hash():
+    p = os.path.join(ROOT, *PASSWORT_DATEI.split('/'))
+    if not os.path.isfile(p):
+        return ''
+    s, _ = lesen(p)
+    m = re.search(r'^hash=(\S+)', s, re.M)
+    h = m.group(1).strip() if m else ''
+    return h if re.fullmatch(r'[0-9a-f]{64}', h) else ''
+
+
+def _teil_laden(pfad, kette=()):
+    """Liest ein HTML-Teilstück und löst <!-- einbinden: datei.html --> relativ zur Teildatei auf (mit Zyklusschutz)."""
+    norm_p = _norm(pfad)
+    if norm_p in kette:
+        raise BauFehler('Zyklisches Einbinden bei %s' % os.path.relpath(pfad, ROOT))
+    s, _ = lesen(pfad)
+    ordner = os.path.dirname(pfad)
+
+    def ersatz(m):
+        kind = _lokaler_pfad(ordner, m.group(1), muss_existieren=True)
+        return _teil_laden(kind, kette + (norm_p,))
+
+    return EINBINDEN.sub(ersatz, s)
+
+
+def _vorlage_pfad(vorlage):
+    tpl_dir = os.path.dirname(KERN_TPL)
+    if vorlage in (FACH_NAME, ALLG_NAME):
+        p = os.path.join(tpl_dir, vorlage)
+    elif '/' in vorlage:
+        team, vname = vorlage.split('/', 1)
+        if team in ('', '.', '..') or '/' in vname or '\\' in vname:
+            raise BauFehler('Ungültige Team-Vorlage: ' + vorlage)
+        p = os.path.join(CUSTOM, team, 'vorlagen', vname)
+    else:
+        raise BauFehler('Unbekannte Vorlage: ' + vorlage)
+    if not _im_projekt(p) or not os.path.isfile(p):
+        raise BauFehler('Vorlage fehlt: ' + vorlage)
+    return p
+
+
+def zusammensetzen_text(plan, basis_ordner, ziel_pfad=None):
+    """Baut aus einem Bauplan-Dict und den Teilquellen den Quelltext der Seite (vor Auslagern von Kern/Bildern)."""
+    if not isinstance(plan, dict):
+        raise BauFehler('Bauplan muss ein JSON-Objekt sein')
+    vorlage = (plan.get('vorlage') or FACH_NAME).strip()
+    tpl_pfad = _vorlage_pfad(vorlage)
+    t, _ = lesen(tpl_pfad)
+    eol = '\n'
+    t = norm(t, eol)
+    # TEMPLATE-Kommentar am Dateianfang entfernen
+    t = re.sub(r'^(<!doctype html>\n)<!--.*?-->\n+', r'\1', t, count=1, flags=re.S | re.I)
+
+    # Titel, Schrift und Lösungssperre
+    titel = str(plan.get('titel') or '').strip()
+    if not titel:
+        raise BauFehler('Im Bauplan fehlt "titel"')
+    if '<title>[Titel]</title>' not in t:
+        raise BauFehler('Platzhalter <title>[Titel]</title> in Vorlage %s nicht gefunden' % vorlage)
+    schrift = plan.get('schrift')
+    if schrift:
+        meta_s = SCHRIFT_META if schrift is True else '<meta name="schrift" content="%s">' % html.escape(str(schrift), True)
+        t = t.replace('<title>[Titel]</title>', meta_s + '\n<title>[Titel]</title>', 1)
+    t = t.replace('<title>[Titel]</title>', '<title>%s</title>' % html.escape(titel), 1)
+    h = str(plan.get('loesung_hash') if 'loesung_hash' in plan else _loesung_hash()).strip()
+    t = re.sub(r'<meta\s+name="loesung-hash"\s+content="[^"]*">',
+               '<meta name="loesung-hash" content="%s">' % html.escape(h, True), t, count=1)
+
+    # Schriftfeld im <header> (nur wenn die Vorlage das Standard-Schriftfeld .tb trägt)
+    kopf = plan.get('kopf') or {}
+    if not isinstance(kopf, dict):
+        raise BauFehler('"kopf" im Bauplan muss ein Objekt sein')
+    if '<div class="tb">' in t:
+        kurz = bool(kopf.get('kurz'))
+        h1 = str(kopf.get('h1') or titel).strip()
+        unter = str(kopf.get('untertitel') or '').strip()
+        if kurz:
+            t = t.replace('<div class="tb">', '<div class="tb kurz">', 1)
+        m_logo = re.search(r'<div class="name">(\s*<img class="logo"[^>]*>)?\s*<small>.*?<span class="ver"></span></small><h1>\[Titel\]</h1><p>\[Untertitel[^\]]*\]</p></div>', t, flags=re.S)
+        if not m_logo:
+            raise BauFehler('Namenszelle im Schriftfeld der Vorlage %s nicht erkannt' % vorlage)
+        logo = m_logo.group(1) or ''
+        if logo:
+            auge = str(kopf.get('augenbraue') or '').strip()
+            if not auge:
+                raise BauFehler('Vorlage %s braucht "kopf.augenbraue" (Zeile über dem Titel)' % vorlage)
+            klein = '%s<span class="ver"></span>' % html.escape(auge)
+        else:
+            klein = 'Benennung<span class="ver"></span>'
+        name_zelle = '<div class="name">%s<small>%s</small><h1>%s</h1><p>%s</p></div>' % (
+            logo, klein, html.escape(h1), html.escape(unter))
+        t = t[:m_logo.start()] + name_zelle + t[m_logo.end():]
+        zellen_rx = (r'\n\s*<div><small>Beruf</small>\[Beruf\]</div>'
+                     r'\s*<div><small>Ausbildungsjahr</small>\[1\. Jahr\]</div>'
+                     r'\s*<div><small>Lernfeld · Blockwoche</small>\[LF · B\]</div>'
+                     r'\s*<div><small>Hilfsmittel</small>\[Hilfsmittel\]</div>')
+        if kurz:
+            t, nz = re.subn(zellen_rx, '', t, count=1)
+        else:
+            pflicht = ('beruf', 'jahr', 'lernfeld', 'hilfsmittel')
+            fehlt = [f for f in pflicht if not str(kopf.get(f) or '').strip()]
+            if fehlt:
+                raise BauFehler('Im Schriftfeld fehlen Angaben (%s) oder "kurz": true setzen' % ', '.join(fehlt))
+            ers = ('\n    <div><small>Beruf</small>%s</div>'
+                   '\n    <div><small>Ausbildungsjahr</small>%s</div>'
+                   '\n    <div><small>Lernfeld · Blockwoche</small>%s</div>'
+                   '\n    <div><small>Hilfsmittel</small>%s</div>') % tuple(html.escape(str(kopf[f]).strip()) for f in pflicht)
+            t, nz = re.subn(zellen_rx, lambda _: ers, t, count=1)
+        if nz != 1:
+            raise BauFehler('Pflichtzellen im Schriftfeld der Vorlage %s nicht gefunden' % vorlage)
+        zusatz = kopf.get('zusatz') or []
+        if zusatz:
+            if not isinstance(zusatz, list):
+                raise BauFehler('"kopf.zusatz" muss eine Liste aus {"bezeichnung": ..., "wert": ...} sein')
+            wide = ''.join('\n    <div class="wide"><small>%s</small>%s</div>' % (
+                html.escape(str(z.get('bezeichnung') or z.get('label') or '').strip()),
+                html.escape(str(z.get('wert') or '').strip())) for z in zusatz)
+            t = re.sub(r'(<div class="who">.*?</div>)', lambda m: m.group(1) + wide, t, count=1)
+
+    # Hauptinhalt (<main>) aus einer oder mehreren HTML-Teildateien zusammensetzen
+    main_dateien = _liste(plan.get('main'))
+    if not main_dateien:
+        raise BauFehler('Im Bauplan fehlt "main" (mindestens eine HTML-Teildatei)')
+    teile = [norm(_teil_laden(_lokaler_pfad(basis_ordner, rel)), eol).strip() for rel in main_dateien]
+    main_html = '\n\n'.join(x for x in teile if x)
+    if not re.match(r'(?is)^<main\b', main_html):
+        main_html = '<main class="wrap">\n' + main_html + '\n</main>'
+    t, nm = re.subn(r'<main class="wrap">.*?</main>', lambda _: main_html, t, count=1, flags=re.S)
+    if nm != 1:
+        raise BauFehler('<main class="wrap"> in Vorlage %s nicht gefunden' % vorlage)
+
+    # Zusatz-CSS (nach den Vorlagen-Stilblöcken) und Zusatz-JS (vor </body>)
+    css_bloecke = []
+    for rel in _liste(plan.get('css')):
+        inhalt = norm(lesen(_lokaler_pfad(basis_ordner, rel))[0], eol).strip()
+        if inhalt:
+            css_bloecke.append(inhalt if re.match(r'(?is)^<style\b', inhalt) else '<style>\n' + inhalt + '\n</style>')
+    if css_bloecke:
+        css_text = '\n'.join(css_bloecke)
+        stil_anker = list(re.finditer(r'<!-- /[^\s>]+:(?:stil|head) -->', t))
+        if stil_anker:
+            ende = stil_anker[-1].end()
+            t = t[:ende] + '\n' + css_text + t[ende:]
+        else:
+            t = t.replace('</head>', css_text + '\n</head>', 1)
+
+    js_bloecke = []
+    for rel in _liste(plan.get('js')):
+        inhalt = norm(lesen(_lokaler_pfad(basis_ordner, rel))[0], eol).strip()
+        if inhalt:
+            js_bloecke.append(inhalt if re.match(r'(?is)^<script\b', inhalt) else '<script>\n' + inhalt + '\n</script>')
+    if js_bloecke:
+        t = t.replace('</body>', '\n'.join(js_bloecke) + '\n</body>', 1)
+
+    # Vorhandene Version, Änderungsliste und Steckbrief aus bestehender Zieldatei übernehmen
+    if ziel_pfad and os.path.isfile(ziel_pfad):
+        alt, _ = lesen(ziel_pfad)
+        alt = norm(alt, eol)
+        v = re.search(r'\n<!-- VERSIONEN\b.*?-->', alt, flags=re.S)
+        if v:
+            t = t.replace('</title>', '</title>' + v.group(0), 1)
+        sp = re.search(r'<span class="ver"[^>]*>[^<]*</span>', alt)
+        if sp:
+            t = t.replace('<span class="ver"></span>', sp.group(0), 1)
+        steck = re.findall(r'<meta\s+name="(?:klasse|fach|abschnitt|thema)"\s+content="[^"]*">', alt)
+        if steck and not re.search(r'<meta\s+name="klasse"', t):
+            t = re.sub(r'(<meta\s+name="loesung-hash"\s+content="[^"]*">)',
+                       lambda m: m.group(1) + '\n' + '\n'.join(steck), t, count=1)
+    return t
+
+
+def zusammensetzen(plan_oder_pfad, basis_ordner=None, schreiben=False):
+    """Baut eine Seite aus Bauplan (Pfad zu bauplan.json, Ordner mit bauplan.json oder Dict).
+    Mit schreiben=True werden zusätzlich Vorlagenblöcke/Schrift synchronisiert, Kern verlinkt, Bilder nach bilder/
+    ausgelagert und in Unterricht/ der Steckbrief gepflegt. Rückgabe: (Status, Info)."""
+    if isinstance(plan_oder_pfad, dict):
+        plan = plan_oder_pfad
+        basis = os.path.abspath(basis_ordner or ROOT)
+    else:
+        p = os.path.abspath(plan_oder_pfad)
+        if os.path.isdir(p):
+            p = os.path.join(p, 'bauplan.json')
+        if not _im_projekt(p) or not os.path.isfile(p):
+            raise BauFehler('Bauplan nicht gefunden: ' + str(plan_oder_pfad))
+        basis = os.path.dirname(p)
+        try:
+            plan = json.loads(lesen(p)[0])
+        except ValueError as e:
+            raise BauFehler('Ungültiges JSON in %s: %s' % (os.path.relpath(p, ROOT), e))
+    ziel_rel = plan.get('ziel') or '../index.html'
+    ziel = _lokaler_pfad(basis, ziel_rel, muss_existieren=False)
+    roh = zusammensetzen_text(plan, basis, ziel)
+    n_teile = len(_liste(plan.get('main'))) + len(_liste(plan.get('css'))) + len(_liste(plan.get('js')))
+    info = '-> %s (%d Teilquellen, %d KB)' % (os.path.relpath(ziel, ROOT), n_teile, len(roh.encode('utf-8')) // 1024)
+    if not schreiben:
+        return 'zusammengesetzt', info
+
+    os.makedirs(os.path.dirname(ziel), exist_ok=True)
+    tmp = ziel + '.__bauen__'
+    with open(tmp, 'wb') as f:
+        f.write(roh.encode('utf-8'))
+    os.replace(tmp, ziel)
+
+    # Vorlagenblöcke & Zeichenschrift synchronisieren (wenn sync-vorlage.py vorhanden ist)
+    sync_pfad = os.path.join(HIER, 'sync-vorlage.py')
+    if os.path.isfile(sync_pfad) and os.path.isfile(os.path.join(os.path.dirname(KERN_TPL), FACH_NAME)):
+        import contextlib
+        import importlib.util
+        import io
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location('sync_vorlage', sync_pfad)
+        sv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sv)
+        sv.ROOT, sv.TPL, sv.CUSTOM = ROOT, os.path.dirname(KERN_TPL), CUSTOM
+        sv.FACH = os.path.join(sv.TPL, FACH_NAME)
+        sv.ALLG = os.path.join(sv.TPL, ALLG_NAME)
+        puffer = io.StringIO()
+        with contextlib.redirect_stdout(puffer):
+            rc = sv.main(['--datei', ziel, '--schreiben'])
+        if rc != 0:
+            raise BauFehler('sync-vorlage fehlgeschlagen: ' + puffer.getvalue().strip())
+
+    st_k, err_k = auslagern(ziel, schreiben=True)
+    if st_k == 'Fehler':
+        raise BauFehler(err_k)
+    st_b, err_b = bilder_auslagern(ziel, schreiben=True)
+    if st_b == 'Fehler':
+        raise BauFehler(err_b)
+
+    # Steckbrief schreiben, wenn das Ziel ein regulärer Themenordner unter Unterricht/ ist
+    um_pfad = os.path.join(HIER, 'unterrichtsmaterial.py')
+    rel_ziel = os.path.relpath(ziel, ROOT).replace(os.sep, '/')
+    if os.path.isfile(um_pfad) and rel_ziel.startswith('Unterricht/') and os.path.basename(ziel) == 'index.html':
+        import importlib.util
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location('unterrichtsmaterial', um_pfad)
+        um = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(um)
+        if um.ROOT == ROOT:
+            try:
+                sb = um.aus_pfad(os.path.dirname(ziel))
+                if not um.pruefen(sb):
+                    um.schreibe_steckbrief(os.path.dirname(ziel), 'index.html')
+            except um.UnterrichtsmaterialFehler:
+                pass
+
+    end_kb = os.path.getsize(ziel) // 1024
+    return 'zusammengesetzt', '-> %s (%d Teilquellen, Quelle %d KB)' % (os.path.relpath(ziel, ROOT), n_teile, end_kb)
+
+
 def main(argv=None):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # profil.py liegt daneben, egal wer main() aufruft
     import profil
     profil.utf8_ausgabe()
     ap = argparse.ArgumentParser(description='Quellseite zur eigenständigen Seite zusammensetzen; Kern auslagern.')
-    ap.add_argument('seiten', nargs='*', help='Seite(n) (index.html)')
+    ap.add_argument('seiten', nargs='*', help='Seite(n) (index.html) oder Bauplan (mit --zusammensetzen)')
     ap.add_argument('--nach', help='Ordner für die gebaute Seite (Standard: Temp-Ordner)')
     ap.add_argument('--auslagern', action='store_true', help='Kern auslagern (ohne --schreiben nur Probelauf)')
     ap.add_argument('--bilder', action='store_true', help='Bilder (data:-Adressen) nach bilder/ auslagern (ohne --schreiben nur Probelauf)')
-    ap.add_argument('--schreiben', action='store_true', help='mit --auslagern oder --bilder: Seite wirklich ändern')
+    ap.add_argument('--zusammensetzen', action='store_true', help='Seite aus Bauplan (bauplan.json) und Teilquellen zusammensetzen')
+    ap.add_argument('--schreiben', action='store_true', help='mit --auslagern, --bilder oder --zusammensetzen: Seite wirklich schreiben')
     a = ap.parse_args(argv)
+
+    if a.zusammensetzen:
+        if not a.seiten:
+            ap.error('mit --zusammensetzen mindestens einen Bauplan (bauplan.json oder Ordner) angeben')
+        fehler = 0
+        for p in a.seiten:
+            try:
+                status, text = zusammensetzen(p, schreiben=a.schreiben)
+                print('%-18s %s %s' % (status, os.path.relpath(os.path.abspath(p), ROOT), text))
+            except BauFehler as e:
+                fehler += 1
+                print('%-18s %s %s' % ('Fehler', p, e))
+        print()
+        print(('%d Fehler' % fehler if fehler else '%d zusammengesetzt' % len(a.seiten)) +
+              ('' if a.schreiben else ' (Probelauf, mit --schreiben übernehmen)'))
+        return 1 if fehler else 0
 
     if a.auslagern or a.bilder:
         seiten = [os.path.abspath(p) for p in a.seiten] or alle_seiten()

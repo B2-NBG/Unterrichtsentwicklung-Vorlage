@@ -21,7 +21,7 @@ Gilt für alles in `Unterricht/`, `FREIGABE-SYNC/` (Gebautes, `zustellung.md`) u
 | Unterrichtsmaterial | Ordner | Skill |
 |---|---|---|
 | E-Learning | `<Thema>/` | baue-e-learning |
-| Arbeitsblatt | `<Thema>-Arbeitsblatt/` | baue-arbeitsblatt |
+| Arbeitsblatt (analog, zum Drucken) | nicht in `Unterricht/`, sondern `NurLokal/Arbeitsblaetter/<Klasse>/<Fach>/<Abschnitt>/<Thema>/` (Seite, Lösungsblatt, zwei PDFs, nie in Git) | baue-arbeitsblatt |
 | Übungs-App | `<Thema>-Uebung/` | uebungs-app |
 | Testvorbereitung | `<Thema>-Testvorbereitung/` | baue-testvorbereitung |
 | Test | `Test-<Thema>/` mit `Fragen-<Thema>.xml`, `Test-<Thema>.mbz`, `index.html` (Anleitung), `Vorschau.html` | moodle-fragenersteller, moodle-test |
@@ -34,7 +34,7 @@ Niveaus". Kein `-Quiz`-Ordner, kein Lernpfad mit Niveaus. In der Lernplattform h
 
 ## Gebautes
 Lernpakete und Kurssicherungen (Namen, Umbenennen) entstehen nur über GitHub unter `FREIGABE-SYNC/`: `zustellung.md`. Tests bleiben in
-`Unterricht/…/Test-<Thema>/`. `NurLokal/` ist der lokale Arbeitsordner (nicht in Git).
+`Unterricht/…/Test-<Thema>/`. `NurLokal/` ist der lokale Arbeitsordner (nicht in Git), `NurLokal/Arbeitsblaetter/` die Ablage der analogen Arbeitsblätter.
 
 ## Schreibweise von Ordner- und Dateinamen
 Gilt auch für SCORM-Pakete und das PDF aus "Als PDF speichern". `unterrichtsmaterial.py` prüft Zeichen, erstes Zeichen

@@ -6,6 +6,8 @@ ist für niemanden im Kollegium sichtbar. Nur diese Datei und `.gitkeep` sind be
 ## Wofür der Ordner da ist
 - **Deine Originale:** Word- und PowerPoint-Dateien, Aufgaben-PDFs, Musterlösungen, alte HTML-Fassungen, aus denen
   die KI ein E-Learning baut. Am besten je Thema ein Unterordner, z. B. `NurLokal/Schweifen/`.
+- **Arbeitsblätter zum Drucken:** Die KI legt sie in `NurLokal/Arbeitsblaetter/` ab (Seite, Lösungsblatt und zwei
+  PDFs). Soll daraus ein E-Learning für das Team werden, sag es der KI.
 - **Entwürfe und Auszüge:** Zwischenstände, Probedrucke (z. B. `NurLokal/Druck/`), ausgeschnittene Bilder.
 - **Gesicherte Arbeit:** Muss die KI deinen Stand zurücksetzen, legt sie deine Änderungen vorher hier ab
   (`rettung-…` oder `alte-arbeit-…`). Dort findest du sie wieder.
