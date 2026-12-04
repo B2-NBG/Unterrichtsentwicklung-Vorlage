@@ -36,6 +36,12 @@ def main():
     t = 'Unterricht/ALLE10/PuG/BW3/Test-Kuendigung/Fragen.xml'
     pruefe(pz.ziel_datei(t) == ('Tests/ALLE10/PuG/BW3/Test-Kuendigung', 'Fragen.xml'), 'Test-Ordner unter Tests/ mit gleichem Pfad')
     pruefe(pz.ziel_datei(t, probe=True)[0] == 'Tests/_Pilot/ALLE10/PuG/BW3/Test-Kuendigung', 'Test als Probe unter Tests/_Pilot')
+    k = 'Unterricht/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen/KI-Tutor-Toleranzen.mbz'
+    pruefe(pz.ziel_datei(k) == ('KI-Chats/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen', 'KI-Tutor-Toleranzen.mbz'), 'KI-Chat-Ordner unter KI-Chats/ mit gleichem Pfad')
+    pruefe(pz.ziel_datei(k, probe=True)[0] == 'KI-Chats/_Pilot/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen', 'KI-Chat als Probe unter KI-Chats/_Pilot')
+    pruefe(pz.erlaubt(*pz.ziel_datei(k)), 'KI-Chat-Ordner nimmt der Flow an')
+    pruefe(pz.ziel_datei('Unterricht/MGF10/LF1-FT/BW2/KI-im-Betrieb/index.html') is None, 'E-Learning über KI ist kein KI-Chat-Ordner (wird Paket)')
+    pruefe(pz.einordnen(m, 'Unterricht/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen') == ('datei', 'Unterricht/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen'), 'KI-Chat-Ordner von Hand: als Dateien aus Git')
     pruefe(pz.ziel_datei('Unterricht/ALLE10/PuG/BW3/Duale-Ausbildung/index.html') is None, 'eine Seite wird nicht als Datei geschickt (wird Paket)')
     pruefe(pz.ziel_datei('FREIGABE-SYNC/Kurse/Kurs-X.mbz') is None, 'eine Kurssicherung kommt nie aus Git (wird gebaut)')
 
@@ -50,7 +56,7 @@ def main():
     pruefe(pz.erlaubt('Tests/A/B', 'Vorschau.html') and pz.erlaubt('Pakete/A/B', 'a_scorm.zip'), 'Tests und Pakete mit Unterordnern')
     pruefe(not pz.erlaubt('Tests/A', 'bild.png'), 'andere Endungen gesperrt')
     pruefe(not pz.erlaubt('Tests/../x', 'a.xml') and not pz.erlaubt('Tests\\A', 'a.xml'), '.. und \\ im Pfad gesperrt')
-    pruefe(not pz.erlaubt('Anderes', 'a.xml'), 'nur Pakete/, Kurse/, Tests/')
+    pruefe(not pz.erlaubt('Anderes', 'a.xml'), 'nur Pakete/, Kurse/, Tests/, KI-Chats/')
 
     print('Zurückgehalten (pruefen.py --zurueckhalten, paket-zustellen.py --ohne)')
     z = {'Unterricht/ALLE10/Eth/BW7/Thema/', 'Unterricht/ALLE10/Eth/Kurs-ALLE10-Eth.json'}

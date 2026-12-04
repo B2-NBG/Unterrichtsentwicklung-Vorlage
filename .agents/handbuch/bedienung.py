@@ -28,7 +28,7 @@ DATEI = '.agents/handbuch/Bedienung.html'
 
 # Kurzbeschreibungen für bekannte Einträge im Hauptverzeichnis (unbekannte werden automatisch mit Standardtext aufgenommen)
 BESCHREIBUNG = {
-    'Unterricht': ('Schreibrecht (Team)', 'Dein Unterrichtsmaterial: Klassen, Fächer, Blockwochen, E-Learnings, Tests und Kurspläne (inkl. bilder/ und quellen/).', 'Abteilungs- bzw. Fachbereichs-Team (Offen/: alle)'),
+    'Unterricht': ('Schreibrecht (Team)', 'Dein Unterrichtsmaterial: Klassen, Fächer, Blockwochen, E-Learnings, Tests und Kurspläne (inkl. bilder/ und quellen/).', 'Abteilungs- bzw. Fachbereichs-Team (Klasse oder Fach ohne Team: nur Werkzeug-Verantwortliche)'),
     'Notizen': ('Schreibrecht (Team)', 'Notizbücher des Kollegiums für offene Punkte, Ideen, Bitten an andere Teams und Fehler (kein Unterrichtsmaterial).', 'Team-Notizbuch: eigenes Team · Alle-NOTIZEN.md: alle (neue & eigene Einträge)'),
     'Anpassungen': ('Schreibrecht (Team)', 'Abteilungs-Baukasten: eigene Vorlagen, Fachregeln, Skill-Erweiterungen, gemeinsame Fachbausteine, Formulare und Präsentationen je Team.', 'Anpassungen/<Teamname>/: nur das eigene Team'),
     'NurLokal': ('Privat (Nur lokal)', 'Dein privater Arbeitsordner auf diesem Rechner für Original-PDFs, Word/PowerPoint, Entwürfe und Sicherungen. Wird nie hochgeladen.', 'Nur auf deinem Rechner (in Git ignoriert)'),

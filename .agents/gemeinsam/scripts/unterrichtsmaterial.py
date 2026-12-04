@@ -11,7 +11,7 @@ Kurs:     Unterricht/<Klasse>[/<Fach>]/Kurs-<Klasse>[-<Fach>][-<Zusatz>].json  -
   Fach       Kürzel aus .agents/gemeinsam/data/faecher.txt: LF1-FT, LF4-IH, Eth, PuG
   Abschnitt  BW<n> Blockwoche, LS<n> Lernsituation, M-<Name> Modul, R-<Name> Themenreihe
   Thema      sprechend und ungekürzt, Wörter mit - verbunden; die Art steht im Namen (-Arbeitsblatt, -Uebung,
-             -Unterrichtsplan, -Testvorbereitung, -Feedback, Test-<Thema>), ohne Zusatz ist es ein E-Learning
+             -Unterrichtsplan, -Testvorbereitung, -Feedback, Test-<Thema>, KI-<Typ>-<Thema>), ohne Zusatz ist es ein E-Learning
   "_" trennt nur die vier Felder und kommt in keinem Feld vor.
 
 Steckbrief in der Seite (index.html): <meta name="klasse|fach|abschnitt|thema" content="...">, der Titel ist <title>.
@@ -44,10 +44,17 @@ def _profil():
 
 
 PROFIL = _profil()
+
+
+def _aktivitaeten():
+    """aktivitaeten.py (liegt daneben): Test- und KI-Chat-Ordner."""
+    spec = importlib.util.spec_from_file_location('aktivitaeten', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'aktivitaeten.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 FAECHER = '.agents/gemeinsam/data/faecher.txt'
 FELDER = ('klasse', 'fach', 'abschnitt', 'thema')
 ORDNER = 'Unterricht'                              # Ordner für alles Unterrichtsmaterial, ganz oben im Projekt (die eine Stelle für den Namen)
-SONDERORDNER = ('Offen',)                         # in Unterricht/, keine Klassen
 ARTEN = (('-Arbeitsblatt', 'Arbeitsblatt'), ('-Uebung', 'Übungs-App'), ('-Unterrichtsplan', 'Unterrichtsplan'),
          ('-Testvorbereitung', 'Testvorbereitung'), ('-Feedback', 'Feedback'))
 # Aus dem Schulprofil (schule.txt): Klassen, Jahrgänge, Sammelname (Material mehrerer Klassen), Abschnitte
@@ -146,8 +153,9 @@ def abschnitt_arten():
 
 def art(thema):
     """Art des Unterrichtsmaterials aus dem Namen des Themenordners."""
-    if thema.startswith('Test-'):
-        return 'Test'
+    a = _aktivitaeten().art(thema)   # Test-<Thema>, KI-<Typ>-<Thema>
+    if a:
+        return a
     for ende, name in ARTEN:
         if thema.endswith(ende):
             return name
@@ -174,7 +182,7 @@ def aus_pfad(pfad):
     t = _teile(pfad)
     if not t:
         raise UnterrichtsmaterialFehler('%s liegt nicht unter Unterricht/.' % pfad)
-    if len(t) < 4 or t[0] in SONDERORDNER:
+    if len(t) < 4:
         raise UnterrichtsmaterialFehler('Unterricht/%s ist kein Themenordner. Schema: Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/' % '/'.join(t))
     sb = dict(zip(FELDER, t[:4]))
     sb['ordner'] = 'Unterricht/' + '/'.join(t[:4])
@@ -319,7 +327,7 @@ def lernpakete():
     liste = []
     for seite in glob.glob(os.path.join(glob.escape(os.path.join(ROOT, ORDNER)), '*', '*', '*', '*', 'index.html')):
         rel = os.path.relpath(os.path.dirname(seite), ROOT).replace(os.sep, '/')
-        if rel.split('/')[1] not in SONDERORDNER and stand(lesen(seite)):
+        if stand(lesen(seite)):
             liste.append(rel)
     return sorted(liste)
 
@@ -421,7 +429,7 @@ def _liste():
     out = os.path.join(ROOT, ORDNER)
     baum = {}
     for klasse in sorted(os.listdir(out)) if os.path.isdir(out) else []:
-        if klasse in SONDERORDNER or not os.path.isdir(os.path.join(out, klasse)):
+        if not os.path.isdir(os.path.join(out, klasse)):
             continue
         for fach in sorted(os.listdir(os.path.join(out, klasse))):
             p = os.path.join(out, klasse, fach)

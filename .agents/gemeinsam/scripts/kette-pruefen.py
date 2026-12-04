@@ -7,7 +7,7 @@ Aufruf im Projektordner (am Mac python3 statt python):
   Nur geänderte Dateien prüfen (vor dem Commit und auf GitHub): .agents/gemeinsam/scripts/pruefen.py (ruft pruefe_dateien auf)
 Geprüft wird (Regeln in unterrichtsmaterial.py):
   1. Ablage: Alles in Unterricht/ liegt in einem Themenordner Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/, die vier Namen
-     folgen der Namensregel, das Fach steht in faecher.txt. Ausnahmen: Kurspläne (Kurs-….json in Klasse oder Fach), Unterricht/Offen/ (Angaben offen).
+     folgen der Namensregel, das Fach steht in faecher.txt. Ausnahme: Kurspläne (Kurs-….json in Klasse oder Fach).
   2. Steckbrief: Die index.html eines E-Learnings nennt in <meta name="klasse|fach|abschnitt|thema"> ihren Ablageort.
   3. Paket: Ein Lernpaket ist jeder Themenordner, dessen index.html eine Version trägt. Die Pakete selbst liegen nicht in Git:
      GitHub baut sie nach dem Push aus der Quelle und stellt sie in den Teamordner zu. Geprüft wird darum, dass ein
@@ -41,6 +41,7 @@ def _modul(name, pfad):
 
 unterrichtsmaterial = _modul('unterrichtsmaterial', os.path.join(HERE, 'unterrichtsmaterial.py'))
 bauen = _modul('bauen', os.path.join(HERE, 'bauen.py'))
+aktivitaeten = _modul('aktivitaeten', os.path.join(HERE, 'aktivitaeten.py'))   # Test- und KI-Chat-Ordner
 ROOT = unterrichtsmaterial.ROOT
 MUELL = ('.DS_Store', 'Thumbs.db', 'desktop.ini', '.gitkeep')
 TEXT = ('.html', '.htm', '.js', '.css', '.svg', '.txt', '.json', '.xml', '.md', '.csv')
@@ -123,7 +124,7 @@ def themenordner():
     neu, falsch = set(), []
     for f in _dateien('Unterricht') if os.path.isdir(_abs('Unterricht')) else []:
         t = f.split('/')
-        if t[0] in unterrichtsmaterial.SONDERORDNER or unterrichtsmaterial.ist_kursplan('Unterricht/' + f):
+        if unterrichtsmaterial.ist_kursplan('Unterricht/' + f):
             continue
         if unterrichtsmaterial.ist_kursdatei('Unterricht/' + f):
             continue   # Kursbanner oder Kursumbau-Plan neben dem Kursplan (wie beim Prüfen der geänderten Dateien)
@@ -196,12 +197,15 @@ def pruefe_zugestellt(ordner=None):
         hinweise += h
     if ordner:
         return fehler, hinweise
-    # Test-Ordner und Handbuch liegen in Git: Im Teamordner muss der Stand des letzten Commits liegen (verglichen mit Git,
-    # nicht mit der Arbeitskopie; bei Textdateien zählt das Zeilenende nicht, ältere Kopien vom Rechner haben CRLF).
-    for p in _git('ls-files', '-z', '--', HANDBUCH, ':(glob)%s/**/Test-*/**' % unterrichtsmaterial.ORDNER):
+    # Test- und KI-Chat-Ordner und Handbuch liegen in Git: Im Teamordner muss der Stand des letzten Commits liegen (verglichen
+    # mit Git, nicht mit der Arbeitskopie; bei Textdateien zählt das Zeilenende nicht, ältere Kopien vom Rechner haben CRLF).
+    for p in _git('ls-files', '-z', '--', HANDBUCH, *aktivitaeten.git_muster(unterrichtsmaterial.ORDNER)):
         if not p.lower().endswith(ENDUNGEN_FLOW):
             continue   # nimmt der Flow nicht an (z. B. Bilder)
-        ziel = HANDBUCH if p == HANDBUCH else 'Tests/' + p.split('/', 1)[1]
+        bereich = aktivitaeten.bereich_im_pfad(p.split('/')[1:-1])
+        if p != HANDBUCH and not bereich:
+            continue
+        ziel = HANDBUCH if p == HANDBUCH else bereich + '/' + p.split('/', 1)[1]
         z = os.path.join(team, *ziel.split('/'))
         if not os.path.isfile(z):
             fehler.append('%s: noch nicht im Teamordner (%s).' % (p, ziel))
@@ -300,7 +304,7 @@ def pruefe_dateien(dateien, alt='HEAD', neu=None):
             continue
         if unterrichtsmaterial.ist_kursplan(p):
             plaene.add(p)
-        elif t[1] not in unterrichtsmaterial.SONDERORDNER:
+        else:
             if len(t) < 6 and not os.path.isfile(_abs(p)):
                 pass   # gelöschte Datei
             elif len(t) < 6 and t[-1] == '.gitkeep':
@@ -317,7 +321,7 @@ def pruefe_dateien(dateien, alt='HEAD', neu=None):
     nur_kern = set()
     for o in bauen.themen_mit_kern(dateien) + bauen.themen_mit_bauskript(dateien, alt):
         t = o.split('/')
-        if len(t) >= 5 and t[0] == unterrichtsmaterial.ORDNER and t[1] not in unterrichtsmaterial.SONDERORDNER:
+        if len(t) >= 5 and t[0] == unterrichtsmaterial.ORDNER:
             nur_kern.add('/'.join(t[:5]))
     nur_kern -= ordner
     ordner |= nur_kern

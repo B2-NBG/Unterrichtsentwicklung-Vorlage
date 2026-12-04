@@ -100,17 +100,20 @@ def ja_nein(text):
     return False
 
 
-def _ist_test_anleitung(voll):
-    ordner = os.path.dirname(voll)
-    name = os.path.basename(ordner)
-    return os.path.basename(voll) == 'index.html' and name.startswith('Test-') and os.path.isfile(os.path.join(ordner, name + '.mbz'))
+def _ist_aktivitaets_anleitung(voll):
+    """Anleitung in einem Test- oder KI-Chat-Ordner neben der .mbz (aktivitaeten.py): ohne Lösungen, ohne Hash."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('aktivitaeten', os.path.join(HERE, 'aktivitaeten.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.ist_anleitung(voll)
 
 
 def abweichende_seiten(root, soll_hash):
-    """Alle Seiten unter Unterricht/ (ohne Vorschau.html und Test-Anleitungen), deren loesung-hash fehlt oder abweicht."""
+    """Alle Seiten unter Unterricht/ (ohne Vorschau.html und Anleitungen in Test- und KI-Chat-Ordnern), deren loesung-hash fehlt oder abweicht."""
     seiten = []
     for p in sorted(glob.glob(os.path.join(root, 'Unterricht', '**', '*.html'), recursive=True)):
-        if os.path.basename(p) == 'Vorschau.html' or _ist_test_anleitung(p):
+        if os.path.basename(p) == 'Vorschau.html' or _ist_aktivitaets_anleitung(p):
             continue
         with open(p, encoding='utf-8') as f:
             t = f.read()

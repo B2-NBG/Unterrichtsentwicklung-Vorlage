@@ -181,7 +181,7 @@ def lernpakete():   # aus den Themenordnern in Unterricht/ mit Version: Seiten i
     pakete = []
     for p in sorted(set(liste.splitlines())):
         t = p.split('/')
-        if len(t) != 6 or t[5] != 'index.html' or t[1] in unterrichtsmaterial.SONDERORDNER:
+        if len(t) != 6 or t[5] != 'index.html':
             continue
         try:
             seite = unterrichtsmaterial.lesen(os.path.join(ROOT, p))

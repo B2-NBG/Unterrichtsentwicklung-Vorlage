@@ -28,7 +28,7 @@ Geprüft wird:
   5.-7. Werkzeug-, Abteilungs- und Notizschutz: schutz.py (geschuetzt, rechte, von_hand). Was erlaubt ist, steht in
      .agents/gemeinsam/regeln/schutz.md und schutz-admin.md.
   7b. Größe (dateigroessen): neue oder geänderte Datei über 5 MB (in <Thema>/quellen/ und Anpassungen/ über 1 MB), Office-Dateien,
-     .stl und Archive dort, .h5p, .zip und .mbz außerhalb von Test-Ordnern und der Test-Vorlage (Skill moodle-test) sind Fehler.
+     .stl und Archive dort, .h5p, .zip und .mbz außerhalb von Test- und KI-Chat-Ordnern und der Vorlagen (Skills moodle-test, moodle-ki-chat) sind Fehler.
   8. Selbsttest des Werkzeugs (selbsttest), nur wenn sich AGENTS.md, CLAUDE.md oder etwas in .agents/, .claude/ oder .gemini/ geändert hat: Kopf jedes
      Skills und Helfers (name, description), Verweise auf Dateien in .agents/ und auf Regeldateien, Vorlagen
      unverändert (VORLAGEN_HASH; gewollte Änderung bestätigt --vorlage-bestaetigen).
@@ -85,6 +85,7 @@ def _modul(name, pfad):
 # Schutz (schutz.py): Alle Namen bleiben auch hier erreichbar (pruefen.geschuetzt, pruefen.Regeln, pruefen.git …),
 # für main() und für Skripte und Tests, die pruefen.py laden.
 schutz = _modul('schutz', os.path.join(HERE, 'schutz.py'))
+aktivitaeten = _modul('aktivitaeten', os.path.join(HERE, 'aktivitaeten.py'))   # Test- und KI-Chat-Ordner
 globals().update({k: v for k, v in vars(schutz).items() if not k.startswith('__') and k not in globals()
                   and not isinstance(v, type(sys))})
 git, geaenderte_dateien, geschuetzt = schutz.git, schutz.geaenderte_dateien, schutz.geschuetzt   # die hier gebrauchten
@@ -424,10 +425,9 @@ def abschluss_zurueckgehalten(datei, aktueller_push=None):
     return 0
 
 
-def _ist_test_anleitung(rel):
-    t = rel.split('/')
-    return (t[-1] == 'index.html' and len(t) >= 2 and t[-2].startswith('Test-')
-            and os.path.isfile(os.path.join(ROOT, *t[:-1], t[-2] + '.mbz')))
+def _ist_aktivitaets_anleitung(rel):
+    """Anleitung in einem Test- oder KI-Chat-Ordner neben der .mbz (aktivitaeten.py)."""
+    return aktivitaeten.ist_anleitung(os.path.join(ROOT, *rel.split('/')))
 
 
 def textregeln(dateien):
@@ -467,7 +467,7 @@ def textregeln(dateien):
             if p in dateien and RX_KLARTEXT.search(ohne):
                 fehler.append('%s: sieht nach einem Passwort im Klartext aus (nur der Hash aus solution-password.txt gehört in eine Seite).' % p)
             if (soll_hash and not ungueltig and p.startswith('Unterricht/')
-                    and not p.endswith('/Vorschau.html') and not _ist_test_anleitung(p)):
+                    and not p.endswith('/Vorschau.html') and not _ist_aktivitaets_anleitung(p)):
                 hat_loesung = bool(re.search(r'class="[^"]*\b(?:sol|answers)\b', ohne))
                 if p.endswith('/index.html') or gefunden or hat_loesung:
                     if not gefunden or gefunden == ['']:
@@ -483,7 +483,8 @@ GROESSE_MAX = 5 * 1024 * 1024   # größer gehört nicht in Git
 BAUSTEIN_MAX = 1 * 1024 * 1024   # quellen/ und Anpassungen/ sind Baukästen, keine Archive (ablage.md)
 ORIGINAL_ENDUNGEN = ('.doc', '.docx', '.docm', '.ppt', '.pptx', '.pptm', '.odt', '.odp', '.ods', '.xls', '.xlsx', '.xlsm',
                        '.stl', '.7z', '.rar', '.tar', '.gz', '.tgz')
-MBZ_ERLAUBT = re.compile(r'^(\.agents/skills/moodle-test/templates/|Unterricht/.+/Test-[^/]+/)[^/]+\.mbz$')
+MBZ_ERLAUBT = re.compile(r'^(\.agents/skills/(?:moodle-test|moodle-ki-chat)/templates/'
+                         r'|Unterricht/.+/(?:Test|KI-(?:Tutor|Pruefungstrainer|Feedback|Rollenspiel))-[^/]+/)[^/]+\.mbz$')   # aktivitaeten.ARTEN
 
 
 def unterrichtsmaterial_quelle(p):
@@ -495,7 +496,7 @@ def unterrichtsmaterial_quelle(p):
 def dateigroessen(dateien):
     """Repo klein halten: Eine neue oder geänderte Datei über 5 MB ist ein Fehler, in <Thema>/quellen/ und Anpassungen/ schon
     über 1 MB, dazu Office-Dateien, 3D-Modelle und Archive dort (Originale werden nicht aufgehoben); .h5p und .zip gehören nie in Git,
-    .mbz nur als Test-Aktivität (Test-Ordner) oder als Vorlage des Skills moodle-test."""
+    .mbz nur als Aktivität im Test- oder KI-Chat-Ordner oder als Vorlage der Skills moodle-test und moodle-ki-chat."""
     fehler = []
     for p in sorted(dateien):
         voll = os.path.join(ROOT, p)
@@ -507,7 +508,7 @@ def dateigroessen(dateien):
         custom = p.lower().startswith('anpassungen/')
         if endung in ('.h5p', '.zip') or (endung == '.mbz' and not MBZ_ERLAUBT.match(p)):
             fehler.append('%s: %s-Dateien gehören nicht in Git (nur die Quelle, Lernpakete und Kurse baut GitHub; '
-                          'Test-Sicherungen nur im Test-Ordner).' % (p, endung))
+                          'Sicherungen von Tests und KI-Chats nur in ihrem Ordner).' % (p, endung))
         elif (quelle or custom) and endung in ORIGINAL_ENDUNGEN:
             fehler.append('%s: %s-Originale werden in %s nicht aufgehoben (ablage.md): beim Bauen nur in NurLokal/.'
                           % (p, endung, 'Anpassungen/' if custom else 'quellen/'))

@@ -7,9 +7,9 @@ Rulesets: `einrichtung-admin.md` (nur auf Nachfrage).
 Zustellweg laut Schulprofil: **<!-- AUTO:zustellung -->download<!-- /AUTO:zustellung -->** (bei `download` entfallen dieser Abschnitt und
 "Linkseite", die Pakete kommen als Download des Laufs, `zustellung.md`).
 In den Teamordner <!-- AUTO:teamordner -->(im Schulprofil keiner, Zustellung "download")<!-- /AUTO:teamordner --> (OneDrive/SharePoint) stellt nur GitHub zu, nach jedem Push:
-Lernpakete (`Pakete/<Klasse>/<Fach>/`), Kurse (`Kurse/<Klasse>[/<Fach>]/`), Tests (`Tests/…`) und das Handbuch. Dafür braucht ein
+Lernpakete (`Pakete/<Klasse>/<Fach>/`), Kurse (`Kurse/<Klasse>[/<Fach>]/`), Tests (`Tests/…`), KI-Chats (`KI-Chats/…`) und das Handbuch. Dafür braucht ein
 Rechner den Teamordner nicht. Am Rechner wird er nur gelesen: Download-Links für den Kursbau (`linkseite.py`), die
-Prüfung `kette-pruefen.py --zugestellt` und das Hochladen von Kursen und Tests in die Lernplattform.
+Prüfung `kette-pruefen.py --zugestellt` und das Hochladen von Kursen, Tests und KI-Chats in die Lernplattform.
 
 **Prüfen und einrichten:** `python .agents/gemeinsam/scripts/linkseite.py --teamordner` (am Mac `python3`) zeigt, wo
 der Teamordner liegt, oder gibt die Anleitung aus (Link zum Ordner im Web, "…" → "Synchronisieren", am Mac

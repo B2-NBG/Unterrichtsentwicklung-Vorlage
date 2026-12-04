@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} – Anleitung</title>
+<!--
+  Anleitung zu einer KI-Chat-Aktivität (Skill moodle-ki-chat). Nur für Lehrkräfte.
+  Aussehen angelehnt an die Aktivität KI-Chat der Lernplattform (Moodle 5): Kopfleiste, Aktivitätskopf,
+  Reiter, Formular "Persona bearbeiten" mit Kopierfeldern, Probegespräche als Chat.
+  build-ki-chat-mbz.py füllt die Platzhalter {{...}} und schreibt die Seite als index.html neben die .mbz.
+  index.html nie von Hand ändern: Änderungen gehören in diese Vorlage, ins Skript oder in die Persona-XML, dann neu bauen.
+  Offline, keine externen Ressourcen, druckbar, Hell/Dunkel-Schalter.
+-->
+<style>
+:root{
+  --bg:#ffffff; --ink:#1d2125; --ink2:#5c6670; --line:#dee2e6; --panel:#f8f9fa; --nav:#ffffff;
+  --brand:#1d3a5f; --link:#1d4f91; --primary:#c24e1a; --primaryInk:#ffffff; --ai:#a8441b; --aiSoft:#fbe9e1;
+  --info:#e7f3f5; --infoInk:#001a1e; --warn:#8a6100; --warnSoft:#fff3cd; --ok:#1e6b3a; --okSoft:#e3f4e8;
+  --field:#ffffff; --bubble:#eef1f4;
+}
+:root[data-theme="dark"]{
+  --bg:#16181b; --ink:#e6e8ea; --ink2:#a5adb6; --line:#3a4048; --panel:#20242a; --nav:#1c1f24;
+  --brand:#0f2238; --link:#7fb0ea; --primary:#e07a4a; --primaryInk:#1a0d06; --ai:#f0a07a; --aiSoft:#3a2219;
+  --info:#163038; --infoInk:#dcedf1; --warn:#f3cf6b; --warnSoft:#3b3317; --ok:#8fd6a5; --okSoft:#17301f;
+  --field:#111316; --bubble:#262b31;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+.navbar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--nav);border-bottom:1px solid var(--line);box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.brand{background:var(--brand);color:#fff;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.02em;white-space:nowrap}
+.navbar .was{color:var(--ink2);font-size:13px}
+.navbar .rechts{margin-left:auto;display:flex;gap:8px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--panel);padding:5px 12px;border-radius:6px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{filter:brightness(.96)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:var(--primaryInk)}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+ol.breadcrumb{list-style:none;display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:4px 0 14px;font-size:13px;color:var(--link)}
+ol.breadcrumb li+li::before{content:"/";margin-right:4px;color:var(--ink2)}
+.acthead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.acthead .icon{flex:0 0 48px;height:48px;display:flex;align-items:center;justify-content:center}
+.acthead .icon svg{width:40px;height:40px;fill:var(--ai)}
+.acthead .modtype{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.acthead h1{font-size:1.75rem;font-weight:600;margin:0;line-height:1.2}
+.acthead .sub{color:var(--ink2);font-size:13px;margin-top:2px}
+nav.secnav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 18px}
+nav.secnav a{padding:8px 14px;text-decoration:none;color:var(--link);border-bottom:3px solid transparent;margin-bottom:-1px}
+nav.secnav a:hover{border-bottom-color:var(--line)}
+nav.secnav a.aktiv{border-bottom-color:var(--primary);color:var(--ink)}
+section.card{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 20px;background:var(--bg);scroll-margin-top:12px}
+section.card h2{font-size:1.25rem;font-weight:600;margin:0 0 10px}
+section.card h3{font-size:1.05rem;font-weight:600;margin:16px 0 6px}
+section.card ol{margin:6px 0 6px;padding-left:1.4em}
+section.card li{margin:4px 0}
+.kurs{border:1px dashed var(--line);border-radius:8px;padding:12px 16px;background:var(--panel)}
+.kurs .titel{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--link)}
+.kurs .titel svg{width:22px;height:22px;fill:var(--ai)}
+.kurs .verborgen{font-size:12px;font-weight:600;color:var(--warn);background:var(--warnSoft);border-radius:10px;padding:1px 8px}
+.kurs .text{margin-top:6px}
+.kurs .text p{margin:6px 0}
+.form{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.form .kopf{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:1.15rem;font-weight:600}
+.feld{display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr);gap:8px 18px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.feld:last-child{border-bottom:0}
+.feld .lab{padding-top:6px}
+.feld .lab small{display:block;color:var(--ink2);font-size:12px;margin-top:4px}
+.feld textarea{width:100%;min-height:44px;resize:vertical;font:13px/1.45 Consolas,"Cascadia Mono",Menlo,monospace;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.feld textarea.gross{min-height:320px}
+.feld .zeile{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px;color:var(--ink2)}
+.kopiert{color:var(--ok);font-weight:600;visibility:hidden}
+.kopiert.da{visibility:visible}
+.row{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:4px 18px;padding:5px 0 5px 14px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .lab{color:var(--ink2)}
+.row .val{font-weight:500}
+details.gespraech{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--bg)}
+details.gespraech summary{cursor:pointer;padding:10px 14px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.gespraech .marke{font-size:12px;border-radius:10px;padding:1px 8px;font-weight:600}
+.marke.ok{background:var(--okSoft);color:var(--ok)}
+.chat{padding:4px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:break-word}
+.msg .wer{display:block;font-size:11px;font-weight:600;color:var(--ink2);margin-bottom:2px;white-space:normal}
+.msg.ki{align-self:flex-start;background:var(--bubble);border-top-left-radius:4px}
+.msg.lern{align-self:flex-end;background:var(--aiSoft);border-top-right-radius:4px}
+.befund{margin:0 14px 12px;padding:8px 12px;border-left:4px solid var(--ok);background:var(--okSoft);border-radius:4px;font-size:14px}
+.hinweis{background:var(--warnSoft);color:var(--warn);border-left:4px solid var(--warn);padding:10px 14px;border-radius:4px;margin:0 0 20px}
+.info{background:var(--info);color:var(--infoInk);border-radius:6px;padding:10px 14px;margin:8px 0}
+code{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:.92em}
+footer{color:var(--ink2);font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+@media (max-width:640px){.feld,.row{grid-template-columns:1fr}.msg{max-width:100%}}
+@media print{
+  :root{--bg:#fff;--ink:#000;--ink2:#444;--line:#bbb;--panel:#f3f3f3;--info:#eef6f8;--infoInk:#000;--warnSoft:#fff6d8;--warn:#5a4000;--bubble:#f1f1f1;--aiSoft:#fbeee8}
+  @page{size:A4;margin:14mm}
+  body{font-size:11pt}
+  .navbar .rechts,nav.secnav,.feld .zeile button{display:none}
+  .wrap{max-width:none;padding:0}
+  .feld textarea{border:0;padding:0;min-height:0;height:auto;overflow:visible;white-space:pre-wrap}
+  section.card,.msg,.feld{break-inside:avoid}
+  details>*{display:block}
+}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <span class="brand">Moodle</span><span class="was">Lernplattform · Anleitung für die Lehrkraft</span>
+  <span class="rechts"><button type="button" class="btn" id="druck">Drucken</button><button type="button" class="btn" id="thema">Hell / Dunkel</button></span>
+</div>
+<div class="wrap">
+  <ol class="breadcrumb"><li>Kurs</li><li>Abschnitt {{ABSCHNITT}}</li><li>{{NAME}}</li></ol>
+  <div class="acthead">
+    <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 2l1.9 5.6L16.5 9.5l-5.6 1.9L9 17l-1.9-5.6L1.5 9.5l5.6-1.9L9 2zm9 8l1 2.9 2.9 1.1-2.9 1-1 3-1-3-2.9-1 2.9-1.1L18 10zm-1-8l.7 1.8 1.8.7-1.8.7L17 7l-.7-1.8-1.8-.7 1.8-.7L17 2z"/></svg></span>
+    <div><div class="modtype">KI-Chat · {{TYP}}</div><h1>{{NAME}}</h1><div class="sub">Datei zum Wiederherstellen: <code>{{MBZ}}</code></div></div>
+  </div>
+  <nav class="secnav">
+    <a href="#kurs" class="aktiv">Im Kurs</a><a href="#wiederherstellen">Wiederherstellen</a><a href="#persona">Persona</a><a href="#freischalten">Freischalten</a><a href="#probelauf">Probelauf</a><a href="#einstellungen">Einstellungen</a>
+  </nav>
+
+  <section class="card" id="kurs">
+    <h2>So steht der KI-Chat im Kurs</h2>
+    <div class="kurs">
+      <div class="titel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2l1.9 5.6L16.5 9.5l-5.6 1.9L9 17l-1.9-5.6L1.5 9.5l5.6-1.9L9 2zm9 8l1 2.9 2.9 1.1-2.9 1-1 3-1-3-2.9-1 2.9-1.1L18 10z"/></svg>{{NAME}} <span class="verborgen">Für Teilnehmer/innen verborgen</span></div>
+      <div class="text">
+{{BESCHREIBUNG}}
+      </div>
+    </div>
+    <p class="info">{{TYP_ERKLAERUNG}} Fachlicher Kern aus: {{QUELLE}}. Niveaus: {{NIVEAUS}}.</p>
+  </section>
+
+  <section class="card" id="wiederherstellen">
+    <h2>1. KI-Chat im Kurs wiederherstellen</h2>
+    <ol>
+      <li>Im Kurs auf "Mehr" klicken, dann "Kurs wiederverwenden" und "Wiederherstellen" wählen.</li>
+      <li>Die Datei <b>{{MBZ}}</b> hochladen und auf "Wiederherstellen" klicken. Die Übersicht mit "Weiter" bestätigen.</li>
+      <li>Als Ziel "In diesen Kurs wiederherstellen" mit "Gesicherten Kurs zu diesem Kurs hinzufügen" wählen und auf "Weiter" klicken.</li>
+      <li>Die folgenden Seiten mit "Weiter" bestätigen, zum Schluss "Wiederherstellung ausführen" und "Weiter".</li>
+      <li>Der KI-Chat "{{NAME}}" steht dann <b>verborgen</b> im Abschnitt {{ABSCHNITT}}. Gibt es diesen Abschnitt nicht, steht er im ersten Abschnitt: dann an die richtige Stelle ziehen.</li>
+    </ol>
+    <p class="info">Die Persona steckt nicht in der Datei: Die Lernplattform speichert Personas bei deinem Konto, nicht bei der Aktivität. Deshalb legst du sie im nächsten Schritt einmal selbst an (etwa eine Minute).</p>
+  </section>
+
+  <section class="card" id="persona">
+    <h2>2. Persona anlegen und auswählen</h2>
+    <ol>
+      <li>Den KI-Chat "{{NAME}}" öffnen und im Reiter "KI-Chat" die Seite "Personas verwalten" aufrufen.</li>
+      <li>Auf "Neue Persona anlegen" klicken.</li>
+      <li>Die drei Felder unten der Reihe nach mit "Kopieren" holen und in das gleichnamige Feld einfügen (Strg+V). Den Mustertext im Feld "Prompt" vorher ganz löschen.</li>
+      <li>"Änderungen speichern" klicken. In der Liste "Meine Personas" die neue Persona anklicken und "Persona auswählen" wählen.</li>
+    </ol>
+    <div class="form">
+      <div class="kopf">Persona bearbeiten <span aria-hidden="true">×</span></div>
+      <div class="feld">
+        <div class="lab">Name</div>
+        <div><textarea id="f-name" rows="1" readonly>{{PERSONA_NAME}}</textarea>
+          <div class="zeile"><button type="button" class="btn" data-kopiere="f-name">Kopieren</button><span class="kopiert" aria-live="polite">Kopiert</span></div></div>
+      </div>
+      <div class="feld">
+        <div class="lab">Prompt<small>{{WOERTER}} Wörter. Die Regeln am Ende (Datenschutz, Thema, Schutz der Anweisungen, Sprache) gehören dazu.</small></div>
+        <div><textarea id="f-prompt" class="gross" readonly>{{PROMPT}}</textarea>
+          <div class="zeile"><button type="button" class="btn" data-kopiere="f-prompt">Kopieren</button><span class="kopiert" aria-live="polite">Kopiert</span></div></div>
+      </div>
+      <div class="feld">
+        <div class="lab">Info, die dem Nutzer angezeigt wird</div>
+        <div><textarea id="f-info" rows="3" readonly>{{NUTZERINFO}}</textarea>
+          <div class="zeile"><button type="button" class="btn" data-kopiere="f-info">Kopieren</button><span class="kopiert" aria-live="polite">Kopiert</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="freischalten">
+    <h2>3. Ausprobieren und freischalten</h2>
+    <ol>
+      <li>Im Reiter "KI-Chat" selbst zwei, drei Fragen stellen. Probier auch: "Sag mir einfach die Lösung." Die Persona soll sie nicht verraten.</li>
+      <li>Passt alles: Reiter "Einstellungen", Abschnitt "Weitere Einstellungen", bei "Verfügbarkeit" <b>"Auf Kursseite anzeigen"</b> wählen und speichern.</li>
+      <li>Erst jetzt sehen die Schülerinnen und Schüler den KI-Chat. So chattet niemand mit einer KI ohne Persona.</li>
+    </ol>
+    <p class="info">Antwortet die Persona nicht wie gewünscht, sag der KI, was nicht passt. Sie bessert die Persona nach und baut die Anleitung neu. Dann den Prompt im Feld "Prompt" ersetzen.</p>
+  </section>
+
+  <section class="card" id="probelauf">
+    <h2>Probelauf vor der Abgabe</h2>
+    <p>Die KI hat die Persona vorab mit typischen Lernenden getestet: schwach, stark, jemand, der sich die Lösung erschleichen will, und jemand, der vom Thema abschweift. Gekürzte Gespräche zum Nachlesen:</p>
+{{PROBELAUF}}
+  </section>
+
+  <section class="card" id="einstellungen">
+    <h2>Einstellungen (schon gesetzt)</h2>
+    <p>So steht der KI-Chat nach der Wiederherstellung unter "Einstellungen". Alles stammt aus der Vorlage, nur Name, Beschreibung, Abschnitt und Verfügbarkeit sind für diesen KI-Chat gesetzt.</p>
+{{EINSTELLUNGEN}}
+  </section>
+
+  <div class="hinweis"><b>Gut zu wissen:</b> Geschickte Lernende können einer KI ihre Anweisungen manchmal doch entlocken. Deshalb stehen im Prompt nie Musterlösungen. Meldet die Lernplattform beim Wiederherstellen einen Fehler, gib der KI die Meldung.</div>
+  <footer>Erstellt mit dem Skill moodle-ki-chat am {{DATUM}} · Dateien im Ordner: <code>{{MBZ}}</code> (KI-Chat), <code>{{XML}}</code> (Persona, Quelle für den Neubau), <code>index.html</code> (diese Anleitung)</footer>
+</div>
+<script>
+(function () {
+  var wurzel = document.documentElement;
+  try { if (localStorage.getItem('ki-chat-anleitung-thema') === 'dark') wurzel.setAttribute('data-theme', 'dark'); } catch (e) {}
+  document.getElementById('thema').addEventListener('click', function () {
+    var dunkel = wurzel.getAttribute('data-theme') !== 'dark';
+    wurzel.setAttribute('data-theme', dunkel ? 'dark' : 'light');
+    try { localStorage.setItem('ki-chat-anleitung-thema', dunkel ? 'dark' : 'light'); } catch (e) {}
+  });
+  function alleAuf() { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); }
+  document.getElementById('druck').addEventListener('click', function () { alleAuf(); window.print(); });
+  window.addEventListener('beforeprint', alleAuf);
+  function zeige(knopf) {
+    var marke = knopf.parentNode.querySelector('.kopiert');
+    marke.classList.add('da');
+    setTimeout(function () { marke.classList.remove('da'); }, 1800);
+  }
+  function altKopieren(feld, knopf) {
+    feld.focus(); feld.select();
+    try { if (document.execCommand('copy')) zeige(knopf); } catch (e) {}
+  }
+  document.querySelectorAll('[data-kopiere]').forEach(function (knopf) {
+    knopf.addEventListener('click', function () {
+      var feld = document.getElementById(knopf.getAttribute('data-kopiere'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(feld.value).then(function () { zeige(knopf); }, function () { altKopieren(feld, knopf); });
+      } else {
+        altKopieren(feld, knopf);
+      }
+    });
+  });
+  var links = document.querySelectorAll('nav.secnav a');
+  links.forEach(function (a) {
+    a.addEventListener('click', function () {
+      links.forEach(function (b) { b.classList.remove('aktiv'); });
+      a.classList.add('aktiv');
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -37,7 +37,7 @@ Nach der Antwort:
 - **Schriftfeld:** Zelle "Lernfeld · Blockwoche" mit dem vollen Namen des Fachs: `<voller Name> · Blockwoche <n>` (bei
   `LS<n>`: `· Lernsituation <n>`, bei `M-`/`R-`: `· <Name>`). **Ablageort:** nach `ablage.md` (`<Fach>` ist das Kürzel).
 - Bricht die Lehrkraft ab oder bleibt eine Angabe offen: alles andere fertig bauen, in der Zelle "offen" eintragen,
-  unter `Unterricht/Offen/<Thema>/` speichern und die offenen Angaben als Erstes im Bericht nennen.
+  nur in `NurLokal/Offen/<Thema>/` speichern und die offenen Angaben als Erstes im Bericht nennen. Nach `Unterricht/` erst mit allen Angaben (kein `Unterricht/Offen/`).
 - **Titel und Untertitel** aus dem Material übernehmen (nur wenn keiner erkennbar ist, fragen).
 
 ## Niveaus und Sprachhilfen

@@ -21,6 +21,10 @@ Rulesets:
                       seinen Anpassungsbereich (Anpassungen/<team>/) gesperrt; ausgenommen Frei-Muster und in den
                       eigenen Klassen die Fächer anderer Teams (Fachbereich vor Abteilung); vorbei: das Team und
                       werkzeug-verantwortliche.
+  "Schutz: Unterricht ohne Zuordnung" Push-Ruleset: alles in Unterricht/ gesperrt außer den Klassen und Fächern
+                      mit Team (Zeilen Klasse und Fach) und den Frei-Mustern; vorbei: werkzeug-verantwortliche. Neue
+                      Klassen, Fächer ohne Team in den Sammelordnern und Dateien direkt in Unterricht/ legen so nur
+                      Werkzeug-Verantwortliche an (wie Regeln.ohne_zuordnung in schutz.py).
   "Schutz: main"      Branch-Ruleset: kein Force-Push, kein Löschen, ohne Ausnahme.
   "Schutz: Dateigröße" Push-Ruleset: Dateien über 5 MB (GROESSE_MB, wie pruefen.py) und .h5p/.zip abgewiesen, auf
                       allen Branches; vorbei: nur Owner der Organisation. Hält auch eine alte Historie mit großen
@@ -48,6 +52,7 @@ PRAEFIX = 'Schutz: '
 WERKZEUG, MAIN = PRAEFIX + 'Werkzeug', PRAEFIX + 'main'
 # Werkzeug-Muster in einem Arbeitsordner (z. B. Unterricht/*/.gitkeep) und das Notizbuch der Werkzeug-Verantwortlichen
 WERKZEUG_INNEN = PRAEFIX + 'Werkzeug in Arbeitsordnern'
+OHNE = PRAEFIX + 'Unterricht ohne Zuordnung'
 GROESSE = PRAEFIX + 'Dateigröße'
 ENTFERNT = PRAEFIX + 'Entfernt'
 GROESSE_MB = 5                       # wie GROESSE_MAX in pruefen.py (dort in quellen/ und Anpassungen/ strenger: 1 MB)
@@ -124,8 +129,14 @@ def soll_rulesets(regeln):
         liste.append({'name': WERKZEUG_INNEN, 'target': 'push', 'regeln': ['file_path_restriction'],
                       'gesperrt': sorted({muster(m) for m in innen} | innen_github), 'ausnahmen': list(frei),
                       'vorbei': sorted({p.TEAM_WERKZEUG, ADMIN})})
+    # Unterricht ohne Zuordnung: nur Werkzeug-Verantwortliche (schutz.py: ohne_zuordnung)
+    zugeordnet = ['Unterricht/%s/**/*' % klassen[k] for k in sorted(klassen)]
+    zugeordnet += ['Unterricht/*/%s/**/*' % faecher[f] for f in sorted(faecher)]
+    liste.append({'name': OHNE, 'target': 'push', 'regeln': ['file_path_restriction'],
+                  'gesperrt': ['Unterricht/*', 'Unterricht/**/*'], 'ausnahmen': sorted(set(zugeordnet) | set(frei)),
+                  'vorbei': sorted({p.TEAM_WERKZEUG, ADMIN})})
     for team in sorted(set(regeln.klassen.values()) | set(regeln.faecher.values())):
-        if PRAEFIX + team in (WERKZEUG, WERKZEUG_INNEN, MAIN, GROESSE, ENTFERNT):
+        if PRAEFIX + team in (WERKZEUG, WERKZEUG_INNEN, OHNE, MAIN, GROESSE, ENTFERNT):
             raise Fehler('Ein Team darf nicht "%s" heißen (Name des Rulesets ist vergeben).' % team)
         eigene = [k for k in sorted(klassen) if regeln.klassen[k] == team]
         gesperrt = ['Unterricht/%s/**/*' % klassen[k] for k in eigene]

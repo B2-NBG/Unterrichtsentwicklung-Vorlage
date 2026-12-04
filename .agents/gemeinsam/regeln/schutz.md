@@ -40,8 +40,11 @@ Verbindlich ist die Prüfung auf GitHub.
   werden, geht der Wunsch an die Werkzeug-Verantwortlichen.
 - **Abteilungsschutz:** Unterricht ändern nur Mitglieder des zuständigen Teams oder Werkzeug-Verantwortliche. Für
   `Unterricht/<Klasse>/<Fach>/…` gewinnt der Fachbereich, wenn das Fach einen hat, sonst gilt die Abteilung der Klasse
-  (Lernfelder gehören der Abteilung). Ohne Zuordnung ist ein Ordner für alle frei, GitHub gibt einen Hinweis. Frei sind
-  auch `Unterricht/Offen/` und jede `Vorschau.html` (schreibt GitHub). `Unterricht/**/bilder/` gehört zum Themenordner.
+  (Lernfelder gehören der Abteilung). **Ohne Zuordnung** (Klasse und Fach stehen nicht in `schutz.txt`, oder eine Datei
+  liegt direkt in `Unterricht/`) ändern nur Werkzeug-Verantwortliche: GitHub weist den Push ab (Ruleset „Schutz: Unterricht
+  ohne Zuordnung“), `pruefen.py` meldet einen Fehler. Eine neue Klasse oder ein neues Fach ohne Team tragen also erst
+  Werkzeug-Verantwortliche ein. Frei ist nur jede `Vorschau.html` (schreibt GitHub, Änderungen von Hand gehören dem Team).
+  `Unterricht/**/bilder/` gehört zum Themenordner.
 - **Abteilungs-Baukasten der Teams:** `Anpassungen/<Teamname>/` (`vorlagen/` mit `kern/`, `regeln/`, `skills/`) ändern nur
   Mitglieder dieses Teams und Werkzeug-Verantwortliche, geprüft wie der Unterricht eines Teams. Dateien direkt in
   `Anpassungen/` sind Werkzeug. Geänderte Vorlagen, Regeln und Skills prüft `pruefen.py` (`vorlage-pruefen.py`, `custom_pruefen`).

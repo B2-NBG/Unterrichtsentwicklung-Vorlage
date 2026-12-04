@@ -84,19 +84,19 @@ def main():
         arb = os.path.join(tmp, 'arbeit')
 
         # Erkennung: nur index.html im Ordner Test-<…> neben Test-<…>.mbz
-        pruefe(sp.ist_test_anleitung(seite), 'Anleitung neben der .mbz wird erkannt')
+        pruefe(sp.ist_aktivitaets_anleitung(seite), 'Anleitung neben der .mbz wird erkannt')
         ohne_mbz = anlegen(tmp, 'Test-Ohne-mbz', mbz=False, text=text)
-        pruefe(not sp.ist_test_anleitung(ohne_mbz), 'ohne .mbz keine Test-Anleitung')
+        pruefe(not sp.ist_aktivitaets_anleitung(ohne_mbz), 'ohne .mbz keine Test-Anleitung')
         anders = anlegen(tmp, 'Anleitung', text=text)
-        pruefe(not sp.ist_test_anleitung(anders), 'Ordner ohne "Test-" ist keine Test-Anleitung')
+        pruefe(not sp.ist_aktivitaets_anleitung(anders), 'Ordner ohne "Test-" ist keine Test-Anleitung')
         andere_datei = os.path.join(o, 'andere.html')
         shutil.copy(seite, andere_datei)
-        pruefe(not sp.ist_test_anleitung(andere_datei), 'andere Datei im Test-Ordner ist keine Test-Anleitung')
+        pruefe(not sp.ist_aktivitaets_anleitung(andere_datei), 'andere Datei im Test-Ordner ist keine Test-Anleitung')
 
         # Die gebaute Anleitung besteht, ohne Leerdruck und PDF-Export
         rc, aus = lauf(seite, arb, browser)
         pruefe(rc == 0 and 'BESTANDEN' in aus, 'gebaute Anleitung besteht')
-        pruefe('Anleitung zu einem Test' in aus and 'PDF speichern' not in aus and 'printBlank' not in aus,
+        pruefe('Anleitung zu einer Aktivität (Test)' in aus and 'PDF speichern' not in aus and 'printBlank' not in aus,
                'Hinweis auf die Anleitung, kein PDF-Export und kein Leerdruck')
         if rc != 0:
             print(aus)
@@ -156,6 +156,15 @@ def main():
         pruefe(not meldungen('<script>var i = "<img src=x>";</script>')[0], 'Bild in einem Script zählt nicht')
         pruefe(meldungen('<h2>A</h2><h4>B</h4>')[1], 'Sprung von h2 auf h4 ist ein Hinweis')
         pruefe(not meldungen('<h2>A</h2><h3>B</h3><h2>C</h2>')[1], 'Folge h2, h3, h2 ohne Hinweis')
+
+        # Markdown ist nur im Kopierfeld (<textarea>) einer Aktivitäts-Anleitung erlaubt, z. B. im Prompt eines KI-Chats
+        def markdown(pfad, zusatz):
+            f, _ = sp.statisch(pfad, text.replace('</footer>', zusatz + '</footer>', 1))
+            return [t for t in f if 'Markdown' in t]
+        feld = '<textarea readonly>## Ziel\n**fett**</textarea>'
+        pruefe(not markdown(seite, feld), 'Markdown im Kopierfeld einer Anleitung ist erlaubt')
+        pruefe(markdown(seite, '<p>**fett**</p>'), 'Markdown außerhalb des Kopierfelds bleibt ein Fehler')
+        pruefe(markdown(andere_datei, feld), 'Kopierfeld auf einer anderen Seite: Markdown bleibt ein Fehler')
 
         # loesung-hash gegen solution-password.txt (für alle Seiten außer Test-Anleitungen und Vorschau.html)
         alt_root = sp.ROOT

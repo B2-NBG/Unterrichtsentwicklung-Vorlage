@@ -213,11 +213,10 @@ def main():
         p_test = schreibe(os.path.join(tmp, 'Unterricht', 'ALLE10', 'PuG', 'BW1', 'Test-Vertrag', 'index.html'), SEITE_ALLGEMEIN)
         schreibe(os.path.join(tmp, 'Unterricht', 'ALLE10', 'PuG', 'BW1', 'Test-Vertrag', 'Test-Vertrag.mbz'), 'mbz')
         schreibe(os.path.join(tmp, 'Unterricht', 'ALLE10', 'PuG', 'BW1', 'Test-Vertrag', 'Vorschau.html'), SEITE_ALLGEMEIN)
-        schreibe(os.path.join(tmp, 'Unterricht', 'Offen', 'Entwurf', 'index.html'), SEITE_ALLGEMEIN)
 
         gefunden = bs.seiten_finden([os.path.join(tmp, 'Unterricht')], wurzel=tmp)
         pruefe(len(gefunden) == 2 and p_test not in gefunden,
-               'seiten_finden ignoriert Test-*/index.html neben .mbz, Vorschau.html und Unterricht/Offen/')
+               'seiten_finden ignoriert Test-*/index.html neben .mbz und Vorschau.html')
 
         s_allg = bs.lese_seite(p_allg)
         b_allg = s_allg['bausteine']
@@ -377,8 +376,8 @@ def main():
     if os.path.isdir(echt_unterricht):
         echte_seiten = bs.seiten_finden([echt_unterricht])
         pruefe(len(echte_seiten) > 0, 'echte Seiten unter Unterricht/ gefunden (%d Dateien)' % len(echte_seiten))
-        pruefe(all(os.path.basename(p) != 'Vorschau.html' and not bs.ist_test_anleitung(p) for p in echte_seiten),
-               'keine Vorschau.html und keine Test-Anleitung im Echtlauf enthalten')
+        pruefe(all(os.path.basename(p) != 'Vorschau.html' and not bs.ist_aktivitaets_anleitung(p) for p in echte_seiten),
+               'keine Vorschau.html und keine Anleitung eines Aktivitätsordners im Echtlauf enthalten')
         rc1, out1, _ = cli_lauf(bs, ['--statistik', '--json'])
         stat_echt = json.loads(out1)
         rc2, _, _ = cli_lauf(bs, ['--stand', '--json'])

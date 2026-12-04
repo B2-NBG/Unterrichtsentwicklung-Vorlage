@@ -15,7 +15,8 @@
 #   Fach     | <Kürzel> | <Team> Unterricht/<Klasse>/<Fach>/…: Team des Fachbereichs, es gewinnt vor der Abteilung
 #
 # Muster: mit / am Ende ein Ordner samt allem darin, sonst ein Pfad; * steht für beliebige Zeichen, auch über Ordner
-# hinweg (für die Rulesets nur als ganzer Ordnername, wie in Unterricht/*/Vorschau.html). Ohne Zuordnung ist ein Unterrichtsordner für alle frei (GitHub gibt einen Hinweis). Lernfelder haben keinen
+# hinweg (für die Rulesets nur als ganzer Ordnername, wie in Unterricht/*/Vorschau.html). Unterricht ohne Zuordnung (Klasse und Fach stehen hier nicht, oder eine Datei direkt in Unterricht/) ändern nur
+# Werkzeug-Verantwortliche (Ruleset "Schutz: Unterricht ohne Zuordnung"). Lernfelder haben keinen
 # Fachbereich und gehören der Abteilung. Neue Klasse oder neues Fach: hier eine Zeile ergänzen.
 # Notizbücher (Notizen/): Das Notizbuch eines Teams, Notizen/<Teamname>-NOTIZEN.md, schreibt nur dieses Team (folgt aus dem
 # Dateinamen, steht nicht hier; das Notizbuch der Werkzeug-Verantwortlichen zählt als Werkzeug). Den Notizschutz im gemeinsamen Notizbuch Notizen/Alle-NOTIZEN.md prüft pruefen.py am Inhalt.
@@ -49,8 +50,7 @@ Frei | .agents/gemeinsam/data/berufe.txt
 Frei | .agents/gemeinsam/data/faecher.txt
 Frei | .agents/handbuch/neuigkeiten.txt
 Frei | .agents/handbuch/fragen.txt
-# Offener Unterricht für alle und die Vorschau der Tests (schreibt GitHub)
-Frei | Unterricht/Offen/
+# Die Vorschau der Tests (schreibt GitHub)
 Frei | Unterricht/*/Vorschau.html
 
 # Abteilungen. Das Kürzel ist der Ordnername in Unterricht/: Klassentyp + Jahrgang, ohne Buchstabe (MGF10e -> MGF10).

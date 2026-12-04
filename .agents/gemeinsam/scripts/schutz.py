@@ -75,6 +75,10 @@ FORM = '- [ ] **Titel (JJJJ-MM-TT, Ersteller: Vorname Nachname, @login):** Text'
 NICHT_LESBAR = ('GitHub konnte die Mitglieder des Teams "%s" nicht lesen, deshalb wird nichts zugestellt. '
                 'Werkzeug-Verantwortliche: GitHub-App, Variable TEAM_APP_CLIENT_ID und Secret TEAM_APP_KEY prüfen, gibt es das Team? '
                 '(.agents/gemeinsam/regeln/schutz-admin.md), dann den Lauf wiederholen.')
+OHNE = ('Unterricht ohne Zuordnung geändert (%s): Klasse und Fach stehen nicht in ' + SCHUTZ + ' oder die Datei liegt '
+        'nicht im Schema Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>/. Das ändern nur Werkzeug-Verantwortliche. '
+        'Material richtig ablegen (.agents/gemeinsam/regeln/ablage.md) oder die Werkzeug-Verantwortlichen bitten, Klasse '
+        'oder Fach einzutragen (.agents/gemeinsam/regeln/schutz.md, "Abteilungsschutz").')
 STOPP = ' Es wird nichts zugestellt.'
 ZURUECK = (' Zurückgehalten wird nur das Betroffene (%s), alles andere wird zugestellt. Der Lauf bleibt rot, bis es '
            'freigegeben ist.')
@@ -202,25 +206,43 @@ class Regeln:
         return bool(self.arbeit) and not any(pfad.lower().startswith(a.lower()) for a in self.arbeit)
 
     def team(self, pfad):
-        """Zuständiges Team: '' = frei (kein Unterricht oder "Frei"), None = Unterricht ohne Zuordnung.
+        """Zuständiges Team: '' = frei (kein Unterricht oder "Frei"), None = Unterricht ohne Zuordnung (auch Dateien
+        direkt in Unterricht/, ändern nur Werkzeug-Verantwortliche: ohne_zuordnung).
         Ein Team-Notizbuch (notizbuch) gehört seinem Team, das der Werkzeug-Verantwortlichen ist Werkzeug."""
         eigen = notizbuch(pfad) or custom_team(pfad)   # Notizbuch oder Anpassungsbereich eines Teams
         if eigen:
             return '' if self.ist_frei(pfad) or self.ist_werkzeug(pfad) else eigen
         t = pfad.split('/')
-        if t[0] != 'Unterricht' or len(t) < 3 or self.ist_frei(pfad):
+        if t[0] != 'Unterricht' or self.ist_frei(pfad):
             return ''
+        if len(t) < 3:
+            return None
         fach = self.faecher.get(t[2].lower()) if len(t) > 3 else None   # Kursplan direkt in der Klasse: kein Fach
         return fach or self.klassen.get(t[1].lower())
 
     def team_vorschau(self, pfad):
         """Zuständiges Team einer Vorschau.html unter Unterricht/ (in schutz.txt für den Bot-Commit als Frei ausgenommen,
-        menschliche Änderungen gehören aber dem Team des Fachbereichs bzw. der Klasse; Offen/ bleibt frei)."""
+        menschliche Änderungen gehören aber dem Team des Fachbereichs bzw. der Klasse)."""
         t = pfad.split('/')
-        if t[0] != 'Unterricht' or len(t) < 4 or t[-1] != 'Vorschau.html' or t[1] == 'Offen':
+        if t[0] != 'Unterricht' or len(t) < 4 or t[-1] != 'Vorschau.html':
             return ''
         fach = self.faecher.get(t[2].lower())
         return fach or self.klassen.get(t[1].lower()) or ''
+
+    def ohne_zuordnung(self, dateien):
+        """Dateien in Unterricht/ ohne zuständiges Team (Klasse und Fach nicht in SCHUTZ oder direkt in Unterricht/):
+        ändern nur Werkzeug-Verantwortliche (Ruleset "Schutz: Unterricht ohne Zuordnung"). Eine Vorschau.html zählt mit."""
+        liste = []
+        for p in sorted(dateien):
+            t = p.split('/')
+            if t[0] != 'Unterricht':
+                continue
+            if t[-1] == 'Vorschau.html' and len(t) >= 4:
+                if not self.team_vorschau(p):
+                    liste.append(p)
+            elif self.team(p) is None:
+                liste.append(p)
+        return liste
 
     def bedarf(self, dateien):
         """({Team: [Dateien]}, {Ordner ohne Zuordnung}) für geänderte Pfade."""
@@ -836,13 +858,14 @@ def _am_rechner(regeln, d, werkzeug, basis='HEAD'):
     Die eigenen Teams kommen von GitHub (verbindlich: Fehler). Ist GitHub nicht erreichbar, gibt es für den
     Abteilungsschutz nur einen Hinweis aus der Git-Geschichte (teams_aus_geschichte). Verbindlich prüft GitHub."""
     bedarf, _ = regeln.bedarf(d)
+    ohne = regeln.ohne_zuordnung(d)
     for p in sorted(d):
         tv = regeln.team_vorschau(p)
         if tv:
             bedarf.setdefault(tv, []).append(p)
     notizen = notizschutz_pfade(regeln, d)
     frei_geaendert = sorted(p for p in d if p in FREI_LISTEN)
-    if not (werkzeug or bedarf or notizen or frei_geaendert):
+    if not (werkzeug or bedarf or ohne or notizen or frei_geaendert):
         return [], []
     recht, _, meine, eingerichtet = rechte()   # meine None = GitHub nicht erreichbar / ohne read:org
     if recht:
@@ -864,6 +887,8 @@ def _am_rechner(regeln, d, werkzeug, basis='HEAD'):
               'oben im Repo) ändern nur Werkzeug-Verantwortliche. Änderung zurücknehmen und den Wunsch an die Werkzeug-Verantwortlichen '
               'weitergeben. Eigene Skills gehören in den eigenen Skill-Ordner deines Werkzeugs, nicht ins Projekt. '
               'Werkzeug-Verantwortliche: .agents/gemeinsam/regeln/schutz.md, "Werkzeugschutz".' % kurz(werkzeug)] if werkzeug else []
+    if ohne:
+        fehler.append(OHNE % kurz(ohne))
     for p in frei_geaendert:
         fl = frei_listen_fehler(p, basis)
         if fl:
@@ -898,9 +923,8 @@ def _auf_github(hb, regeln, d, werkzeug, seit, zurueckhalten):
     pushes = pushes_im_lauf(seit)
     if not pushes:   # nicht auf GitHub
         return [], [], set()
-    _, ohne = regeln.bedarf(d)   # Ordner ohne Zuordnung
-    warnungen = ['Ohne Zuordnung zu einer Abteilung oder einem Fachbereich, deshalb für alle frei: %s. '
-                 'Werkzeug-Verantwortliche tragen Klasse oder Fach in %s ein.' % (', '.join(sorted(ohne)), SCHUTZ)] if ohne else []
+    warnungen = []
+    ohne_noetig = {}   # Person -> [Dateien in Unterricht/ ohne Zuordnung] (nur Werkzeug-Verantwortliche)
     # Je Push: welches Team braucht er für welche Dateien? Es zählt nur, was sich seit dem letzten grünen Lauf wirklich
     # geändert hat (Zurückgenommenes nicht), das Handbuch nur, wenn dieser Push es von Hand geändert hat.
     noetig = {}   # Team -> {Person: [Dateien]}
@@ -915,12 +939,15 @@ def _auf_github(hb, regeln, d, werkzeug, seit, zurueckhalten):
                 noetig.setdefault(tv, {}).setdefault(person, []).append(p)
             if p in FREI_LISTEN:
                 frei_pushes.append((von, bis, person, p))
+        for p in regeln.ohne_zuordnung(dateien):
+            if not (p.endswith('/Vorschau.html') and _vorschau_vom_bot(p, von, bis)):
+                ohne_noetig.setdefault(person, []).append(p)
         wz = sorted(p for p in dateien if p in werkzeug and (p != hb.DATEI or handbuch_von_hand(hb, von, bis)))
         if wz:
             noetig.setdefault(TEAM_WERKZEUG, {}).setdefault(person, []).extend(wz)
     notizen = notizschutz_pfade(regeln, d)
     todo = sorted({person for _, _, person, dateien in pushes if dateien & set(notizen)})
-    if not noetig and not todo and not frei_pushes:
+    if not noetig and not todo and not frei_pushes and not ohne_noetig:
         return [], warnungen, set()
     frei = freigeber()
     alle = {person for _, _, person, _ in pushes} | ({frei} - {''})
@@ -943,6 +970,11 @@ def _auf_github(hb, regeln, d, werkzeug, seit, zurueckhalten):
             warnungen.append('ZURUECK:' + text + ZURUECK % kurz(bereich_pfade) + LOESEN % wer)
         else:
             fehler.append(text + STOPP + LOESEN % wer)
+
+    fremde_ohne = {person: dateien for person, dateien in ohne_noetig.items() if person not in chefs}
+    if fremde_ohne:
+        pfade = sorted({p for dateien in fremde_ohne.values() for p in dateien})
+        anhalten((OHNE % kurz(pfade)) + ' Gepusht von %s.' % ', '.join(sorted(fremde_ohne)), pfade, 'Werkzeug-Verantwortliche')
 
     # Frei-Listen: ohne Werkzeugrecht dürfen nur neue Zeilen ergänzt, aber keine bestehenden gelöscht/geändert werden
     eigene_neu = {}   # (person, p) -> Counter eigener seit `seit` neu eingefügter Zeilen (Tippfehler im eigenen Folge-Push korrigierbar)

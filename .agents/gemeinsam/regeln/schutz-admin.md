@@ -12,6 +12,9 @@ Nachschlagewerk für Werkzeug-Verantwortliche und Admins (Teil von `schutz.md`).
   - „Schutz: <team>“ je Team: seine Klassen (`Unterricht/<Klasse>/`), Fächer (`Unterricht/*/<Fach>/`), sein
     Notizbuch (`Notizen/<team>-NOTIZEN.md`) und seinen Anpassungsbereich (`Anpassungen/<team>/`), ausgenommen die Frei-Muster und in den eigenen Klassen die Fächer anderer Teams. Vorbei dürfen das Team und
     `werkzeug-verantwortliche`.
+  - „Schutz: Unterricht ohne Zuordnung“: alles in `Unterricht/`, ausgenommen die Klassen und Fächer mit Team (Zeilen
+    `Klasse` und `Fach`) und die Frei-Muster. Vorbei darf `werkzeug-verantwortliche`. So entstehen keine Klassen, Fächer
+    ohne Team in den Sammelordnern oder Dateien direkt in `Unterricht/` an `schutz.txt` vorbei.
   - „Schutz: main“: kein Force-Push, kein Löschen von `main`, für alle.
   - „Schutz: Dateigröße“: Dateien über 5 MB und `.h5p`/`.zip` (wie `pruefen.py`, steht im Skript, nicht in
     `schutz.txt`). Vorbei dürfen nur Owner der Organisation. Hält auch eine alte Historie mit großen Dateien

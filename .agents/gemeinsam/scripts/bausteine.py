@@ -4,8 +4,8 @@ bausteine.py - Lese- und Auswertungsskript für die modularen E-Learnings in Unt
 Liest HTML-Seiten (ohne etwas zu ändern), erkennt Kapitel/Schritte, Phasen, Niveaus, Aufgaben und
 Inhalts-/Übungsbausteine samt Vererbung und allen Modul-Eigenschaften (data-rolle, data-typ, data-form,
 data-methode, data-min, data-niveau, data-gewicht, data-wertung, data-pfad, data-material, data-afb,
-data-thema, data-stand, data-ort). Ignoriert Test-Anleitungen (Test-*/index.html neben .mbz),
-Vorschau.html und Unterricht/Offen/.
+data-thema, data-stand, data-ort). Ignoriert Anleitungen in Aktivitätsordnern (Test-*/ und KI-<Typ>-*/index.html neben .mbz,
+aktivitaeten.py) und Vorschau.html.
 
 Aufruf im Projektordner (am Mac python3 statt python):
   python .agents/gemeinsam/scripts/bausteine.py [--suche] [--fach PuG] [--niveau pruefung] [--max-min 10] [<Pfad> ...]
@@ -26,7 +26,18 @@ import sys
 HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HIER)))
 ORDNER = 'Unterricht'
-SONDERORDNER = ('Offen',)
+
+
+def _aktivitaeten():
+    """aktivitaeten.py (liegt daneben): die eine Stelle für Test- und KI-Chat-Ordner."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('aktivitaeten', os.path.join(HIER, 'aktivitaeten.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+aktivitaeten = _aktivitaeten()
 
 VOID_TAGS = frozenset({
     'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
@@ -139,25 +150,14 @@ def _norm_pfad(pfad, wurzel=None):
     return pfad.replace('\\', '/')
 
 
-def ist_test_anleitung(pfad):
-    """index.html in einem Ordner Test-<…> neben Test-<…>.mbz (Anleitung für Lehrkräfte, kein E-Learning)."""
-    voll = os.path.abspath(pfad)
-    ordner = os.path.dirname(voll)
-    name = os.path.basename(ordner)
-    return (os.path.basename(voll) == 'index.html' and name.startswith('Test-')
-            and os.path.isfile(os.path.join(ordner, name + '.mbz')))
+def ist_aktivitaets_anleitung(pfad):
+    """index.html in einem Aktivitätsordner (Test, KI-Chat) neben <Ordner>.mbz: Anleitung für Lehrkräfte, kein E-Learning."""
+    return aktivitaeten.ist_anleitung(pfad)
 
 
 def ist_ignoriert(pfad):
-    """Prüft, ob eine HTML-Datei übersprungen wird (Test-Anleitung, Vorschau.html, Unterricht/Offen/)."""
-    name = os.path.basename(pfad)
-    if name == 'Vorschau.html' or ist_test_anleitung(pfad):
-        return True
-    teile = os.path.abspath(pfad).replace('\\', '/').split('/')
-    for i, teil in enumerate(teile[:-1]):
-        if teil == ORDNER and teile[i + 1] in SONDERORDNER:
-            return True
-    return False
+    """Prüft, ob eine HTML-Datei übersprungen wird (Anleitung in einem Aktivitätsordner, Vorschau.html)."""
+    return os.path.basename(pfad) == 'Vorschau.html' or ist_aktivitaets_anleitung(pfad)
 
 
 def seiten_finden(pfade=None, wurzel=None):
@@ -181,8 +181,7 @@ def seiten_finden(pfade=None, wurzel=None):
             for ordner, unter, dateien in os.walk(voll):
                 unter[:] = sorted(
                     u for u in unter
-                    if not (os.path.basename(ordner) == ORDNER and u in SONDERORDNER)
-                    and not u.startswith('.')
+                    if not u.startswith('.')
                 )
                 for d in sorted(dateien):
                     if d.lower().endswith('.html'):
@@ -443,7 +442,7 @@ def _steckbrief_aus_pfad(pfad):
         return {}
     teile = pfad.replace('\\', '/').split('/')
     for i, teil in enumerate(teile):
-        if teil == ORDNER and len(teile) >= i + 5 and teile[i + 1] not in SONDERORDNER:
+        if teil == ORDNER and len(teile) >= i + 5:
             return {
                 'klasse': teile[i + 1],
                 'fach': teile[i + 2],

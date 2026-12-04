@@ -5,29 +5,32 @@ paket-zustellen.py - baut, was abgeleitet ist, und schickt alles, was in den Tea
   - Kurse: aus Unterricht/<Klasse>[/<Fach>]/Kurs-….json gebaut (build-mbz.py)       -> Kurse/<Klasse>[/<Fach>]/Kurs-….mbz
   - Test-Ordner (Unterricht/**/Test-<Thema>/: Test-.mbz, Fragen-XML, Anleitung, Vorschau.html, so wie in Git)
                                                                               -> Tests/<gleicher Pfad wie unter Unterricht/>
+  - KI-Chat-Ordner (Unterricht/**/KI-<Typ>-<Thema>/: .mbz, Persona-XML, Anleitung, so wie in Git)
+                                                                              -> KI-Chats/<gleicher Pfad wie unter Unterricht/>
   - das Handbuch (#Handbuch.html, so wie in Git)                              -> ganz oben
 Läuft auf GitHub nach jedem Push auf main (.github/workflows/paket-zustellen.yml, "Bauen und zustellen"). Kein Rechner
 kopiert selbst in den Teamordner.
 Aufruf (im Projektordner, am Mac python3 statt python):
   python .agents/skills/baue-lernpaket/scripts/paket-zustellen.py <Was> [weitere …]
       <Was>: Themenordner "Unterricht/<Klasse>/<Fach>/<Abschnitt>/<Thema>", Test-Ordner "Unterricht/…/Test-<Thema>",
+             KI-Chat-Ordner "Unterricht/…/KI-<Typ>-<Thema>",
              Kurs (Pfad des Kursplans oder sein Name wie Kurs-ALLE10-PuG, "Kurse" für alle Kurse), "Handbuch", oder "alle"
   --seit <Commit>   alles, was sich seit diesem Commit geändert hat (so ruft es der Workflow auf)
   --ohne <Datei>    zurückgehaltene Ordner und Dateien (aus pruefen.py --zurueckhalten) auslassen, dazu jeden Kurs,
                     der etwas davon mitliefert
-  --alle      alle Lernpakete, Kurse, Test-Ordner und das Handbuch (z. B. nach einer Änderung an scorm-api.js)
+  --alle      alle Lernpakete, Kurse, Test- und KI-Chat-Ordner und das Handbuch (z. B. nach einer Änderung an scorm-api.js)
   --probe     legt alles unter <Bereich>/_Pilot/… ab statt am echten Ort (nichts in der Lernplattform wird berührt; Handbuch: Pakete/_Pilot/)
   --trocken   nur bauen und zeigen, was geschickt würde
   --ausgabe <Ordner>   statt an den Flow in diesen Ordner schreiben (Zustellung "download" in schule.txt: der Workflow
                     bietet den Ordner danach als Download des Laufs an), Unterordner wie im Teamordner
 Reihenfolge: Lernpakete, dann Kurse (ein Kurs braucht den Download-Link eines neuen Pakets: Der entsteht erst, wenn das
-Paket im Teamordner liegt, deshalb wird bis zu 5 Minuten nachgefragt), dann Tests und Handbuch.
+Paket im Teamordner liegt, deshalb wird bis zu 5 Minuten nachgefragt), dann Tests, KI-Chats und Handbuch.
 Ändert sich eine Datei in einem Ordner kern/ (Stil und Script der Vorlagen), werden alle Lernpakete neu gebaut, deren Seite
 sie lädt, ändert sich bauen.py, alle, deren gebaute Seite dadurch anders wird (und die Kurse mit diesen Paketen).
 Ein Kurs wird neu gebaut, wenn sich sein Kursplan geändert hat, eine Datei, die er ohne Link nennt (Banner, Test-.mbz,
 Dateien, mitgelieferte Lernpakete), oder das Bauskript. Lernpakete mit Link holt Moodle selbst: kein Neubau.
 Adresse und Schlüssel des Flows kommen aus der Umgebung (FLOW_URL, FLOW_SCHLUESSEL: GitHub-Secrets), die Linkseite aus
-UNTERRICHT_LINKSEITE; nie aus dem Repo und nie in die Ausgabe. Der Flow nimmt in Pakete/, Kurse/ und Tests/ (samt Unterordnern)
+UNTERRICHT_LINKSEITE; nie aus dem Repo und nie in die Ausgabe. Der Flow nimmt in Pakete/, Kurse/, Tests/ und KI-Chats/ (samt Unterordnern)
 nur .html, .mbz, .xml und _scorm.zip an, ganz oben nur das Handbuch, und ersetzt eine vorhandene Datei an Ort und Stelle
 (der Download-Link bleibt gleich). Der Flow löscht nie: Was im Repo gelöscht oder umbenannt wird, bleibt im Teamordner
 liegen, bis es dort jemand löscht.
@@ -51,7 +54,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KURSBAU = os.path.join(HERE, '..', '..', 'baue-kurs', 'scripts', 'build-mbz.py')
 KOPF = 'X-Flow-Schluessel'   # Kopf mit dem Schlüssel des Flows; main() setzt ihn aus dem Schulprofil (schule.txt, Flow-Kopf)
 PROBE = '_Pilot'
-BEREICHE = ('Pakete', 'Kurse', 'Tests')              # so heißen die Ordner im Teamordner
+BEREICHE = ('Pakete', 'Kurse', 'Tests', 'KI-Chats')  # so heißen die Ordner im Teamordner (Tests, KI-Chats: aktivitaeten.py)
 ENDUNGEN = ('.html', '.mbz', '.xml', '_scorm.zip')   # nur das nimmt der Flow an
 HANDBUCH = '#Handbuch.html'
 KURSBAU_REL = '.agents/skills/baue-kurs/scripts/build-mbz.py'
@@ -64,6 +67,16 @@ def _modul(name, pfad):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _aktivitaeten():
+    """aktivitaeten.py (.agents/gemeinsam/scripts): Test- und KI-Chat-Ordner, einmal geladen."""
+    if not _AKTIVITAETEN:
+        _AKTIVITAETEN.append(_modul('aktivitaeten', os.path.join(HERE, '..', '..', '..', 'gemeinsam', 'scripts', 'aktivitaeten.py')))
+    return _AKTIVITAETEN[0]
+
+
+_AKTIVITAETEN = []
 
 
 def _git(unterrichtsmaterial, *args):
@@ -191,12 +204,13 @@ def ziel_kurs(unterrichtsmaterial, kurs, probe=False):
 
 
 def ziel_datei(rel, probe=False, wurzel='Unterricht'):
-    """(pfad, datei) für eine Datei aus Git (Test-Ordner, Handbuch). None, wenn sie nicht in den Teamordner gehört."""
+    """(pfad, datei) für eine Datei aus Git (Test- oder KI-Chat-Ordner, Handbuch). None, wenn sie nicht in den Teamordner gehört."""
     teile = rel.split('/')
     if rel == HANDBUCH:
         return ('Pakete/' + PROBE if probe else ''), HANDBUCH
-    if teile[0] == wurzel and any(t.startswith('Test-') for t in teile[1:-1]):
-        ordner = ['Tests'] + teile[1:-1]
+    bereich = _aktivitaeten().bereich_im_pfad(teile[1:-1])
+    if teile[0] == wurzel and bereich:
+        ordner = [bereich] + teile[1:-1]
         if probe:
             ordner.insert(1, PROBE)
         return '/'.join(ordner), teile[-1]
@@ -213,9 +227,9 @@ def erlaubt(pfad, datei):
 
 
 def git_dateien(unterrichtsmaterial, liste=None, wuensche=None):
-    """Dateien aus Git für den Teamordner (Test-Ordner, Handbuch): aus der Liste geänderter Dateien oder aus Git."""
+    """Dateien aus Git für den Teamordner (Test- und KI-Chat-Ordner, Handbuch): aus der Liste geänderter Dateien oder aus Git."""
     if liste is None:
-        liste = _git(unterrichtsmaterial, 'ls-files', '-z', '--', *(wuensche or [HANDBUCH, ':(glob)%s/**/Test-*/**' % unterrichtsmaterial.ORDNER])) or []
+        liste = _git(unterrichtsmaterial, 'ls-files', '-z', '--', *(wuensche or [HANDBUCH] + _aktivitaeten().git_muster(unterrichtsmaterial.ORDNER))) or []
     return sorted(p for p in liste if ziel_datei(p, wurzel=unterrichtsmaterial.ORDNER))
 
 
@@ -230,7 +244,7 @@ def einordnen(unterrichtsmaterial, wunsch):
     for k in kurse:
         if w in (k, k.rsplit('/', 1)[-1], unterrichtsmaterial.kursname(k)):
             return 'kurs', k
-    if any(t.startswith('Test-') for t in w.split('/')):
+    if _aktivitaeten().bereich_im_pfad(w.split('/')):
         return 'datei', w
     return 'thema', w
 
@@ -278,10 +292,10 @@ def main(argv=None):
             s.reconfigure(encoding='utf-8', errors='replace')
         except Exception:
             pass
-    ap = argparse.ArgumentParser(description='Lernpakete und Kurse bauen und mit Test-Ordnern und Handbuch an den Flow für den Teamordner schicken.')
-    ap.add_argument('was', nargs='*', help='Themenordner, Test-Ordner, Kurs (Name wie Kurs-ALLE10-PuG), Kurse, Handbuch oder alle')
+    ap = argparse.ArgumentParser(description='Lernpakete und Kurse bauen und mit Test- und KI-Chat-Ordnern und Handbuch an den Flow für den Teamordner schicken.')
+    ap.add_argument('was', nargs='*', help='Themenordner, Test- oder KI-Chat-Ordner, Kurs (Name wie Kurs-ALLE10-PuG), Kurse, Handbuch oder alle')
     ap.add_argument('--seit', help='alles, was sich seit diesem Commit geändert hat')
-    ap.add_argument('--alle', action='store_true', help='alle Lernpakete, Kurse, Test-Ordner und das Handbuch')
+    ap.add_argument('--alle', action='store_true', help='alle Lernpakete, Kurse, Test- und KI-Chat-Ordner und das Handbuch')
     ap.add_argument('--probe', action='store_true', help='unter <Bereich>/%s/ ablegen statt am echten Ort' % PROBE)
     ap.add_argument('--trocken', action='store_true', help='nur bauen, nichts schicken')
     ap.add_argument('--ohne', metavar='DATEI', help='zurückgehaltene Pfade auslassen (aus pruefen.py --zurueckhalten)')
@@ -332,7 +346,7 @@ def main(argv=None):
             elif art == 'datei':
                 gefunden = git_dateien(unterrichtsmaterial, wuensche=[p])
                 if not gefunden:
-                    print('FEHLER: Unter "%s" liegt in Git nichts für den Teamordner (Test-Ordner, Handbuch).' % p)
+                    print('FEHLER: Unter "%s" liegt in Git nichts für den Teamordner (Test- oder KI-Chat-Ordner, Handbuch).' % p)
                     return 1
                 dateien += gefunden
             else:
@@ -356,7 +370,7 @@ def main(argv=None):
         """Schickt eine Datei. Gibt 1 bei einem Fehler zurück, sonst 0."""
         print('Ziel: %s (%d Bytes, SHA-256 %s)' % ('/'.join(t for t in (pfad, datei) if t), len(inhalt), hashlib.sha256(inhalt).hexdigest()))
         if not erlaubt(pfad, datei):
-            print('FEHLER: Das nimmt der Flow nicht an (nur .html, .mbz, .xml und _scorm.zip in Pakete/, Kurse/ und Tests/).')
+            print('FEHLER: Das nimmt der Flow nicht an (nur .html, .mbz, .xml und _scorm.zip in Pakete/, Kurse/, Tests/ und KI-Chats/).')
             return 1
         if a.trocken:
             print('Trocken: nichts geschickt.')
@@ -405,7 +419,7 @@ def main(argv=None):
             fehler += zustellen(*ziel_kurs(unterrichtsmaterial, kurs, a.probe), f.read())
 
     if dateien:
-        print('%d Datei(en) aus Git (Tests, Handbuch)' % len(dateien))
+        print('%d Datei(en) aus Git (Tests, KI-Chats, Handbuch)' % len(dateien))
     for rel in dateien:
         print('== %s' % rel)
         pfad, datei = ziel_datei(rel, a.probe, unterrichtsmaterial.ORDNER)

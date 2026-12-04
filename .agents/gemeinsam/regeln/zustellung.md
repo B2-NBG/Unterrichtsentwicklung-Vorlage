@@ -1,4 +1,4 @@
-# Pakete, Kurse und Tests: Zustellung und Links
+# Pakete, Kurse, Tests und KI-Chats: Zustellung und Links
 
 Wie Gebautes zu den Lehrkräften kommt, mit Namen und Orten. Einrichtung und roter Lauf: `einrichtung.md`.
 Zustellweg laut Schulprofil (`schule.txt`, `Zustellung`): **<!-- AUTO:zustellung -->download<!-- /AUTO:zustellung -->**.
@@ -6,7 +6,8 @@ Zustellweg laut Schulprofil (`schule.txt`, `Zustellung`): **<!-- AUTO:zustellung
 - **Nur über GitHub.** Nach jedem Push auf `main` baut der Workflow "Bauen und zustellen" jedes Lernpaket, dessen
   Themenordner sich geändert hat, und jeden Kurs, dessen Kursplan oder eine darin ohne Link genannte Datei sich
   geändert hat (Banner, Test-`.mbz`, Dateien, mitgelieferte Lernpakete). Geänderte Test-Ordner (zur Archivierung nach
-  `Tests/<gleicher Pfad wie unter Unterricht/>`) und das Handbuch schickt er unverändert mit. Kein Rechner kopiert selbst.
+  `Tests/<gleicher Pfad wie unter Unterricht/>`), KI-Chat-Ordner (nach `KI-Chats/<gleicher Pfad wie unter Unterricht/>`)
+  und das Handbuch schickt er unverändert mit. Kein Rechner kopiert selbst.
   - `power-automate`: Ein Flow legt alles in den Teamordner (<!-- AUTO:teamordner -->(im Schulprofil keiner, Zustellung "download")<!-- /AUTO:teamordner -->,
     OneDrive/SharePoint), in denselben Unterordner wie die Quelle.
   - `download`: Der Lauf bietet alles als Download an (Actions → Lauf → Artifacts, "Pakete-<Nummer>", Unterordner wie
@@ -20,15 +21,15 @@ Zustellweg laut Schulprofil (`schule.txt`, `Zustellung`): **<!-- AUTO:zustellung
   (`unterrichtsmaterial.gebaut()`, `<Temp>/Unterricht-gebaut/FREIGABE-SYNC/…`).
 - **Gleicher Name wird ersetzt,** der Download-Link bleibt. Der volle Paketname bleibt auch im Unterordner (ein
   heruntergeladenes Paket ist allein erkennbar).
-- **Kurse und Tests haben keinen Link:** Die Lehrkraft lädt die `.mbz` aus dem Teamordner bzw. dem Download in die
+- **Kurse, Tests und KI-Chats haben keinen Link:** Die Lehrkraft lädt die `.mbz` aus dem Teamordner bzw. dem Download in die
   Lernplattform hoch (Wiederherstellen). Tests im Kurs behalten das Kennwort aus ihrer `.mbz` (Platzhalter
   "Bitte_neu_vergeben").
 - **Vorschau der Tests:** `Vorschau.html` erzeugt `quiz-vorschau.py`; aktuell hält sie `pruefen.py --erneuern` (vor
   dem Commit und auf GitHub).
 
 ## Nur bei `power-automate`: Flow und Download-Links
-- **Der Flow nimmt nur** `.html`, `.mbz`, `.xml` und `_scorm.zip` an: Andere Dateien in einem Test-Ordner (z. B.
-  Bilder) kommen nicht in den Teamordner.
+- **Der Flow nimmt nur** `.html`, `.mbz`, `.xml` und `_scorm.zip` an: Andere Dateien in einem Test- oder KI-Chat-Ordner
+  (z. B. Bilder) kommen nicht in den Teamordner.
 - **Download-Links gibt es nur für Lernpakete.** Jedes Paket im Teamordner bekommt von selbst einen geteilten Link, der
   bei jeder neuen Fassung gleich bleibt. Alle Links stehen auf der Linkseite "Paket-Links" (Verknüpfung `# Paket-Links`
   im Teamordner). Die KI holt sie mit `python .agents/gemeinsam/scripts/linkseite.py`, nie abtippen, nie im Repo
@@ -40,7 +41,7 @@ Zustellweg laut Schulprofil (`schule.txt`, `Zustellung`): **<!-- AUTO:zustellung
 ## Namen und Orte unter `FREIGABE-SYNC/` (nur über GitHub, nie im Projektordner, nie in `Unterricht/`)
 - Lernpaket: `FREIGABE-SYNC/Pakete/<Klasse>/<Fach>/<Klasse>_<Fach>_<Abschnitt>_<Thema>_scorm.zip`.
 - Kurssicherung: `FREIGABE-SYNC/Kurse/<Klasse>[/<Fach>]/<Name des Kursplans>.mbz` (ohne Datum, im selben Unterordner wie der
-  Kursplan). Tests bleiben in `Unterricht/…/Test-<Thema>/` (in Git).
+  Kursplan). Tests bleiben in `Unterricht/…/Test-<Thema>/`, KI-Chats in `Unterricht/…/KI-<Typ>-<Thema>/` (in Git).
 - `NurLokal/` im Projektordner ist der lokale Arbeitsordner (Entwürfe, Auszüge), in Git ausgenommen (nur `NurLokal/.gitkeep`).
   Lokal Gebautes landet im Temp-Ordner und ist nur zum Ansehen.
 - **Paketnamen ändern:** nur die Groß-/Kleinschreibung ohne Rückfrage (die Datei im Teamordner wird an Ort und Stelle

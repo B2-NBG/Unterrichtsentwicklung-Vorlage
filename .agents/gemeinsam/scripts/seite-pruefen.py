@@ -65,6 +65,18 @@ ENUM_WERTE = {
 }
 
 
+def _aktivitaeten():
+    """aktivitaeten.py (liegt daneben): die eine Stelle für Test- und KI-Chat-Ordner."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('aktivitaeten', os.path.join(HIER, 'aktivitaeten.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+aktivitaeten = _aktivitaeten()
+
+
 def bausteine():
     """bausteine.py als Modul (DOM-Parser und Datumshilfe)."""
     if not _BAUSTEINE:
@@ -106,13 +118,16 @@ def ZEICHNEN(s):
     return re.search(r'<meta\s+name="schrift"\s+content="zeichnen"', re.sub(r'(?s)<!--.*?-->', '', kopf)) is not None
 
 
-def ist_test_anleitung(p):
-    """Anleitung zu einem Test (Skill moodle-test): index.html in einem Ordner Test-<…> neben Test-<…>.mbz
-    (Test-Ordner wie MBZ_ERLAUBT in pruefen.py). Nur für Lehrkräfte, ohne Lehrkraft-Modus und PDF-Knopf."""
-    ordner = os.path.dirname(os.path.abspath(p))
-    name = os.path.basename(ordner)
-    return (os.path.basename(p) == 'index.html' and name.startswith('Test-')
-            and os.path.isfile(os.path.join(ordner, name + '.mbz')))
+def ist_aktivitaets_anleitung(p):
+    """Anleitung in einem Aktivitätsordner (Skills moodle-test, moodle-ki-chat): index.html in Test-<…>/ oder KI-<Typ>-<…>/
+    neben <Ordner>.mbz (aktivitaeten.py, wie MBZ_ERLAUBT in pruefen.py). Nur für Lehrkräfte, ohne Lehrkraft-Modus und PDF-Knopf."""
+    return aktivitaeten.ist_anleitung(p)
+
+
+def anleitung_art(p):
+    """('Test', 'build-test-mbz.py') oder ('KI-Chat', 'build-ki-chat-mbz.py') für die Meldungen."""
+    art = aktivitaeten.art(os.path.basename(os.path.dirname(os.path.abspath(p))))
+    return (art, 'build-ki-chat-mbz.py' if art == 'KI-Chat' else 'build-test-mbz.py')
 
 
 def ist_uebungs_app(s):
@@ -400,6 +415,9 @@ def statisch(p, s, quelle=None):
             fehler.append('Platzhalter übrig: ' + ph)
     if re.search(r'<!--\s*\n\s*TEMPLATE', s):
         fehler.append('TEMPLATE-Kommentar der Vorlage nicht entfernt')
+    if ist_aktivitaets_anleitung(p):
+        # Kopierfelder der Anleitung (z. B. der Prompt eines KI-Chats) enthalten gewollt Markdown
+        sichtbar = re.sub(r'(?is)<textarea\b.*?</textarea>', '', sichtbar)
     txt = re.sub(r'<[^>]+>', ' ', sichtbar)
     if re.search(r'\*\*\S|^\s*##', txt, re.M):
         fehler.append('Markdown-Zeichen (** oder ##) im Text')
@@ -438,7 +456,7 @@ def statisch(p, s, quelle=None):
         if not v_pfad or not os.path.isfile(v_pfad):
             fehler.append('Vorlage Anpassungen/%s/vorlagen/%s (aus <meta name="vorlage">) gibt es nicht'
                           % (vt[0] if vt else '?', '/'.join(vt[1:])))
-    if not ist_test_anleitung(p) and os.path.basename(p) != 'Vorschau.html':
+    if not ist_aktivitaets_anleitung(p) and os.path.basename(p) != 'Vorschau.html':
         hashes = re.findall(r'<meta\s+name="loesung-hash"\s+content="([^"]*)"', ohne)
         ungueltig = [h for h in hashes if h and not re.fullmatch(r'[0-9a-f]{64}', h)]
         if ungueltig:
@@ -458,10 +476,11 @@ def statisch(p, s, quelle=None):
                 r'<meta\s+name="loesung-hash"\s+content="[0-9a-f]{64}"', s):
             fehler.append('Lösungen ohne Lösungssperre: <meta name="loesung-hash"> ist leer (seite.md)')
         hinweise.append('Seite aus einer freien Vorlage: ohne Bewertung, Vorlagenblöcke, Leerdruck und PDF-Export nicht geprüft')
-    if ist_test_anleitung(p):
+    if ist_aktivitaets_anleitung(p):
+        art, skript = anleitung_art(p)
         for ph in sorted(set(re.findall(r'\{\{[A-Z_]+\}\}', re.sub(r'(?s)<!--.*?-->', '', s)))):
-            fehler.append('Platzhalter der Anleitung übrig: %s (build-test-mbz.py neu ausführen)' % ph)
-        hinweise.append('Anleitung zu einem Test (Skill moodle-test): Leerdruck und PDF-Export nicht geprüft')
+            fehler.append('Platzhalter der Anleitung übrig: %s (%s neu ausführen)' % (ph, skript))
+        hinweise.append('Anleitung zu einer Aktivität (%s): Leerdruck und PDF-Export nicht geprüft' % art)
     if ist_uebungs_app(s):
         m = re.search(r'<script id="app-data" type="application/json">(.*?)</script>', s, re.S)
         try:
@@ -471,7 +490,7 @@ def statisch(p, s, quelle=None):
         except ValueError as e:
             fehler.append('Übungs-App: Die Einträge (JSON in app-data) sind kaputt: %s' % e)
         hinweise.append('Übungs-App (Skill uebungs-app): Leerdruck und PDF-Export gibt es dort nicht, nicht geprüft')
-    if not frei and not ist_test_anleitung(p) and not ist_uebungs_app(s):
+    if not frei and not ist_aktivitaets_anleitung(p) and not ist_uebungs_app(s):
         f_mod, h_mod = modul_pruefen(s, ohne)
         fehler += f_mod
         hinweise += h_mod
@@ -622,7 +641,7 @@ def im_browser(p, s, ordner, name, quelle=None):
     lauf(b, prof, ['--virtual-time-budget=6000', '--hide-scrollbars', '--window-size=1200,1800', '--screenshot=' + png], url_von(k1))
     if os.path.exists(png):
         dateien.append(png)
-    if sync().ist_frei(s) or ist_test_anleitung(p) or ist_uebungs_app(s):   # freie Vorlage, Test-Anleitung oder
+    if sync().ist_frei(s) or ist_aktivitaets_anleitung(p) or ist_uebungs_app(s):   # freie Vorlage, Anleitung einer Aktivität oder
         return fehler, hinweise, dateien   # Übungs-App: kein gemeinsamer Kern, also kein Leerdruck und kein PDF-Export
     # Leerdruck
     if BLANK_ALT in s:

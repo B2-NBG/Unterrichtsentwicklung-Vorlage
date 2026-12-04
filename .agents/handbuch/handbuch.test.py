@@ -169,14 +169,19 @@ def main():
         pruefe(wirft('a/b*.txt') and wirft('a/[x]') and wirft('a/' + 'x' * 200),
                'Muster, das sich nicht sicher umsetzen lässt oder zu lang ist: Abbruch')
         regeln = sg.p.Regeln('Werkzeug | AGENTS.md\nWerkzeug | CLAUDE.md\nWerkzeug | .agents/\nWerkzeug | .claude/\nWerkzeug | .gemini/\nWerkzeug | #Handbuch.html\n'
-                             'Frei | .agents/handbuch/fragen.txt\nFrei | Unterricht/Offen/\nFrei | Unterricht/*/Vorschau.html\n'
+                             'Frei | .agents/handbuch/fragen.txt\nFrei | Unterricht/*/Vorschau.html\n'
                              'Klasse | MGF10 | grundstufe\nKlasse | BFS10 | grundstufe\nFach | Eth | ethik\nFach | PuG | pug\n'
                              'Fach | Werken | grundstufe\n')
         soll = sg.soll_rulesets(regeln)
         nach = {r['name']: r for r in soll}
-        pruefe(sorted(nach) == ['Schutz: Dateigröße', 'Schutz: Werkzeug', 'Schutz: Werkzeug in Arbeitsordnern', 'Schutz: ethik',
-                                'Schutz: grundstufe', 'Schutz: main', 'Schutz: pug'],
-               'ein Ruleset für das Werkzeug (und eines für Werkzeug in Arbeitsordnern), eines je Team, eines für main, eines für die Dateigröße', sorted(nach))
+        pruefe(sorted(nach) == ['Schutz: Dateigröße', 'Schutz: Unterricht ohne Zuordnung', 'Schutz: Werkzeug',
+                                'Schutz: Werkzeug in Arbeitsordnern', 'Schutz: ethik', 'Schutz: grundstufe', 'Schutz: main', 'Schutz: pug'],
+               'ein Ruleset für das Werkzeug (und eines für Werkzeug in Arbeitsordnern), eines für Unterricht ohne Zuordnung, '
+               'eines je Team, eines für main, eines für die Dateigröße', sorted(nach))
+        o = nach['Schutz: Unterricht ohne Zuordnung']
+        pruefe(o['gesperrt'] == ['Unterricht/*', 'Unterricht/**/*'] and o['vorbei'] == ['OrganizationAdmin', 'werkzeug-verantwortliche']
+               and {'Unterricht/MGF10/**/*', 'Unterricht/*/Eth/**/*', 'Unterricht/**/Vorschau.html'} <= set(o['ausnahmen']),
+               'Unterricht ohne Zuordnung: alles gesperrt außer Klassen und Fächern mit Team, vorbei nur Werkzeug-Verantwortliche', o)
         d = sg.fuer_github(nach['Schutz: Dateigröße'], {})
         pruefe(d['rules'] == [{'type': 'file_extension_restriction', 'parameters': {'restricted_file_extensions': ['*.h5p', '*.zip']}},
                               {'type': 'max_file_size', 'parameters': {'max_file_size': 5}}]
@@ -188,7 +193,7 @@ def main():
                    'Anpassungen/*', 'Anpassungen/werkzeug-verantwortliche/**/*', 'Notizen/werkzeug-verantwortliche-NOTIZEN.md'],
                'Notizbuch und Anpassungsbereich je Team gesperrt, die der Werkzeug-Verantwortlichen als Werkzeug',
                nach['Schutz: Werkzeug in Arbeitsordnern']['gesperrt'])
-        pruefe(all({'.agents/handbuch/fragen.txt', 'Unterricht/Offen/**/*', 'Unterricht/**/Vorschau.html'} <= set(r['ausnahmen'])
+        pruefe(all({'.agents/handbuch/fragen.txt', 'Unterricht/**/Vorschau.html'} <= set(r['ausnahmen'])
                    for r in soll if 'file_path_restriction' in r['regeln']), 'Frei-Muster sind in jedem Pfad-Ruleset ausgenommen')
         pruefe('#Handbuch.html' not in nach['Schutz: Werkzeug']['gesperrt'] and {'.agents/**/*', '.claude/**/*', '.gemini/**/*'} <= set(nach['Schutz: Werkzeug']['gesperrt']),
                'Werkzeug gesperrt, das Handbuch nicht (automatische Teile, Bot)')
@@ -236,7 +241,8 @@ def main():
                          'tmp/x.txt', 'Material/a/b.pdf', 'ToDo/Alle-TODO.md', 'Ressourcen/Bilder/Fach/x.png', 'Ressourcen/Bilder/Kursbilder/x.jpg'):
                 wie = pfad if pfad != 'agents.md' else 'AGENTS.md'   # Regeln.ist_werkzeug unterscheidet Groß/Klein, GitHub nicht
                 erwartet = ((['Werkzeug'] if rg.ist_werkzeug(wie) else []) + ([rg.team(pfad)] if rg.team(pfad) else [])
-                            + (['Entfernt'] if rg.ist_entfernt(pfad) else []))
+                            + (['Entfernt'] if rg.ist_entfernt(pfad) else [])
+                            + (['Unterricht ohne Zuordnung'] if rg.ohne_zuordnung([pfad]) else []))
                 if gesperrt_fuer(pfad, liste) != sorted(erwartet):
                     falsch.append('%s: Rulesets %s, pruefen.py %s' % (pfad, gesperrt_fuer(pfad, liste), erwartet))
             pruefe(not falsch, '%s: Die Rulesets sperren dieselben Pfade für dieselben Teams wie pruefen.py' % name, falsch)
@@ -476,7 +482,7 @@ def main():
 
         print('Jeder Push zählt für sich (UNTERRICHT_PUSHES)')
         ethik_push = kopf()
-        schreibe('Unterricht/Offen/Test-Schutz.txt', 'x')
+        schreibe('Unterricht/MGF10/LF1-FT/BW7/Frei/Test-Schutz.txt', 'x')
         commit('Später etwas anderes [intern]')
         env['UNTERRICHT_PUSHES'] = '%s:metaller' % ethik_push
         env['GITHUB_ACTOR'] = 'chefin'
@@ -494,7 +500,7 @@ def main():
         aendere_skill(9)
         commit('Skill von Werkzeug-Verantwortlichen [intern]')
         env['UNTERRICHT_PUSHES'] = '%s:metaller %s:chefin' % (ethik_push, kopf())
-        schreibe('Unterricht/Offen/Test-Schutz.txt', 'y')
+        schreibe('Unterricht/ALLE10/PuG/BW7/Frei/Test-Schutz.txt', 'y')
         commit('Noch etwas anderes [intern]')
         env['GITHUB_ACTOR'] = 'politiker'
         code, aus = pruefen('--seit', basis)
@@ -510,6 +516,12 @@ def main():
         del env['GITHUB_TRIGGERING_ACTOR']
         del env['UNTERRICHT_PUSHES']
         env['GITHUB_ACTOR'] = 'metaller'
+        git('reset', '-q', '--hard', basis)
+        schreibe('Unterricht/Offen/Entwurf/Fragen-Schutz.xml', xml)
+        commit('Unterricht ohne Zuordnung [intern]')
+        code, aus = pruefen('--seit', basis)
+        pruefe(code == 1 and 'Unterricht ohne Zuordnung' in aus and 'metaller' in aus,
+               'Unterricht ohne Zuordnung (z. B. Unterricht/Offen/): nur Werkzeug-Verantwortliche, sonst Fehler', aus)
         git('reset', '-q', '--hard', basis)
         schreibe('Unterricht/MGF10/LF1-FT/BW1/Test-Schutz/Fragen-Schutz.xml', xml)
         commit('Lernfeld der eigenen Abteilung [intern]')
@@ -1002,7 +1014,7 @@ def main():
         code, aus = pruefen('--abschluss-zurueckgehalten', zurueck, '--aktueller-push', '%s..%s' % (basis, paket_push))
         pruefe(code == 1 and 'Zurückgehalten, nicht zugestellt' in aus,
                'Abschluss-Prüfung für den Verursacher-Push: Lauf endet rot (Exit 1)', aus)
-        schreibe('Unterricht/Offen/Unbeteiligt.txt', 'ok\n')
+        schreibe('Unterricht/ALLE10/PuG/BW7/Frei/Unbeteiligt.txt', 'ok\n')
         commit('Unbeteiligter Folge-Push [intern]')
         folge_push = kopf()
         code, aus = pruefen('--seit', basis, '--zurueckhalten', zurueck, '--aktueller-push', '%s..%s' % (paket_push, folge_push))
@@ -1011,7 +1023,7 @@ def main():
         code, aus = pruefen('--abschluss-zurueckgehalten', zurueck, '--aktueller-push', '%s..%s' % (paket_push, folge_push))
         pruefe(code == 0 and 'Offener Rückhalt aus einem früheren Push' in aus,
                'Abschluss-Prüfung für unbeteiligten Folge-Push: Lauf bleibt grün (Exit 0)', aus)
-        os.remove(os.path.join(repo, 'Unterricht', 'Offen', 'Unbeteiligt.txt'))
+        os.remove(os.path.join(repo, 'Unterricht', 'ALLE10', 'PuG', 'BW7', 'Frei', 'Unbeteiligt.txt'))
         commit('Unbeteiligt aufgeräumt [intern]')
         schreibe('Unterricht/ALLE10/Eth/BW7/Testpaket/index.html', seite.replace('</html>', '<p>neu</p></html>').replace(
             'V1.2 | 31.12.2099 | Commit folgt | Tippfehler', 'V1.3 | 31.12.2099 | Commit folgt | Absatz ergänzt\nV1.2 | 31.12.2099 | Commit abc1234 | Tippfehler'))
