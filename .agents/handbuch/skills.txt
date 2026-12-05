@@ -11,6 +11,8 @@ kurs-umgestalten | Gestaltet einen vorhandenen Moodle-Kurs neu: Reiter je Klasse
 baue-arbeitsblatt | Arbeitsblatt zum Ausdrucken (drei Niveaus oder ohne) mit Lösungsblatt, als PDF nur auf deinem Rechner; ein E-Learning daraus nur auf Wunsch | /baue-arbeitsblatt Kurbeltrieb, Grundbildung Metall
 moodle-fragenersteller | Fragen für einen Moodle-Test (Moodle-XML), mit Vorschau ohne Hochladen; baut danach gleich den Test | /moodle-fragenersteller Kurbeltrieb
 moodle-test | Fertiger Test als Aktivität: in der Lernplattform nur noch wiederherstellen, Zeit, Punkte und Notenstufen sind schon eingestellt | /moodle-test Praxismodul 3D-Druck
+moodle-feedback | Feedback-Bogen (Evaluation, Blitzlicht, Selbsteinschätzung) als Moodle-XML zum Import in die Lernplattform, mit Offline-Vorschau | /moodle-feedback Evaluation Blockwoche 2
+moodle-aufgabe | Fertige Aufgaben-Aktivität (.mbz) für die Lernplattform mit Aufgabenstellung, Abgabe-Einstellungen und Bewertungsraster zum Wiederherstellen | /moodle-aufgabe Werkstattbericht Drehen
 moodle-ki-chat | Fertiger KI-Chat für die Lernplattform zu deinem Thema: Tutor, Prüfungstrainer, Feedback oder Rollenspiel, mit getesteter Persona zum Einfügen; verrät keine Lösungen | /moodle-ki-chat KI-Tutor Toleranzen
 uebungs-app | Kleines Lernspiel als eine Seite: Quiz, Lernkarten, Sortieren, Zuordnen | /uebungs-app Lernkarten zum Kurbeltrieb
 einheit-planen | Ganze Unterrichtsreihe mit echten Terminen und Kalenderdatei | /einheit-planen

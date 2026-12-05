@@ -56,10 +56,30 @@ Werkzeug-Verantwortliche richten einmal ein (Anleitung für die KI: `.agents/gem
   Freigabelinks erlaubt (z. B. in OneDrive, SharePoint oder Nextcloud). Anleitung für den Flow:
   `einrichtung-admin.md`.
 
+## Haftung und Verantwortung
+Dieses Werkzeug wird kostenlos und ohne jede Gewährleistung bereitgestellt (GNU GPL, Abschnitte 15 und 16). Die Haftung
+ist auf Vorsatz und grobe Fahrlässigkeit beschränkt, soweit das Gesetz das zulässt.
+
+- **Ihr verantwortet, was ihr baut.** Die KI macht Fehler. Prüft jede Seite, jede Lösung und jeden Test fachlich, bevor
+  Schülerinnen und Schüler damit arbeiten.
+- **Urheberrecht:** Gebt der KI nur Material, das ihr nutzen dürft. Fremde Texte und Bilder übernehmt ihr nur mit
+  passender Lizenz (z. B. CC0, CC BY mit Angabe) oder im Rahmen von § 60a UrhG, also nur für eure Klasse und nicht
+  öffentlich. Lasst Aufgaben aus Verlagsmaterial neu formulieren und Abbildungen neu zeichnen, statt sie zu übernehmen.
+- **Datenschutz:** Gebt nie Namen oder andere personenbezogene Daten von Schülerinnen und Schülern in die KI oder ins
+  Repo. Was ihr im Chat eingebt, geht an den Anbieter der KI. Klärt mit eurer Schule und ihrer oder ihrem
+  Datenschutzbeauftragten, welcher Anbieter erlaubt ist.
+- **Euer Repo muss privat sein** (siehe oben).
+
+Moodle ist eine eingetragene Marke von Moodle Pty Ltd. Dieses Projekt ist nicht mit Moodle, GitHub, Microsoft,
+Anthropic, OpenAI oder Google verbunden. Alle genannten Marken gehören ihren Inhabern. Herkunft und Lizenz der Bilder,
+Beispiele und Vorlagen in diesem Repo: `HERKUNFT.md`.
+
 ## Lizenz und Beiträge
 Copyright (C) 2026 @gretl3000. Freie Software unter der GNU General Public License, Version 3 oder später, mit einer
 Ausnahme für gebautes Unterrichtsmaterial (Seiten, Lernpakete, Tests, Kurse): Was ihr mit dem Werkzeug baut, dürft ihr
 unter einer Lizenz eurer Wahl weitergeben. Änderungen am Werkzeug selbst bleiben GPL. Einzelheiten: `LICENSE` und
 `LIZENZ-AUSNAHME.md`.
 
-Diese Vorlage entsteht aus einem privaten Repo und wird von dort aus erneuert. Fehler und Wünsche gern als Issue.
+Diese Vorlage entsteht aus einem privaten Repo und wird von dort aus erneuert, darum nimmt sie **keine Pull Requests**
+an. Fehler und Wünsche gern als Issue, ohne Daten von Schülerinnen und Schülern, ohne Passwörter und ohne fremdes
+Unterrichtsmaterial: Issues sind öffentlich.

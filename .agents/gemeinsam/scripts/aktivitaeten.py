@@ -6,6 +6,8 @@ in Git liegt, in den Teamordner kommt (Bereich unter FREIGABE-SYNC/).
   Test-<Thema>/                   Test-Aktivität (Skills moodle-fragenersteller, moodle-test)      -> Tests/<Pfad wie unter Unterricht/>
   KI-<Typ>-<Thema>/               KI-Chat-Aktivität mit Persona (Skill moodle-ki-chat)           -> KI-Chats/<Pfad wie unter Unterricht/>
                                   Typ: Tutor, Pruefungstrainer, Feedback, Rollenspiel
+  Feedback-<Thema>/               Feedback-Bogen als Moodle-XML (Skill moodle-feedback)          -> Feedbacks/<Pfad wie unter Unterricht/>
+  Aufgabe-<Thema>/                Aufgaben-Aktivität mit Raster (Skill moodle-aufgabe)           -> Aufgaben/<Pfad wie unter Unterricht/>
 
 Die Anleitung index.html neben <Ordnername>.mbz ist für Lehrkräfte: kein E-Learning, kein Lösungs-Hash, kein Leerdruck.
 Ein Ordner wie "KI-im-Betrieb" (E-Learning über KI) ist kein Aktivitätsordner: Bei KI-Chats zählt nur ein bekannter Typ.
@@ -21,6 +23,8 @@ ARTEN = (
     ('KI-Pruefungstrainer-', 'KI-Chat', 'KI-Chats'),
     ('KI-Feedback-', 'KI-Chat', 'KI-Chats'),
     ('KI-Rollenspiel-', 'KI-Chat', 'KI-Chats'),
+    ('Feedback-', 'Feedback', 'Feedbacks'),
+    ('Aufgabe-', 'Aufgabe', 'Aufgaben'),
 )
 BEREICHE = tuple(sorted({b for _, _, b in ARTEN}))
 
@@ -64,10 +68,13 @@ def git_muster(wurzel='Unterricht'):
 
 
 def ist_anleitung(pfad):
-    """index.html in einem Aktivitätsordner neben <Ordnername>.mbz (Anleitung für Lehrkräfte, kein E-Learning).
+    """index.html in einem Aktivitätsordner neben <Ordnername>.mbz (oder bei Feedback neben <Ordnername>.xml).
     Nimmt einen absoluten oder relativen Pfad; relative Pfade gelten ab dem aktuellen Ordner."""
     voll = os.path.abspath(pfad)
     ordner = os.path.dirname(voll)
     name = os.path.basename(ordner)
-    return (os.path.basename(voll) == 'index.html' and ist_aktivitaetsordner(name)
-            and os.path.isfile(os.path.join(ordner, name + '.mbz')))
+    if os.path.basename(voll) != 'index.html' or not ist_aktivitaetsordner(name):
+        return False
+    if os.path.isfile(os.path.join(ordner, name + '.mbz')):
+        return True
+    return art(name) == 'Feedback' and os.path.isfile(os.path.join(ordner, name + '.xml'))

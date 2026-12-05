@@ -25,7 +25,7 @@ wird. Rulesets, Zugang zu den Teams und Freigabe: `schutz-admin.md`.
   Zweifel an) und `Zustellung`. Bei `Schutz | aus` entfallen Zugang zu den Teams und Rulesets, bei
   `Zustellung | download` legt der Lauf die Pakete als Download ab (Actions → Lauf → Artifacts) statt an den Flow.
 - Der Flow (Power Automate, eigenes Dienstkonto, Schreibrecht auf den ganzen Ordner `FREIGABE-SYNC`) nimmt in `Pakete/`,
-  `Kurse/`, `Tests/` und `KI-Chats/` samt Unterordnern nur `.html`, `.mbz`, `.xml` und `_scorm.zip` an, ganz oben nur das Handbuch.
+  `Kurse/`, `Tests/`, `KI-Chats/`, `Feedbacks/` und `Aufgaben/` samt Unterordnern nur `.html`, `.mbz`, `.xml` und `_scorm.zip` an, ganz oben nur das Handbuch.
   Er ersetzt eine vorhandene Datei an Ort und Stelle (der Download-Link bleibt) und legt fehlende Unterordner an.
 
 ## Power Automate einrichten (nur bei `Zustellung | power-automate`)

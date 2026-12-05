@@ -40,6 +40,12 @@ def main():
     pruefe(pz.ziel_datei(k) == ('KI-Chats/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen', 'KI-Tutor-Toleranzen.mbz'), 'KI-Chat-Ordner unter KI-Chats/ mit gleichem Pfad')
     pruefe(pz.ziel_datei(k, probe=True)[0] == 'KI-Chats/_Pilot/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen', 'KI-Chat als Probe unter KI-Chats/_Pilot')
     pruefe(pz.erlaubt(*pz.ziel_datei(k)), 'KI-Chat-Ordner nimmt der Flow an')
+    fb = 'Unterricht/MGF10/LF1-FT/BW2/Feedback-Blockwoche-2/Feedback-Blockwoche-2.xml'
+    pruefe(pz.ziel_datei(fb) == ('Feedbacks/MGF10/LF1-FT/BW2/Feedback-Blockwoche-2', 'Feedback-Blockwoche-2.xml'), 'Feedback-Ordner unter Feedbacks/')
+    pruefe(pz.erlaubt(*pz.ziel_datei(fb)), 'Feedback-Ordner nimmt der Flow an')
+    ag = 'Unterricht/MGF10/LF1-FT/BW2/Aufgabe-Werkstattbericht/Aufgabe-Werkstattbericht.mbz'
+    pruefe(pz.ziel_datei(ag) == ('Aufgaben/MGF10/LF1-FT/BW2/Aufgabe-Werkstattbericht', 'Aufgabe-Werkstattbericht.mbz'), 'Aufgabe-Ordner unter Aufgaben/')
+    pruefe(pz.erlaubt(*pz.ziel_datei(ag)), 'Aufgabe-Ordner nimmt der Flow an')
     pruefe(pz.ziel_datei('Unterricht/MGF10/LF1-FT/BW2/KI-im-Betrieb/index.html') is None, 'E-Learning über KI ist kein KI-Chat-Ordner (wird Paket)')
     pruefe(pz.einordnen(m, 'Unterricht/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen') == ('datei', 'Unterricht/MGF10/LF1-FT/BW2/KI-Tutor-Toleranzen'), 'KI-Chat-Ordner von Hand: als Dateien aus Git')
     pruefe(pz.ziel_datei('Unterricht/ALLE10/PuG/BW3/Duale-Ausbildung/index.html') is None, 'eine Seite wird nicht als Datei geschickt (wird Paket)')
@@ -56,7 +62,7 @@ def main():
     pruefe(pz.erlaubt('Tests/A/B', 'Vorschau.html') and pz.erlaubt('Pakete/A/B', 'a_scorm.zip'), 'Tests und Pakete mit Unterordnern')
     pruefe(not pz.erlaubt('Tests/A', 'bild.png'), 'andere Endungen gesperrt')
     pruefe(not pz.erlaubt('Tests/../x', 'a.xml') and not pz.erlaubt('Tests\\A', 'a.xml'), '.. und \\ im Pfad gesperrt')
-    pruefe(not pz.erlaubt('Anderes', 'a.xml'), 'nur Pakete/, Kurse/, Tests/, KI-Chats/')
+    pruefe(not pz.erlaubt('Anderes', 'a.xml'), 'nur erlaubte Bereiche unter FREIGABE-SYNC/')
 
     print('Zurückgehalten (pruefen.py --zurueckhalten, paket-zustellen.py --ohne)')
     z = {'Unterricht/ALLE10/Eth/BW7/Thema/', 'Unterricht/ALLE10/Eth/Kurs-ALLE10-Eth.json'}

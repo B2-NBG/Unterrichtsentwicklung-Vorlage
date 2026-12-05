@@ -52,7 +52,9 @@ def main():
     pruefe(not a.ist_aktivitaetsordner('Toleranzen-6-Testvorbereitung'), 'Testvorbereitung ist kein Test-Ordner')
     pruefe(a.bereich('Test-Reibung') == 'Tests' and a.bereich('Reibung') is None, 'Bereich im Teamordner')
     pruefe(a.bereich_im_pfad(['MGF10', 'LF1-FT', 'BW2', 'KI-Tutor-Toleranzen']) == 'KI-Chats', 'Bereich aus Pfadteilen')
-    pruefe(a.BEREICHE == ('KI-Chats', 'Tests'), 'alle Bereiche')
+    pruefe(a.art('Feedback-Blockwoche-1') == 'Feedback' and a.bereich('Feedback-Blockwoche-1') == 'Feedbacks', 'Feedback-Ordner')
+    pruefe(a.art('Aufgabe-Werkstattbericht') == 'Aufgabe' and a.bereich('Aufgabe-Werkstattbericht') == 'Aufgaben', 'Aufgabe-Ordner')
+    pruefe(a.BEREICHE == ('Aufgaben', 'Feedbacks', 'KI-Chats', 'Tests'), 'alle Bereiche')
     pruefe(':(glob)Unterricht/**/KI-Tutor-*/**' in a.git_muster() and ':(glob)Unterricht/**/Test-*/**' in a.git_muster(),
            'Git-Muster für alle Arten')
 
@@ -61,6 +63,11 @@ def main():
     try:
         pruefe(a.ist_anleitung(anlegen(tmp, 'Test-Reibung')), 'Test-Anleitung neben .mbz')
         pruefe(a.ist_anleitung(anlegen(tmp, 'KI-Tutor-Toleranzen')), 'KI-Chat-Anleitung neben .mbz')
+        pruefe(a.ist_anleitung(anlegen(tmp, 'Aufgabe-Werkstattbericht')), 'Aufgabe-Anleitung neben .mbz')
+        fb_idx = anlegen(tmp, 'Feedback-Blockwoche-1', mbz=False)
+        with open(os.path.join(os.path.dirname(fb_idx), 'Feedback-Blockwoche-1.xml'), 'w', encoding='utf-8') as f:
+            f.write('<FEEDBACK/>')
+        pruefe(a.ist_anleitung(fb_idx), 'Feedback-Anleitung neben .xml')
         pruefe(not a.ist_anleitung(anlegen(tmp, 'KI-Tutor-Ohne', mbz=False)), 'ohne .mbz keine Anleitung')
         pruefe(not a.ist_anleitung(anlegen(tmp, 'KI-im-Betrieb')), 'unbekannter Typ: keine Anleitung')
         andere = os.path.join(os.path.dirname(anlegen(tmp, 'KI-Feedback-Bericht')), 'Vorschau.html')

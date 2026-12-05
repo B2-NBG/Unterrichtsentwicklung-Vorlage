@@ -5,9 +5,9 @@ Zustellweg laut Schulprofil (`schule.txt`, `Zustellung`): **<!-- AUTO:zustellung
 
 - **Nur über GitHub.** Nach jedem Push auf `main` baut der Workflow "Bauen und zustellen" jedes Lernpaket, dessen
   Themenordner sich geändert hat, und jeden Kurs, dessen Kursplan oder eine darin ohne Link genannte Datei sich
-  geändert hat (Banner, Test-`.mbz`, Dateien, mitgelieferte Lernpakete). Geänderte Test-Ordner (zur Archivierung nach
-  `Tests/<gleicher Pfad wie unter Unterricht/>`), KI-Chat-Ordner (nach `KI-Chats/<gleicher Pfad wie unter Unterricht/>`)
-  und das Handbuch schickt er unverändert mit. Kein Rechner kopiert selbst.
+  geändert hat (Banner, Test-`.mbz`, Dateien, mitgelieferte Lernpakete). Geänderte Aktivitätsordner (Tests nach
+  `Tests/`, KI-Chats nach `KI-Chats/`, Feedbacks nach `Feedbacks/`, Aufgaben nach `Aufgaben/`, jeweils mit dem
+  gleichen Pfad wie unter `Unterricht/`) und das Handbuch schickt er unverändert mit. Kein Rechner kopiert selbst.
   - `power-automate`: Ein Flow legt alles in den Teamordner (<!-- AUTO:teamordner -->(im Schulprofil keiner, Zustellung "download")<!-- /AUTO:teamordner -->,
     OneDrive/SharePoint), in denselben Unterordner wie die Quelle.
   - `download`: Der Lauf bietet alles als Download an (Actions → Lauf → Artifacts, "Pakete-<Nummer>", Unterordner wie
@@ -21,7 +21,7 @@ Zustellweg laut Schulprofil (`schule.txt`, `Zustellung`): **<!-- AUTO:zustellung
   (`unterrichtsmaterial.gebaut()`, `<Temp>/Unterricht-gebaut/FREIGABE-SYNC/…`).
 - **Gleicher Name wird ersetzt,** der Download-Link bleibt. Der volle Paketname bleibt auch im Unterordner (ein
   heruntergeladenes Paket ist allein erkennbar).
-- **Kurse, Tests und KI-Chats haben keinen Link:** Die Lehrkraft lädt die `.mbz` aus dem Teamordner bzw. dem Download in die
+- **Kurse, Tests, KI-Chats, Feedbacks und Aufgaben haben keinen Link:** Die Lehrkraft lädt die `.mbz` bzw. `.xml` aus dem Teamordner bzw. dem Download in die
   Lernplattform hoch (Wiederherstellen). Tests im Kurs behalten das Kennwort aus ihrer `.mbz` (Platzhalter
   "Bitte_neu_vergeben").
 - **Vorschau der Tests:** `Vorschau.html` erzeugt `quiz-vorschau.py`; aktuell hält sie `pruefen.py --erneuern` (vor

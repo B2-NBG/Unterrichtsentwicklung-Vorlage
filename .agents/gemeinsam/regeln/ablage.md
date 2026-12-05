@@ -25,20 +25,20 @@ Gilt für alles in `Unterricht/`, `FREIGABE-SYNC/` (Gebautes, `zustellung.md`) u
 | Übungs-App | `<Thema>-Uebung/` | uebungs-app |
 | Testvorbereitung | `<Thema>-Testvorbereitung/` | baue-testvorbereitung |
 | Test | `Test-<Thema>/` mit `Fragen-<Thema>.xml`, `Test-<Thema>.mbz`, `index.html` (Anleitung), `Vorschau.html` | moodle-fragenersteller, moodle-test |
+| Feedback-Bogen (Moodle) | `Feedback-<Thema>/` mit `Feedback-<Thema>.xml` und `index.html` (Vorschau & Anleitung) | moodle-feedback |
+| Aufgabe (Moodle) | `Aufgabe-<Thema>/` mit `Aufgabe-<Thema>.xml`, `Aufgabe-<Thema>.mbz` und `index.html` (Anleitung & Raster) | moodle-aufgabe |
 | KI-Chat | `KI-<Typ>-<Thema>/` (Typ `Tutor`, `Pruefungstrainer`, `Feedback` oder `Rollenspiel`) mit `Persona-<Typ>-<Thema>.xml`, `KI-<Typ>-<Thema>.mbz`, `index.html` (Anleitung) | moodle-ki-chat |
 | Unterrichtsplan | `<Thema>-Unterrichtsplan/` (mit `.ics`) | einheit-planen |
 | Feedback | `<JJJJ-MM-TT>-<Aufgabe>-Feedback/` (bleibt lokal, `.gitignore`) | raster-feedback |
 | Kursplan | eine Datei, kein Ordner: `Unterricht/<Klasse>/<Fach>/Kurs-<Klasse>-<Fach>.json` oder `Unterricht/<Klasse>/Kurs-<Klasse>.json` (mehrere Fächer). Mehrere Kurse am selben Ort: Zusatz anhängen (`Kurs-ALLE-BerHan-3D-Druck.json`). Nie eine Jahreszahl im Dateinamen: Das Schuljahr steht im Plan (`vollname` "… SJ 2026/2027", `kurzname` "… 26/27") | baue-kurs |
 
-**Keine Quizze, immer Tests:** Wünscht die Lehrkraft Fragen für die Lernplattform (auch "Quiz"), entsteht ein Test "Ohne
-Niveaus". Kein `-Quiz`-Ordner, kein Lernpfad mit Niveaus. In der Lernplattform heißt der Test "Test - <Thema>".
+**Keine Quizze, immer Tests:** Wünscht die Lehrkraft Fragen für die Lernplattform (auch "Quiz"), entsteht ein Test "Ohne Niveaus". Kein `-Quiz`-Ordner, kein Lernpfad mit Niveaus. In der Lernplattform heißt der Test "Test - <Thema>".
 
 ## Gebautes
-Lernpakete und Kurssicherungen (Namen, Umbenennen) entstehen nur über GitHub unter `FREIGABE-SYNC/`: `zustellung.md`. Tests und KI-Chats bleiben in ihrem Ordner in `Unterricht/`. `NurLokal/` ist der lokale Arbeitsordner (nicht in Git), `NurLokal/Arbeitsblaetter/` die Ablage der analogen Arbeitsblätter.
+Lernpakete und Kurssicherungen (Namen, Umbenennen) entstehen nur über GitHub unter `FREIGABE-SYNC/`: `zustellung.md`. Aktivitätsordner (Tests, KI-Chats, Feedbacks, Aufgaben) bleiben in `Unterricht/`. `NurLokal/` ist der lokale Arbeitsordner (nicht in Git), `NurLokal/Arbeitsblaetter/` die Ablage der analogen Arbeitsblätter.
 
 ## Schreibweise von Ordner- und Dateinamen
-Gilt auch für SCORM-Pakete und das PDF aus "Als PDF speichern". `unterrichtsmaterial.py` prüft Zeichen, erstes Zeichen
-groß und Umlaute; von Hand gilt (vor dem Speichern prüfen):
+Gilt auch für SCORM-Pakete und das PDF aus "Als PDF speichern". `unterrichtsmaterial.py` prüft Zeichen, erstes Zeichen groß und Umlaute; von Hand gilt (vor dem Speichern prüfen):
 - Deutsche Rechtschreibung: Nomen und Nominalisierungen groß, Verben, Adjektive, Artikel und Bindewörter klein
   (`Stueckliste-und-Zeichnungen-lesen`, `Unser-Leitbild-kennen-und-leben`), Abkürzungen wie
   üblich (`ISO`, `IHK`, `BW1`). Gibt es einen Seitentitel, dessen Schreibweise übernehmen. Umlaute als ae/oe/ue/ss.
