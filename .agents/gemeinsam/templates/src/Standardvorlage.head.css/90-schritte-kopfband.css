@@ -1,0 +1,60 @@
+  /* ---------- Lernschritte im Kern (bisher Allgemeinbildung.html): dunkles Kopfband und Schritt-Leiste ----------
+     Kopfband nur mit <meta name="kopf" content="band"> (Standard: Schriftfeld). Schritt-Leiste und Schritte greifen von selbst,
+     sobald es main > section.step gibt (Script: 97-schritte.js). Steht am Ende, damit es wie bisher die Regeln davor überschreibt;
+     :where() hält das Gewicht der Selektoren wie in Allgemeinbildung.html. */
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock { max-width:none; margin:0; padding:16px max(16px, calc(50% - 440px)) 14px; background:var(--band); color:var(--onBand); }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb { border:0; border-radius:0; overflow:visible; background:transparent; gap:8px; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb > div { border:1px solid var(--schul-papier-22); border-radius:10px; background:var(--schul-papier-7); color:var(--onBand); padding:6px 10px; overflow-wrap:anywhere; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb small { color:var(--onBand2); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb .name { grid-column:1/-1; grid-row:auto; border:0; background:none; padding:0 0 8px; display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:16px; align-items:center; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb .name > :not(.logo) { grid-column:2; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb .name .logo { grid-column:1; grid-row:1 / span 3; height:58px; width:auto; background:var(--schul-papier); border-radius:10px; padding:5px; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb .name h1 { color:var(--onBand); font-size:clamp(1.35rem, 3.6vw, 1.9rem); margin:2px 0 0; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb .name p { color:var(--onBand2); margin:2px 0 0; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb .who { background:var(--schul-akzent-16); border-color:var(--amber); }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb .who b { font-size:1.1rem; }
+  @media (max-width:700px) { :where(:root:has(meta[name="kopf"][content="band"])) .tb { grid-template-columns:repeat(2, minmax(0, 1fr)); } :where(:root:has(meta[name="kopf"][content="band"])) .tb .who { grid-column:1/-1; } }
+  /* Variante "kurz" (Ethik): neben dem Titel nur die Name-Zelle */
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb.kurz { grid-template-columns:minmax(0, 1fr) minmax(0, 15rem); }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb.kurz .name { grid-column:1; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .tb.kurz .who { align-self:center; }
+  @media (max-width:700px) { :where(:root:has(meta[name="kopf"][content="band"])) .tb.kurz { grid-template-columns:minmax(0, 1fr); } }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools { margin:12px 0 0; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools button { background:transparent; color:var(--onBand); border:2px solid var(--schul-papier-50); border-radius:10px; padding:6px 14px; font-weight:700; min-height:40px; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools button:hover { border-color:var(--onBand); }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools #pdfBtn { background:var(--amber); border-color:var(--amber); color:var(--schul-haupt); }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools #subBtn { background:#1F7A4D; border-color:#1F7A4D; color:#fff; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools button[aria-pressed="true"] { background:var(--schul-akzent-20); border-color:var(--amber); }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools .info { color:var(--onBand2); }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools .info.bad { color:#FFB4AE; }
+  :where(:root:has(meta[name="kopf"][content="band"])) .titleblock .tools .info.res { color:var(--onBand); }
+
+  /* Schritt-Leiste und Schritte */
+  #stepnav { position:sticky; top:0; z-index:6; background:var(--paper); border-bottom:1px solid var(--line); padding:10px max(16px, calc(50% - 440px)); display:flex; gap:8px; overflow-x:auto; }
+  #stepnav:empty { display:none; }
+  #stepnav .pill { flex:0 0 auto; min-width:44px; height:44px; border-radius:22px; border:2px solid var(--accent); background:transparent; color:var(--accent); font-weight:700; cursor:pointer; position:relative; padding:0 14px; }
+  #stepnav .pill.on { background:var(--accent); color:var(--paper); }
+  #stepnav .pill.done::after { content:""; position:absolute; top:-3px; right:-3px; width:14px; height:14px; border-radius:50%; background:var(--teal); border:2px solid var(--paper); }
+  main.wrap:has(> section.step) { max-width:880px; padding:22px 16px 60px; }
+  body.stepsOn .step:not(.on) { display:none; }
+  body.printAll .step { display:block !important; }
+  body.printAll .step.result { display:none !important; }
+  .lesson { font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--amberInk); font-weight:700; margin-bottom:4px; }
+
+  @media print {
+    :root:root:root:has(meta[name="kopf"][content="band"]) { --accent:var(--schul-haupt); --band:#ffffff; --onBand:#000000; --onBand2:#4d5d6e; }
+    :where(:root:has(meta[name="kopf"][content="band"])) .titleblock { background:none; color:#000; padding:0; }
+    :where(:root:has(meta[name="kopf"][content="band"])) .tb { gap:0; border:2px solid #1d2b3a; grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    :where(:root:has(meta[name="kopf"][content="band"])) .tb > div { border:1px solid #1d2b3a; border-radius:0; background:#fff; color:#000; overflow-wrap:normal; }
+    :where(:root:has(meta[name="kopf"][content="band"])) .tb .who { grid-column:auto; }
+    :where(:root:has(meta[name="kopf"][content="band"])) .tb .name { padding:6px 10px; }
+    :where(:root:has(meta[name="kopf"][content="band"])) .tb .name .logo { height:44px; padding:0; }
+    :where(:root:has(meta[name="kopf"][content="band"])) .tb.kurz { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    :where(:root:has(meta[name="kopf"][content="band"])) .tb.kurz .name { grid-column:1/3; }
+    :where(:root:has(meta[name="kopf"][content="band"])) .tb.kurz .who { align-self:stretch; }
+    #stepnav, .step .pager, .step.result { display:none !important; }
+    :where(:root:has(main > section.step)) :is(.ph-btn, .ph-time) { display:none !important; }
+    .step { display:block !important; margin-bottom:18px; }
+    :where(:root:has(main > section.step)) .card { border-color:#999; }
+    :where(:root:has(main > section.step)) :is(.phasebar, .pf, .tag, .lesson) { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }

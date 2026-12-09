@@ -1,0 +1,89 @@
+  /* Druck: A4, immer helles Farbschema, Seitenzahlen unten. Kopfzeile (Titel, Name) setzt das Script vor dem Drucken. */
+  @page { size:A4; margin:22mm 16mm 20mm;
+          @bottom-right { content:"Seite " counter(page) " von " counter(pages); font:9pt Arial, sans-serif; color:#555; } }
+  @page quer { size:A4 landscape; }
+  @media print {
+    :root:root:root { --paper:#fbfcfd; --grid:transparent; --ink:#1d2b3a; --ink2:#4d5d6e; --line:#b9c6d3; --panel:#ffffff;
+          --yellowSoft:#fff4cc; --red:#c8322f; --redSoft:#fbe6e5; --green:#1f7a4a; --greenSoft:#e2f3ea; --blue:#1f5f99; --blueSoft:#e5eef7; --black:#111111;
+          --accent:var(--schul-haupt); color-scheme:light; }
+    body { background:#fff; color:#000; font-size:11.5pt; background-image:none; }
+    .tools, #chnav, .pager, .ch-result, #page-error, #saveAlarm, #ampel, .modal, .paper, .pruef, .pfad-wahl, .zurueck-knopf, .lk-cockpit, .lk-meta, .ph-btn, .ph-time, .sf-szene, .mat-bezug { display:none !important; }
+    .ch-pane { display:block !important; }
+    .titleblock { margin:0; padding:0; max-width:none; }
+    .tb .ver[data-datum]::after { content:" · " attr(data-datum); }
+    .wrap { max-width:none; padding:0; }
+    figure.fig img { border:0; padding:0; }
+    .tblwrap { overflow:visible; }
+    .card.sf { background:none !important; }
+    .card.ic, .box.ic { background:none !important; box-shadow:none; border:1.5px dashed #000 !important; }
+    .level > h2 { background:none; color:#000 !important; border:1px solid #000; }
+    .card.sf > .sf-tag, .sf-mini { background:none; color:#000; border:1px solid #000; }
+    .sprung-link { color:inherit; text-decoration:none; font-weight:inherit; }
+    .sprung-link::after { content:""; }
+    th { background:var(--blueSoft); color:var(--ink); }
+    /* Seitenumbrüche: Kurze Aufgaben (.keep, setzt das Script vor dem Drucken) bleiben zusammen. */
+    .task.keep, .card.keep, .merke, .warn, .box, li, tr, img, svg, canvas, figure, textarea, .lines, label { break-inside:avoid; }
+    h2, h3, .tt, .phasehead, .phasebar, .goal, .chnum, .tag, .lead { break-after:avoid; }
+    .phasebar { break-inside:avoid; box-shadow:none !important; animation:none; }
+    .task > :is(p, div, ol, ul):has(+ :is(svg, img, figure, canvas)) { break-after:avoid; }
+    p { orphans:3; widows:3; }
+    .task > .tt::after, body .task > .tt::before { display:none !important; }
+    /* Nicht bearbeitete Aufgaben: nur Titel und Hinweis, dass hier etwas fehlt */
+    .task[data-done="0"] { border:1px dashed var(--red); border-left:5px solid var(--red); background:var(--redSoft); }
+    .task[data-done="0"] > *:not(.tt) { display:none !important; }
+    .task[data-done="0"]::after { content:"Hier fehlt noch etwas: Diese Aufgabe wurde nicht bearbeitet."; display:block; color:var(--red); font-weight:700; }
+    .answers { break-before:page; border-top:none; }
+    .phasehead { break-inside:avoid; break-after:avoid; }
+    .chip { border-color:#4d5d6e; color:#000 !important; background:none !important; }
+    /* C2: jedes Kapitel und jeder Schritt auf neuer Seite; C4: Niveau-Überschrift bleibt bei ihrer ersten Aufgabe */
+    main > section.ch ~ section.ch, .ch-pane ~ .ch-pane, main > section.step ~ section.step { break-before:page; }
+    .level > h2 { display:block; width:fit-content; break-after:avoid; }
+    /* C5: breite Tabellen (Notizbuch 30.11.2026): nie rollen, keine Mindestbreiten, table.wide im Querformat */
+    :is(.tw, .tblwrap, .scroll) { overflow:visible !important; }
+    .task :is(.tw, .tblwrap, .scroll) td :is(input[type=text], input[type=number]) { min-width:0 !important; width:100%; box-sizing:border-box; }
+    .task :is(.tw, .tblwrap, .scroll) td .pblank { min-width:0 !important; width:100%; margin:0; }
+    .task :is(.tw, .tblwrap, .scroll) :is(th, td) { padding:4px 5px; min-width:0 !important; }
+    .task :is(.tw, .tblwrap, .scroll) th { font-size:.8rem; }
+    :is(.tw, .tblwrap, .scroll):has(> table.wide), table.wide { page:quer; }
+    table.wide { font-size:.8rem; } table.wide th { font-size:.74rem; } table.wide td { padding:2px 4px; }
+    /* Leeres Arbeitsblatt (Lehrkraft-Modus): alle Aufgaben ohne Einträge, ohne Lösungen, Schreiblinien statt Textfeldern */
+    body.blankPrint .answers, body.blankPrint .sol-only, body.blankPrint details.sol, body.blankPrint .feld-loes, body.blankPrint #subNote, body.blankPrint .no-pdf, body.blankPrint .sol-note, body.blankPrint .blank-skip { display:none !important; }
+    /* Vergleichs-Notizen im normalen Ausdruck nur zeigen, wenn etwas eingetragen wurde */
+    .sol-note:not([data-has-note="1"]) { display:none !important; }
+    body.submitted:not(.blankPrint) .task[data-done="0"] > .sol-note[data-has-note="1"] { display:block !important; }
+    body.blankPrint .task textarea { border:0; border-radius:0; resize:none; padding:0; background:repeating-linear-gradient(transparent, transparent 31px, var(--line) 31px, var(--line) 32px); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body.blankPrint .task :is(input[type=text], input[type=number]) { border:0; border-bottom:1px solid var(--ink); border-radius:0; background:transparent; min-width:9em; }
+    body.blankPrint .pwords { -webkit-print-color-adjust:exact; print-color-adjust:exact; break-inside:avoid; }
+  }
+  /* Leeres Arbeitsblatt (wie die Druckfassungen der Skripte fürs Zeichnen): gilt schon auf dem Bildschirm, solange der Druckdialog offen ist,
+     damit die Seitenumbrüche mit den Papierfassungen gemessen werden. Erzeugte Elemente tragen data-blank und werden danach entfernt. */
+  .print-alt, .pmeta { display:none; }
+  body.blankPrint .print-alt { display:block; }
+  body.blankPrint span.print-alt, body.blankPrint b.print-alt { display:inline; }
+  body.blankPrint .screen-only, body.blankPrint .task select, body.blankPrint .task input[data-score], body.blankPrint .blank-skip { display:none !important; }
+  body.blankPrint .pmeta { display:flex; gap:8mm; margin:3mm 0 1mm; font-size:10.5pt; }
+  .pmeta span { flex:1; display:flex; gap:2mm; align-items:flex-end; white-space:nowrap; }
+  .pmeta i { flex:1; border-bottom:1px solid var(--ink); height:1.3em; }
+  body.blankPrint #nameOut { display:block; min-height:1.4em; border-bottom:1px solid var(--ink); }
+  body.blankPrint .task :is(input, textarea)::placeholder { color:transparent; }
+  .pblank { display:inline-block; min-width:26mm; height:1.15em; border-bottom:1px solid var(--ink); vertical-align:-.2em; margin:0 .3em; text-align:right; }
+  .pblank .pnr { font-size:.78em; color:var(--ink2); vertical-align:.5em; }
+  .pbox { display:inline-block; border:1px solid var(--ink); background:#fff; min-width:16mm; min-height:1.3em; text-align:right; }
+  .popt { font-size:.82em; color:var(--ink2); }
+  .pwords { font-size:.9em; background:#f1f3f5; border:1px solid var(--line); border-radius:3px; padding:2mm 3mm; margin:.5em 0; }
+  .pwords b { margin-right:.4em; }
+  .pwords span { display:block; }
+  body.blankPrint .task input:is([type=checkbox], [type=radio]) { -webkit-appearance:none; appearance:none; width:1.05em; height:1.05em; border:1.5px solid var(--ink); border-radius:2px; background:#fff; vertical-align:-.15em; margin:0 .4em 0 0; }
+  body.blankPrint .task input[type=radio] { border-radius:50%; }
+  /* Bausteine für Papierfassungen (druckfassung.md): Nummernkasten, leerer Kreis, Schrittliste, Bildtafel */
+  .nbox { display:inline-block; width:10mm; height:7mm; border:1px solid var(--ink); vertical-align:middle; margin-right:3mm; flex:none; }
+  .pcircle { display:inline-block; width:8mm; height:8mm; border:1.5px solid var(--ink); border-radius:50%; background:#fff; vertical-align:middle; }
+  ol.psteps li { margin:0 0 2.5mm; }
+  .pgrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:3mm; }
+  .pfig2 { display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+  .pgrid figure, .pfig2 figure { margin:0; border:1px solid var(--line); padding:1mm; text-align:center; break-inside:avoid; }
+  .pgrid img, .pfig2 img { width:100%; height:auto; }
+  .pgrid figcaption, .pfig2 figcaption { font-size:8.5pt; }
+  .blank-opts { display:none; }
+  /* Weniger Bewegung, wenn das Gerät es wünscht (Barrierefreiheit) */
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } .sf-plopp .p, .sf-szene * { animation:none !important; opacity:1 !important; transform:none !important; } }

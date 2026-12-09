@@ -1,0 +1,4 @@
+# Herkunft der Inhalte dieser Seite (quellen.md). Eine Zeile je Inhalt: Datei | Quelle | Lizenz | Ampel
+# Ampel: grün (eigenes Werk, auch mit KI, gemeinfrei, CC0, CC BY mit Angabe auf der Seite); gelb (§ 60a UrhG)
+# und rot gehören nicht in die Seite. "Seite" = der Text der Seite, Dateien liegen in bilder/.
+Seite | Beispiel, für die Vorlage selbst geschrieben (mit KI erstellt) | eigenes Werk, GPL wie die Vorlage | grün

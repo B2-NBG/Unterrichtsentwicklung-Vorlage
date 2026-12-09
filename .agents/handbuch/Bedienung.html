@@ -1,0 +1,1227 @@
+<!doctype html>
+<!--
+  Interaktive VS-Code-Bedienungsanleitung für das Kollegium (reine Vollbild-VS-Code-Oberfläche, vektorisiert, offline).
+  Bereiche zwischen AUTO-Kommentaren erzeugt .agents/handbuch/bedienung.py (auch über pruefen.py --erneuern), nie von Hand ändern.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VS Code Bedienung – Unterrichtsentwicklung</title>
+<!-- AUTO:erscheinungsbild --><style id="erscheinungsbild">:root { --schul-haupt:#2F4858; --schul-akzent:#F6AE2D; --schul-zweit:#33658A; --schul-dritt:#86BBD8; --schul-papier:#FAFAF7; --schul-band-text:#D5DEE5; --schul-akzent-16:rgba(246,174,45,.16); --schul-akzent-20:rgba(246,174,45,.2); --schul-papier-7:rgba(250,250,247,.07); --schul-papier-22:rgba(250,250,247,.22); --schul-papier-50:rgba(250,250,247,.5); }</style><!-- /AUTO:erscheinungsbild -->
+<style>
+  :root {
+    --bg:#181818; --side:#181818; --bar:#181818; --tabbar:#181818; --ed:#1F1F1F; --input:#2B2B2B;
+    --line:#2B2B2B; --line2:#3C3C3C; --hover:#2A2D2E; --sel:#04395E;
+    --ink:#CCCCCC; --ink2:#ECECEC; --muted:#8B8B8B; --blue:#0078D4; --blueH:#1B8AE0; --blueTxt:#4DAAFC;
+    --mod:#E2C08D; --new:#73C991; --del:#F14C4C; --ign:#6F6F6F;
+    /* Modern Overfly Palette (Glass Slate + Cyan / Indigo / Emerald / Rose) */
+    --ov-bg:rgba(15, 23, 42, .92); --ov-bg2:rgba(30, 41, 59, .86);
+    --ov-cyan:#38BDF8; --ov-indigo:#818CF8; --ov-emerald:#34D399; --ov-rose:#FB7185; --ov-sky:#7DD3FC;
+    --ease:cubic-bezier(.22, 1, .36, 1);
+    --font:"Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --mono:Consolas, "SF Mono", Menlo, monospace;
+    color-scheme:dark;
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:13px/1.4 var(--font); user-select:none; }
+  button { font:inherit; color:inherit; }
+  code, kbd { font-family:var(--mono); font-size:11.5px; }
+  kbd { background:#2D2D2D; border:1px solid #454545; border-bottom-width:2px; border-radius:4px; padding:1px 5px; color:#DDD; }
+
+  @keyframes popIn { from { opacity:0; transform:translateY(-6px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+  @keyframes fadeSlide { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes treeReveal { from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes hsPulse { 0% { box-shadow:0 0 0 0 rgba(56,189,248,.75); } 70% { box-shadow:0 0 0 8px rgba(56,189,248,0); } 100% { box-shadow:0 0 0 0 rgba(56,189,248,0); } }
+  @keyframes tourGlow { 0%, 100% { box-shadow:0 0 0 4px rgba(56,189,248,.32), 0 0 24px rgba(129,140,248,.35); } 50% { box-shadow:0 0 0 7px rgba(56,189,248,.48), 0 0 34px rgba(52,211,153,.4); } }
+  @keyframes floatIn { from { opacity:0; transform:translate(-50%, 18px) scale(.95); } to { opacity:1; transform:translate(-50%, 0) scale(1); } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+  /* Fullscreen VS Code Grid */
+  .vsc { display:grid; grid-template-rows:35px minmax(0,1fr) 22px; width:100vw; height:100vh; overflow:hidden; }
+
+  /* 1. TITLE BAR (100% authentic VS Code) */
+  .titlebar { background:var(--bar); border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 8px; gap:6px; font-size:12px; }
+  .tb-logo { width:22px; height:22px; display:grid; place-items:center; color:#0098FF; flex:none; }
+  .tb-menu { display:flex; gap:1px; }
+  .tb-menu button { background:transparent; border:0; padding:3px 7px; border-radius:4px; color:#CCC; cursor:pointer; transition:background .15s var(--ease), color .15s; }
+  .tb-menu button:hover { background:var(--hover); color:#FFF; }
+  .tb-nav { display:flex; gap:2px; margin-left:auto; color:#888; }
+  .tb-nav button { background:transparent; border:0; width:24px; height:24px; border-radius:4px; cursor:pointer; display:grid; place-items:center; transition:background .15s; }
+  .tb-nav button:hover { background:var(--hover); color:#FFF; }
+  .tb-cmd { position:relative; width:min(440px, 36vw); height:24px; background:#242424; border:1px solid #3C3C3C; border-radius:6px; display:flex; align-items:center; justify-content:center; gap:6px; color:#CCC; cursor:pointer; padding:0 10px; transition:background .18s var(--ease), border-color .18s var(--ease); }
+  .tb-cmd:hover { background:#2B2B2B; border-color:#5A5A5A; color:#FFF; }
+  .tb-right { margin-left:auto; display:flex; align-items:center; gap:3px; }
+  .lay-btn { width:26px; height:24px; background:transparent; border:1px solid transparent; border-radius:4px; display:grid; place-items:center; cursor:pointer; color:#9E9E9E; padding:0; transition:background .15s, color .15s; }
+  .lay-btn:hover { background:var(--hover); color:#FFF; }
+  .lay-btn.on { color:#E8E8E8; }
+  .win-ctrls { display:flex; margin-left:4px; color:#AAA; }
+  .win-ctrls span { width:34px; height:34px; display:grid; place-items:center; font-size:11px; }
+
+  /* 2. WORKBENCH BODY */
+  .wb { display:grid; grid-template-columns:48px 262px minmax(0,1fr) 334px; min-height:0; overflow:hidden; transition:grid-template-columns .28s var(--ease); }
+  .wb.no-left { grid-template-columns:48px 0px minmax(0,1fr) 334px; }
+  .wb.no-right { grid-template-columns:48px 262px minmax(0,1fr) 0px; }
+  .wb.no-left.no-right { grid-template-columns:48px 0px minmax(0,1fr) 0px; }
+
+  /* Activity Bar */
+  .act { background:var(--bar); border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; padding:4px 0; }
+  .act-i { position:relative; width:48px; height:44px; background:transparent; border:0; border-left:2px solid transparent; color:#858585; display:grid; place-items:center; cursor:pointer; transition:color .18s var(--ease), border-color .18s var(--ease), background .18s; }
+  .act-i:hover { color:#E7E7E7; }
+  .act-i.on { color:#FFF; border-left-color:#0078D4; }
+  .act-b { position:absolute; right:8px; bottom:7px; background:#0078D4; color:#FFF; font-size:9.5px; font-weight:700; min-width:16px; height:16px; border-radius:99px; display:grid; place-items:center; padding:0 4px; }
+  .act-sp { flex:1; }
+
+  /* Primary Sidebar */
+  .side { background:var(--side); border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  .side-hd { height:35px; padding:0 10px 0 16px; display:flex; align-items:center; justify-content:space-between; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:#BBBBBB; flex:none; }
+  .side-acts { display:flex; gap:2px; }
+  .ico-btn { width:22px; height:22px; border:0; border-radius:4px; background:transparent; color:#BBB; display:grid; place-items:center; cursor:pointer; padding:0; transition:background .15s, color .15s; }
+  .ico-btn:hover { background:var(--hover); color:#FFF; }
+  .side-body { flex:1; overflow-y:auto; min-height:0; scrollbar-width:thin; scrollbar-color:#3A3A3A transparent; }
+  .side-anim { animation:fadeSlide .22s var(--ease); }
+  .sec-hd { display:flex; align-items:center; justify-content:space-between; padding:4px 8px; font-size:11px; font-weight:700; text-transform:uppercase; color:#CCC; cursor:pointer; border-top:1px solid var(--line); transition:background .14s; }
+  .sec-hd:first-child { border-top:0; }
+  .sec-hd:hover { background:var(--hover); }
+  .sec-hd-l { display:flex; align-items:center; gap:4px; }
+
+  /* Explorer Tree */
+  .tree-row { display:flex; align-items:center; gap:5px; height:24px; padding:0 10px 0 10px; cursor:pointer; white-space:nowrap; overflow:hidden; font-size:12.5px; border-left:2px solid transparent; transition:background .14s var(--ease), border-color .18s var(--ease); }
+  .tree-row:hover { background:var(--hover); }
+  .tree-row.sel { background:var(--sel); color:#FFF; }
+  .tree-row.writable:hover { border-left-color:var(--ov-emerald); }
+  .tree-row.locked:hover { border-left-color:var(--ov-rose); }
+  .tree-row.child { padding-left:28px; font-size:12px; color:#BDBDBD; animation:treeReveal .18s var(--ease) both; }
+  .tree-row.child:hover { color:#FFF; }
+  .tree-row.st-m .tn { color:var(--mod); }
+  .tree-row.st-u .tn { color:var(--new); }
+  .tree-row.st-ign .tn { color:var(--ign); }
+  .chev { width:15px; height:15px; display:inline-grid; place-items:center; color:#A0A0A0; flex:none; transition:transform .2s var(--ease); }
+  .chev.open { transform:rotate(90deg); }
+  .fico { width:15px; height:15px; display:inline-grid; place-items:center; flex:none; }
+  .tn { overflow:hidden; text-overflow:ellipsis; }
+  .tb { margin-left:auto; font:700 11px/1 var(--mono); flex:none; }
+  .tb.m { color:var(--mod); } .tb.u { color:var(--new); } .tb.d { color:var(--del); }
+  .tdot { width:6px; height:6px; border-radius:50%; margin-left:auto; flex:none; }
+  .tdot.m { background:var(--mod); } .tdot.u { background:var(--new); }
+  .perm-ic { font-size:10px; opacity:.55; flex:none; margin-left:2px; }
+  .perm-ic.w { color:var(--ov-emerald); opacity:.85; }
+  .perm-ic.r { color:var(--ov-rose); opacity:.65; }
+  .sub-list { padding:4px 12px 8px 24px; font-size:11.5px; color:#9E9E9E; animation:treeReveal .18s var(--ease); }
+  .sub-list div { padding:2px 0; cursor:pointer; }
+  .sub-list div:hover { color:#FFF; }
+
+  /* Clone Repo / No Folder View */
+  .nofolder { padding:10px 16px; font-size:12.5px; color:#CCC; animation:fadeSlide .22s var(--ease); }
+  .nofolder p { margin:8px 0; line-height:1.45; }
+  .vsc-btn { width:100%; background:var(--blue); color:#FFF; border:0; border-radius:3px; padding:6px 10px; font-size:12.5px; cursor:pointer; margin:4px 0 12px; transition:background .15s, transform .12s; }
+  .vsc-btn:hover { background:var(--blueH); }
+  .vsc-btn:active { transform:scale(.99); }
+
+  /* Source Control View */
+  .scm-wrap { padding:6px 10px; }
+  .scm-msg { width:100%; background:var(--input); border:1px solid var(--line2); border-radius:3px; color:#DDD; padding:5px 8px; font:12px/1.3 var(--font); outline:none; transition:border-color .15s; }
+  .scm-msg:focus { border-color:var(--blue); }
+  .scm-row { display:flex; align-items:center; gap:6px; padding:3px 8px; font-size:12px; cursor:pointer; transition:background .14s; }
+  .scm-row:hover { background:var(--hover); }
+  .scm-path { color:#7E7E7E; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .scm-legend { margin:10px 8px; padding:9px 10px; background:rgba(30,41,59,.45); border:1px solid rgba(56,189,248,.22); border-radius:8px; font-size:11.5px; }
+  .scm-legend h5 { margin:0 0 6px; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ov-cyan); }
+  .leg-item { display:flex; align-items:center; gap:8px; padding:2px 0; }
+  .leg-k { width:18px; text-align:center; font:700 11px/1 var(--mono); flex:none; }
+
+  /* Extensions View */
+  .ext-search { margin:4px 10px 8px; }
+  .ext-search input { width:100%; background:var(--input); border:1px solid var(--line2); border-radius:3px; padding:4px 8px; color:#DDD; font-size:12px; outline:none; }
+  .ext-search input:focus { border-color:var(--blue); }
+  .ext-item { display:flex; gap:10px; padding:8px 10px; cursor:pointer; align-items:flex-start; transition:background .15s var(--ease); }
+  .ext-item:hover { background:var(--hover); }
+  .ext-ico { width:36px; height:36px; border-radius:8px; display:grid; place-items:center; flex:none; }
+  .ext-meta { min-width:0; flex:1; }
+  .ext-name { font-weight:600; color:#ECECEC; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ext-desc { font-size:11.5px; color:#9E9E9E; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ext-pub { font-size:11px; color:#888; display:flex; align-items:center; gap:4px; margin-top:2px; }
+  .ver { color:#4DAAFC; }
+
+  /* 3. CENTER EDITOR AREA */
+  .center { display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--ed); }
+  .tabs { height:35px; background:var(--tabbar); border-bottom:1px solid var(--line); display:flex; align-items:stretch; overflow-x:auto; flex:none; }
+  .tab { display:flex; align-items:center; gap:7px; padding:0 12px; border:0; border-right:1px solid var(--line); border-top:1px solid transparent; background:var(--tabbar); color:#969696; cursor:pointer; font-size:12.5px; white-space:nowrap; transition:background .15s, color .15s; }
+  .tab:hover { background:#222; color:#DDD; }
+  .tab.on { background:var(--ed); color:#FFF; border-top-color:#0078D4; }
+  .tab-x { opacity:.5; font-size:11px; padding:0 2px; }
+  .tab-acts { margin-left:auto; display:flex; align-items:center; gap:2px; padding:0 8px; }
+
+  /* Breadcrumb + View Switcher */
+  .crumb { position:relative; height:24px; background:var(--ed); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-size:12px; color:#9D9D9D; flex:none; }
+  .crumb[hidden] { display:none; }
+  .crumb-p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .crumb-mode { position:relative; background:transparent; border:0; color:#B0B0B0; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; padding:1px 6px; border-radius:4px; flex:none; transition:background .15s, color .15s; }
+  .crumb-mode:hover { background:var(--hover); color:#FFF; }
+  .crumb-mode[hidden] { display:none; }
+  .vsc-menu-pop { position:absolute; right:10px; top:25px; z-index:40; width:214px; background:#252526; border:1px solid #454545; border-radius:7px; box-shadow:0 12px 32px rgba(0,0,0,.65); padding:4px; animation:popIn .18s var(--ease); }
+  .vsc-menu-pop[hidden] { display:none; }
+  .vsc-menu-pop button { width:100%; text-align:left; background:transparent; border:0; color:#D8D8D8; padding:5px 10px; border-radius:4px; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:background .12s; }
+  .vsc-menu-pop button:hover { background:#04395E; color:#FFF; }
+  .vsc-menu-pop .sep { height:1px; background:#3C3C3C; margin:4px 0; }
+  .vsc-menu-pop .chk { width:12px; color:#FFF; }
+
+  /* Integrated Browser Bar */
+  .ib-bar { height:32px; background:#1F1F1F; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:5px; padding:0 10px; flex:none; }
+  .ib-bar[hidden] { display:none; }
+  .ib-url { flex:1; height:22px; background:#181818; border:1px solid #363636; border-radius:4px; padding:0 8px; display:flex; align-items:center; justify-content:space-between; font-family:var(--mono); font-size:11.5px; color:#A5A5A5; overflow:hidden; }
+  .ib-url span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* Editor Content */
+  .ed-body { flex:1; min-height:0; overflow:auto; padding:18px 22px; position:relative; scrollbar-width:thin; scrollbar-color:#3A3A3A transparent; }
+  .ed-anim { animation:fadeSlide .22s var(--ease); }
+  .ed-welcome { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; color:#8A8A8A; }
+  .ed-shortcuts { display:grid; grid-template-columns:auto auto; gap:8px 22px; font-size:12.5px; }
+  .ed-shortcuts span { text-align:right; color:#9E9E9E; }
+  .md-doc { max-width:700px; margin:0 auto; color:#D8D8D8; font-size:13.5px; line-height:1.65; }
+  .md-doc h2 { color:#FFF; font-size:18px; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid #303030; }
+  .md-doc h3 { color:#FFF; font-size:14.5px; margin:16px 0 6px; }
+  .md-doc ul, .md-doc ol { padding-left:20px; }
+  .md-doc li { margin:5px 0; }
+  .md-doc code { background:#2A2D2E; color:#E2C08D; padding:1px 5px; border-radius:4px; }
+  .md-pill { float:right; font-size:11px; padding:2px 9px; border-radius:99px; background:rgba(56,189,248,.16); color:var(--ov-sky); border:1px solid rgba(56,189,248,.3); }
+  .code-pre { margin:0; font-family:var(--mono); font-size:12.5px; line-height:1.6; color:#D4D4D4; white-space:pre-wrap; }
+  .tk-k { color:#569CD6; } .tk-s { color:#CE9178; } .tk-p { color:#9CDCFE; } .tk-c { color:#6A9955; }
+
+  /* Integrated Browser Preview Card inside Editor (Schreibrechte & Ordner-Übersicht) */
+  .ib-stage { max-width:740px; margin:0 auto; background:#23262E; border:1px solid #353B48; border-radius:10px; padding:18px 20px; color:#E2E8F0; }
+  .ib-stage h2 { margin:0 0 6px; font-size:17px; color:#FFF; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .ib-chip { font-size:11px; font-weight:600; padding:3px 9px; border-radius:99px; background:rgba(56,189,248,.16); color:var(--ov-cyan); border:1px solid rgba(56,189,248,.3); }
+  .perm-rule { margin:12px 0 14px; padding:10px 13px; border-radius:8px; background:rgba(244,63,94,.12); border:1px solid rgba(251,113,133,.35); color:#FECDD3; font-size:12.5px; line-height:1.5; }
+  .perm-rule b { color:#FFF; }
+  .perm-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+  .perm-card { background:rgba(15,23,42,.65); border:1px solid rgba(52,211,153,.28); border-radius:9px; padding:11px 13px; cursor:pointer; transition:transform .18s var(--ease), border-color .18s, background .18s; }
+  .perm-card:hover { transform:translateY(-2px); border-color:var(--ov-emerald); background:rgba(15,23,42,.92); }
+  .perm-card.lokal { border-color:rgba(56,189,248,.3); }
+  .perm-card.lokal:hover { border-color:var(--ov-cyan); }
+  .perm-hd { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; }
+  .perm-hd b { font-family:var(--mono); font-size:13px; color:#FFF; }
+  .perm-tag { font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; background:rgba(52,211,153,.16); color:var(--ov-emerald); }
+  .perm-card.lokal .perm-tag { background:rgba(56,189,248,.16); color:var(--ov-cyan); }
+  .perm-card p { margin:0; font-size:12px; color:#CBD5E1; line-height:1.45; }
+  .perm-sub { margin-top:6px; font-size:11px; color:#94A3B8; }
+
+  /* Bottom Panel */
+  .panel { height:132px; background:var(--bg); border-top:1px solid var(--line); display:flex; flex-direction:column; flex:none; animation:fadeSlide .2s var(--ease); }
+  .panel[hidden] { display:none; }
+  .panel-hd { height:28px; display:flex; align-items:center; gap:16px; padding:0 14px; font-size:11px; text-transform:uppercase; color:#8E8E8E; border-bottom:1px solid var(--line); }
+  .panel-hd span.on { color:#FFF; border-bottom:1px solid #0078D4; padding:6px 0; }
+  .panel-body { flex:1; padding:8px 14px; font-family:var(--mono); font-size:12px; color:#CCCCCC; overflow:auto; }
+
+  /* 4. RIGHT SECONDARY SIDEBAR (ORIGINAL GITHUB COPILOT CHAT) */
+  .right { background:var(--side); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; position:relative; overflow:hidden; }
+  .r-tabs { height:35px; display:flex; align-items:center; padding:0 6px; border-bottom:1px solid var(--line); gap:2px; flex:none; }
+  .r-tab { background:transparent; border:0; border-bottom:1px solid transparent; color:#969696; padding:7px 8px; font-size:12px; cursor:pointer; white-space:nowrap; transition:color .15s, border-color .15s; }
+  .r-tab:hover { color:#E0E0E0; }
+  .r-tab.on { color:#FFF; border-bottom-color:#0078D4; }
+  .r-acts { margin-left:auto; display:flex; gap:1px; }
+  .r-sub { height:28px; display:flex; align-items:center; justify-content:space-between; padding:0 10px 0 12px; font-size:12px; font-weight:600; color:#CCC; flex:none; }
+  .r-feed { flex:1; min-height:0; overflow-y:auto; padding:10px 12px; display:flex; flex-direction:column; gap:10px; }
+  .chat-empty { margin:auto 0; text-align:center; color:#7E7E7E; font-size:12px; padding:10px; animation:fadeSlide .22s var(--ease); }
+  .chat-chips { display:flex; flex-direction:column; gap:6px; margin-top:12px; text-align:left; }
+  .chat-chip { background:#222; border:1px solid #333; border-radius:7px; padding:7px 10px; font-size:11.5px; color:#CCC; cursor:pointer; transition:border-color .18s, background .18s, transform .15s var(--ease); }
+  .chat-chip:hover { border-color:var(--ov-cyan); color:#FFF; background:#242B35; transform:translateX(2px); }
+  .c-msg { font-size:12.5px; line-height:1.45; padding:8px 10px; border-radius:8px; animation:fadeSlide .2s var(--ease); }
+  .c-msg.u { background:#263547; border:1px solid #344D6B; color:#EDF4FC; }
+  .c-msg.a { background:#222222; border:1px solid #313131; color:#D8D8D8; }
+
+  /* Authentic Copilot Input Box */
+  .cop-wrap { padding:8px 10px 6px; flex:none; }
+  .cop-tip { background:#1D1D1D; border:1px solid #2E2E2E; border-bottom:0; border-radius:7px 7px 0 0; padding:7px 10px; font-size:11px; color:#969696; line-height:1.35; }
+  .cop-tip b { color:#CCC; }
+  .cop-box { background:#222222; border:1px solid #383838; border-radius:0 0 8px 8px; padding:7px 8px 6px; }
+  .cop-ctx { display:flex; align-items:center; gap:5px; margin-bottom:6px; flex-wrap:wrap; }
+  .ctx-add { width:20px; height:20px; border-radius:4px; border:1px solid #3A3A3A; background:#2A2A2A; color:#CCC; display:grid; place-items:center; cursor:pointer; font-size:13px; }
+  .ctx-pill { display:inline-flex; align-items:center; gap:5px; background:#2B2B2B; border:1px solid #3D3D3D; border-radius:4px; padding:2px 7px; font-size:11px; color:#CCC; max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cop-in { width:100%; background:transparent; border:0; color:#E7E7E7; font:12.5px/1.4 var(--font); outline:none; resize:none; min-height:28px; }
+  .cop-in::placeholder { color:#7E7E7E; }
+  .cop-row { display:flex; align-items:center; justify-content:space-between; margin-top:4px; gap:4px; }
+  .cop-model { position:relative; background:#2A2A2A; border:1px solid #3D3D3D; border-radius:5px; padding:2px 7px; font-size:11.5px; color:#D4D4D4; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:border-color .15s, color .15s; }
+  .cop-model:hover { border-color:var(--ov-cyan); color:#FFF; }
+  .cop-model small { color:#8E8E8E; border-left:1px solid #444; padding-left:5px; }
+  .cop-foot { display:flex; align-items:center; gap:10px; padding:6px 2px 2px; font-size:11px; color:#9A9A9A; }
+  .cop-foot span { display:inline-flex; align-items:center; gap:4px; cursor:pointer; padding:1px 4px; border-radius:4px; transition:background .15s, color .15s; }
+  .cop-foot span:hover { background:var(--hover); color:#FFF; }
+
+  /* Copilot Model Picker & Credits Popovers */
+  .mpop { position:absolute; right:10px; bottom:74px; z-index:45; width:286px; background:#222222; border:1px solid #454545; border-radius:10px; box-shadow:0 18px 44px rgba(0,0,0,.75); padding:8px; animation:popIn .2s var(--ease); }
+  .mpop[hidden] { display:none; }
+  .mpop-hd { display:flex; align-items:center; gap:6px; padding-bottom:6px; margin-bottom:6px; border-bottom:1px solid #333; font-size:12px; color:#E0E0E0; }
+  .mpop-pill { background:#333; border-radius:5px; padding:2px 8px; font-weight:600; display:inline-flex; align-items:center; gap:5px; }
+  .mpop-fus { border:1px solid #3A7BD5; background:#1E2733; border-radius:6px; padding:7px 9px; margin-bottom:6px; cursor:pointer; transition:background .15s; }
+  .mpop-fus:hover { background:#243245; }
+  .mpop-row { width:100%; background:transparent; border:0; color:#D6D6D6; padding:5px 8px; border-radius:5px; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; transition:background .12s; }
+  .mpop-row:hover { background:#2E2E2E; color:#FFF; }
+  .mpop-disc { font-size:10px; padding:1px 6px; border-radius:99px; background:#253A2B; color:#86DB9B; margin-left:6px; }
+  .mpop-purp { font-size:10px; padding:1px 6px; border-radius:99px; border:1px solid #7E6BC4; color:#C4B5FD; margin-left:6px; }
+
+  .cpop { position:fixed; right:16px; bottom:28px; z-index:50; width:276px; background:#222222; border:1px solid #454545; border-radius:10px; box-shadow:0 16px 40px rgba(0,0,0,.75); padding:12px; font-size:12px; animation:popIn .2s var(--ease); }
+  .cpop[hidden] { display:none; }
+  .cpop-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .cpop-upg { background:var(--blue); color:#FFF; border:0; border-radius:4px; padding:3px 9px; font-size:11.5px; cursor:pointer; }
+  .cpop-bar { height:5px; background:#383838; border-radius:99px; overflow:hidden; margin:6px 0 10px; }
+  .cpop-bar i { display:block; width:8%; height:100%; background:linear-gradient(90deg, var(--ov-cyan), var(--ov-indigo)); }
+  .cpop-kv { display:flex; justify-content:space-between; padding:4px 0; border-top:1px solid #2F2F2F; color:#BDBDBD; font-size:11.5px; }
+
+  /* 5. STATUS BAR */
+  .status { background:var(--bar); border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 8px; font-size:11.5px; color:#BBBBBB; }
+  .st-g { display:flex; align-items:center; gap:10px; }
+  .st-i { display:inline-flex; align-items:center; gap:4px; padding:0 5px; height:22px; cursor:pointer; transition:background .14s, color .14s; }
+  .st-i:hover { background:var(--hover); color:#FFF; }
+
+  /* Command Palette & Gear Popup */
+  .cmdpop { position:fixed; left:50%; top:40px; transform:translateX(-50%); z-index:60; width:min(520px, 90vw); background:#252526; border:1px solid #454545; border-radius:8px; box-shadow:0 20px 50px rgba(0,0,0,.75); overflow:hidden; animation:popIn .18s var(--ease); }
+  .cmdpop[hidden] { display:none; }
+  .cmdpop input { width:100%; background:#2D2D2D; border:0; border-bottom:1px solid #3C3C3C; color:#FFF; padding:8px 12px; font-size:13px; outline:none; }
+  .cmdpop-list button { width:100%; text-align:left; background:transparent; border:0; color:#D4D4D4; padding:6px 12px; font-size:12px; cursor:pointer; display:flex; justify-content:space-between; transition:background .12s; }
+  .cmdpop-list button:hover { background:#04395E; color:#FFF; }
+  .gearpop { position:fixed; left:50px; bottom:26px; z-index:55; width:228px; background:#252526; border:1px solid #454545; border-radius:8px; box-shadow:0 14px 34px rgba(0,0,0,.68); padding:4px; animation:popIn .18s var(--ease); }
+  .gearpop[hidden] { display:none; }
+  .gearpop button { width:100%; text-align:left; background:transparent; border:0; color:#D4D4D4; padding:5px 10px; border-radius:4px; font-size:12px; cursor:pointer; display:flex; justify-content:space-between; transition:background .12s; }
+  .gearpop button:hover { background:#04395E; color:#FFF; }
+
+  /* Pulsing Modern Cyan Hotspots (always on, subtle & clean) */
+  [data-hs]::after { content:""; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%; background:var(--ov-cyan); box-shadow:0 0 0 0 rgba(56,189,248,.75); animation:hsPulse 2.2s infinite; pointer-events:none; z-index:10; }
+  .crumb-mode[data-hs]::after, .cop-model[data-hs]::after { top:-3px; right:-3px; }
+
+  /* MODERN GLASSMORPHIC HOVER FLYOVER */
+  #flyover {
+    position:fixed; z-index:85; max-width:356px;
+    background:var(--ov-bg); backdrop-filter:blur(18px) saturate(165%); -webkit-backdrop-filter:blur(18px) saturate(165%);
+    color:#F8FAFC; border:1px solid rgba(56,189,248,.42); border-radius:14px; padding:13px 15px;
+    box-shadow:0 20px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06) inset;
+    pointer-events:none; opacity:0; transform:translateY(8px) scale(.96);
+    transition:opacity .16s var(--ease), transform .18s var(--ease), border-color .18s;
+  }
+  #flyover.vis { opacity:1; transform:translateY(0) scale(1); }
+  #flyover.t-write { border-color:rgba(52,211,153,.58); }
+  #flyover.t-lock { border-color:rgba(251,113,133,.58); }
+  #flyover.t-local { border-color:rgba(56,189,248,.58); }
+  .fo-badge { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; padding:3px 8px; border-radius:99px; margin-bottom:6px; background:rgba(56,189,248,.16); color:var(--ov-cyan); }
+  #flyover.t-write .fo-badge { background:rgba(52,211,153,.16); color:var(--ov-emerald); }
+  #flyover.t-lock .fo-badge { background:rgba(244,63,94,.16); color:var(--ov-rose); }
+  #flyover h4 { margin:0 0 4px; font-size:14px; color:#FFF; font-weight:600; }
+  #flyover p { margin:0; font-size:12.5px; line-height:1.48; color:#CBD5E1; }
+  #flyover .fmeta { margin-top:8px; padding-top:7px; border-top:1px solid rgba(148,163,184,.2); font-size:11.5px; color:#E2E8F0; display:flex; align-items:center; gap:6px; }
+
+  /* FLOATING START-TOUR OVERFLY PILL (instead of titlebar buttons!) */
+  #tour-fab {
+    position:fixed; left:50%; bottom:34px; transform:translateX(-50%); z-index:70;
+    display:flex; align-items:center; gap:10px; padding:7px 9px 7px 14px;
+    background:var(--ov-bg); backdrop-filter:blur(18px) saturate(165%); -webkit-backdrop-filter:blur(18px) saturate(165%);
+    border:1px solid rgba(56,189,248,.48); border-radius:999px;
+    box-shadow:0 16px 40px rgba(0,0,0,.55), 0 0 24px rgba(56,189,248,.18);
+    animation:floatIn .45s var(--ease);
+    transition:opacity .22s var(--ease), transform .22s var(--ease);
+  }
+  #tour-fab[hidden] { display:none; }
+  .fab-txt { font-size:12px; color:#CBD5E1; white-space:nowrap; }
+  .fab-txt b { color:#FFF; }
+  .fab-go {
+    border:0; border-radius:999px; padding:6px 14px; font-size:12px; font-weight:700; cursor:pointer;
+    background:linear-gradient(135deg, #38BDF8, #818CF8); color:#0F172A;
+    display:inline-flex; align-items:center; gap:6px;
+    transition:transform .16s var(--ease), filter .16s;
+  }
+  .fab-go:hover { filter:brightness(1.1); transform:scale(1.03); }
+  .fab-go:active { transform:scale(.98); }
+
+  /* GUIDED 8-STEP TOUR OVERFLY */
+  .tour-hl { outline:2px solid var(--ov-cyan) !important; outline-offset:2px; border-radius:6px; animation:tourGlow 2s infinite; position:relative; z-index:35 !important; }
+  #tour {
+    position:fixed; left:50%; bottom:36px; transform:translateX(-50%); z-index:90;
+    width:min(470px, 92vw);
+    background:var(--ov-bg); backdrop-filter:blur(20px) saturate(170%); -webkit-backdrop-filter:blur(20px) saturate(170%);
+    color:#F8FAFC; border:1px solid rgba(56,189,248,.55); border-radius:16px; padding:16px 18px;
+    box-shadow:0 24px 60px rgba(0,0,0,.72), 0 0 32px rgba(56,189,248,.16);
+    animation:floatIn .28s var(--ease);
+  }
+  #tour[hidden] { display:none; }
+  .tour-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .tour-badge { background:linear-gradient(135deg, rgba(56,189,248,.22), rgba(129,140,248,.22)); color:var(--ov-cyan); border:1px solid rgba(56,189,248,.35); font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px; }
+  .tour-dots { display:flex; gap:6px; }
+  .tour-dots i { width:7px; height:7px; border-radius:50%; background:rgba(148,163,184,.35); display:block; transition:transform .2s var(--ease), background .2s; }
+  .tour-dots i.on { background:var(--ov-cyan); transform:scale(1.3); }
+  #tour h3 { margin:0 0 6px; font-size:15.5px; color:#FFF; }
+  #tour p { margin:0 0 14px; font-size:12.8px; line-height:1.52; color:#CBD5E1; }
+  .tour-btns { display:flex; justify-content:space-between; gap:8px; }
+  .tbtn { border-radius:8px; padding:7px 13px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid rgba(148,163,184,.28); background:rgba(255,255,255,.06); color:#E2E8F0; transition:background .15s, transform .14s var(--ease); }
+  .tbtn:hover { background:rgba(255,255,255,.14); color:#FFF; }
+  .tbtn.pri { background:linear-gradient(135deg, #38BDF8, #818CF8); color:#0F172A; border-color:transparent; font-weight:700; }
+  .tbtn.pri:hover { filter:brightness(1.08); transform:translateY(-1px); }
+  .tbtn:disabled { opacity:.35; cursor:default; transform:none; }
+</style>
+</head>
+<body>
+
+<div class="vsc" id="vsc">
+  <!-- 1. PURE AUTHENTIC VS CODE TITLE BAR -->
+  <header class="titlebar">
+    <span class="tb-logo" data-tip="logo" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 2L7.7 11.1 3.7 8.1 2 9.2v5.6l1.7 1.1 4-3 9.8 9.1L22 20V4l-4.5-2zm0 4.5v11L11.4 12l6.1-5.5z"/></svg>
+    </span>
+    <div class="tb-menu" data-tip="menu">
+      <button type="button" onclick="openCmd('File')">File</button>
+      <button type="button" onclick="openCmd('Edit')">Edit</button>
+      <button type="button" onclick="openCmd('Selection')">Selection</button>
+      <button type="button" onclick="openCmd('View')">View</button>
+      <button type="button" onclick="openCmd('Go')">Go</button>
+      <button type="button" onclick="openCmd('Run')">Run</button>
+      <button type="button" onclick="togglePanel()">Terminal</button>
+      <button type="button" onclick="startTour(0)">Help</button>
+    </div>
+    <div class="tb-nav">
+      <button type="button" title="Zurück">←</button>
+      <button type="button" title="Vorwärts">→</button>
+    </div>
+    <button class="tb-cmd" id="el-cmd" type="button" data-tip="cmd" data-hs onclick="openCmd('')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <span id="tb-repo">Unterrichtsentwicklung</span>
+    </button>
+    <div class="tb-right">
+      <button class="lay-btn on" id="lay-l" type="button" data-tip="layL" onclick="toggleLeft()" title="Primäre Seitenleiste (Strg+B)">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="2" width="13" height="12" rx="1.2"/><rect x="2" y="2.5" width="4" height="11" fill="currentColor"/></svg>
+      </button>
+      <button class="lay-btn" id="lay-p" type="button" data-tip="layP" onclick="togglePanel()" title="Unteres Panel / Terminal (Strg+ö)">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="2" width="13" height="12" rx="1.2"/><rect x="2" y="9.5" width="12" height="4" fill="currentColor" opacity=".75"/></svg>
+      </button>
+      <button class="lay-btn on" id="lay-r" type="button" data-tip="layR" onclick="toggleRight()" title="Sekundäre Seitenleiste / Copilot Chat (Strg+Alt+B)">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="2" width="13" height="12" rx="1.2"/><rect x="10" y="2.5" width="4" height="11" fill="currentColor"/></svg>
+      </button>
+      <div class="win-ctrls" aria-hidden="true"><span>─</span><span>□</span><span>✕</span></div>
+    </div>
+  </header>
+
+  <!-- 2. MAIN 4-COLUMN WORKBENCH -->
+  <div class="wb" id="wb">
+    <!-- Activity Bar (ohne Claude-Stern) -->
+    <nav class="act" id="el-act" aria-label="Aktivitätsleiste">
+      <button class="act-i on" data-side="explorer" data-tip="actExplorer" data-hs type="button" title="Explorer (Strg+Umschalt+E)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </button>
+      <button class="act-i" data-side="search" data-tip="actSearch" type="button" title="Suche (Strg+Umschalt+F)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </button>
+      <button class="act-i" data-side="scm" data-tip="actScm" data-hs type="button" title="Source Control / Git (Strg+Umschalt+G)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="2.8"/><circle cx="18" cy="18" r="2.8"/><circle cx="18" cy="6" r="2.8"/><path d="M6 9v6a3 3 0 0 0 3 3h6M18 9v6"/></svg>
+        <span class="act-b">6</span>
+      </button>
+      <button class="act-i" data-side="run" data-tip="actRun" type="button" title="Run and Debug">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </button>
+      <button class="act-i" data-side="ext" data-tip="actExt" data-hs type="button" title="Extensions / Erweiterungen (Strg+Umschalt+X)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+      </button>
+      <span class="act-sp"></span>
+      <button class="act-i" data-tip="accounts" type="button" title="Accounts (GitHub-Anmeldung)" onclick="showAccountInfo()">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+      </button>
+      <button class="act-i" id="el-gear" data-tip="manage" type="button" title="Manage / Einstellungen (Strg+,)" onclick="toggleGear()">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="act-b">1</span>
+      </button>
+    </nav>
+
+    <!-- Primary Sidebar -->
+    <aside class="side" id="el-side">
+      <div class="side-hd">
+        <span id="side-title">Explorer</span>
+        <div class="side-acts" id="side-acts">
+          <button class="ico-btn" type="button" title="Alle Ordner einklappen" onclick="collapseAll()">⊟</button>
+          <button class="ico-btn" type="button" data-tip="expMore" title="Erster Start / Clone Repository anzeigen" onclick="toggleCloneMode()">⋯</button>
+        </div>
+      </div>
+      <div class="side-body" id="side-body"></div>
+    </aside>
+
+    <!-- Center Editor Area (ohne settings.json Tab) -->
+    <main class="center" id="el-center">
+      <div class="tabs" id="ed-tabs">
+        <button class="tab on" data-file="html" type="button">
+          <span style="color:#E37933">&lt;&gt;</span> #Handbuch.html <span class="tab-x">×</span>
+        </button>
+        <button class="tab" data-file="md" type="button">
+          <span style="color:#519ABA">ⓘ</span> README.md <span class="tab-x">×</span>
+        </button>
+        <div class="tab-acts" data-tip="tabacts">
+          <button class="ico-btn" type="button" title="Editor teilen (Split Right)" onclick="togglePanel()">◫</button>
+          <button class="ico-btn" type="button" title="Weitere Aktionen">⋯</button>
+        </div>
+      </div>
+
+      <!-- Breadcrumb + View Switcher -->
+      <div class="crumb" id="ed-crumb">
+        <span class="crumb-p" id="crumb-p">#Handbuch.html</span>
+        <button class="crumb-mode" id="el-mode" data-tip="mode" data-hs type="button" onclick="toggleModeMenu()">
+          <span id="mode-lbl">Integrated Browser</span> ∨
+        </button>
+        <div class="vsc-menu-pop" id="mode-pop" hidden></div>
+      </div>
+
+      <!-- Integrated Browser Address Bar (ONLY on .html in Integrated Browser mode) -->
+      <div class="ib-bar" id="ib-bar" data-tip="ibbar">
+        <button class="ico-btn" type="button" title="Zurück">←</button>
+        <button class="ico-btn" type="button" title="Vorwärts">→</button>
+        <button class="ico-btn" type="button" title="Neu laden (F5)">↻</button>
+        <div class="ib-url"><span id="ib-url-txt">file:///C:/git/Unterrichtsentwicklung/#Handbuch.html</span><span>📋</span></div>
+        <button class="ico-btn" type="button" title="Im externen Browser öffnen">↗</button>
+      </div>
+
+      <!-- Editor Body -->
+      <div class="ed-body" id="ed-body"></div>
+
+      <!-- Bottom Panel -->
+      <div class="panel" id="el-panel" hidden data-tip="panel">
+        <div class="panel-hd">
+          <span>Problems</span><span>Output</span><span>Debug Console</span><span class="on">Terminal</span>
+          <button class="ico-btn" style="margin-left:auto" type="button" onclick="togglePanel()">×</button>
+        </div>
+        <div class="panel-body">
+          <div>PS C:\git\Unterrichtsentwicklung&gt; python .agents/gemeinsam/scripts/pruefen.py --erneuern</div>
+          <div style="color:#73C991">Prüfung: bestanden (0 Fehler). Lernpaket betroffen: nein</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Secondary Sidebar: EXACT ORIGINAL COPILOT CHAT -->
+    <aside class="right" id="el-right">
+      <div class="r-tabs" data-tip="rtabs">
+        <button class="r-tab" data-rt="antigravity" type="button">Antigravity</button>
+        <button class="r-tab on" data-rt="chat" type="button">Chat</button>
+        <button class="r-tab" data-rt="claude" type="button">Claude Code</button>
+        <button class="r-tab" data-rt="codex" type="button">Codex</button>
+        <div class="r-acts">
+          <button class="ico-btn" type="button" title="Neuer Chat" onclick="resetChat()">+</button>
+          <button class="ico-btn" type="button" title="Seitenleiste schließen" onclick="toggleRight()">×</button>
+        </div>
+      </div>
+      <div class="r-sub" id="r-sub" data-tip="sessions">
+        <span>Sessions</span>
+        <div style="display:flex;gap:2px">
+          <button class="ico-btn" type="button" title="Aktualisieren">↻</button>
+          <button class="ico-btn" type="button" title="Suchen">🔍</button>
+          <button class="ico-btn" type="button" title="Filtern">⧩</button>
+        </div>
+      </div>
+      <div class="r-feed" id="r-feed"></div>
+
+      <!-- Authentic Copilot Bottom Input Area -->
+      <div class="cop-wrap" id="el-cop-wrap">
+        <div class="cop-tip"><b>Tip:</b> Ask the agent to draw an architectural diagram or flow chart. It can render Mermaid diagrams directly in chat.</div>
+        <div class="cop-box" data-tip="copbox">
+          <div class="cop-ctx" data-tip="copctx">
+            <button class="ctx-add" type="button" title="Datei oder Ordner als Kontext hinzufügen" onclick="addDemoPrompt('Erkläre mir die aktuelle Datei.')">+</button>
+            <span class="ctx-pill" id="cop-ctx-file">🌐 #Handbuch.html</span>
+          </div>
+          <textarea class="cop-in" id="cop-in" rows="2" placeholder="Chat with Copilot"></textarea>
+          <div class="cop-row">
+            <div style="display:flex;align-items:center;gap:4px">
+              <button class="ico-btn" type="button" title="Kontext anhängen">+</button>
+              <button class="cop-model" id="el-model" data-tip="copmodel" data-hs type="button" onclick="toggleModelPop()">
+                ✦ <span id="model-name">Claude Sonnet 5.5</span> <small>Medium · 1M</small>
+              </button>
+            </div>
+            <div style="display:flex;align-items:center;gap:2px">
+              <button class="ico-btn" type="button" title="Spracheingabe">🎙</button>
+              <button class="ico-btn" type="button" title="Senden (Enter)" onclick="sendCopilot()">↑</button>
+            </div>
+          </div>
+        </div>
+        <div class="cop-foot" data-tip="copfoot">
+          <span>🤖 Copilot</span>
+          <span>💬 Interactive</span>
+          <span>Manual permissions</span>
+        </div>
+      </div>
+
+      <!-- Authentic Copilot Model Picker Popover -->
+      <div class="mpop" id="mpop" hidden>
+        <div class="mpop-hd">
+          <span class="mpop-pill">🤖 Copilot</span><span>+</span>
+          <span style="margin-left:auto;color:#888">🔍</span>
+        </div>
+        <div class="mpop-fus" onclick="pickModel('Copilot Fusion')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span><b>Copilot Fusion</b><span class="mpop-purp">30% discount</span></span>
+            <span style="font-size:11px;color:#AAA">Standard ›</span>
+          </div>
+          <div style="font-size:11px;color:#A5B4C6;margin-top:2px">Picks or combines the best models for your task</div>
+        </div>
+        <button class="mpop-row" type="button" onclick="pickModel('MAI Code 2')"><span>MAI Code 2<span class="mpop-disc">50% off</span></span></button>
+        <button class="mpop-row" type="button" onclick="pickModel('Claude Haiku 5.5')"><span>Claude Haiku 5.5</span><span style="color:#888;font-size:11px">Schnell</span></button>
+        <button class="mpop-row" type="button" onclick="pickModel('Claude Sonnet 5.5')"><span>✓ Claude Sonnet 5.5</span><span style="color:#AAA;font-size:11px">Medium · 1M ›</span></button>
+        <button class="mpop-row" type="button" onclick="pickModel('Gemini 4 Hydrogen')"><span>Gemini 4 Hydrogen</span></button>
+        <button class="mpop-row" type="button" onclick="pickModel('GPT-6.1 Terra')"><span>GPT-6.1 Terra</span></button>
+        <button class="mpop-row" type="button" onclick="pickModel('GPT-6 Luna')"><span>GPT-6 Luna</span></button>
+        <button class="mpop-row" type="button" onclick="pickModel('Grok 4.7')"><span>Grok 4.7</span></button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 5. STATUS BAR -->
+  <footer class="status" id="el-status">
+    <div class="st-g">
+      <span class="st-i" style="background:#0078D4;color:#FFF;padding:0 8px" data-tip="stRemote">⮀</span>
+      <span class="st-i" data-tip="stBranch" onclick="switchSide('scm')">⎇ main*</span>
+      <span class="st-i" data-tip="stSync" onclick="switchSide('scm')">↻</span>
+      <span class="st-i" data-tip="stErr" onclick="togglePanel()">⊗ 0 &nbsp;⚠ 0</span>
+      <span class="st-i" style="color:#888"><!-- AUTO:kurzname -->BS Musterstadt<!-- /AUTO:kurzname --> · Stand <!-- AUTO:stand -->09.12.2026<!-- /AUTO:stand --></span>
+    </div>
+    <div class="st-g">
+      <span class="st-i" id="el-cop-st" data-tip="stCopilot" data-hs style="position:relative" onclick="toggleCreditsPop()">🤖</span>
+      <span class="st-i" onclick="switchRight('antigravity')">Antigravity</span>
+      <span class="st-i" onclick="switchRight('claude')">✦ Claude Code</span>
+      <span class="st-i" title="Benachrichtigungen">🔔</span>
+    </div>
+  </footer>
+</div>
+
+<!-- Floating Start-Tour Overfly Pill -->
+<div id="tour-fab" role="region" aria-label="Geführte Tour starten">
+  <span class="fab-txt">Neu in <b>VS Code</b>? Maus über alles bewegen oder</span>
+  <button class="fab-go" type="button" onclick="startTour(0)">▶ Start-Tour (8)</button>
+</div>
+
+<!-- Copilot Pro Credits Popup -->
+<div class="cpop" id="cpop" hidden>
+  <div class="cpop-top"><b>Copilot Pro</b><button class="cpop-upg" type="button" onclick="toggleCreditsPop()">Schließen</button></div>
+  <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#CCC"><span>Credits</span><span style="color:#888">Resets Jan 1 at 1:00 AM</span></div>
+  <div style="margin-top:4px"><b style="font-size:15px;color:#FFF">8%</b> <span style="color:#999">used</span></div>
+  <div class="cpop-bar"><i></i></div>
+  <div class="cpop-kv"><span>Inline Suggestions ›</span><span style="color:#73C991">Enabled</span></div>
+  <div class="cpop-kv"><span>Codebase Semantic Index</span><span style="color:#73C991">✓ Ready</span></div>
+  <div class="cpop-kv"><span>Session Sync</span><span>Not enabled</span></div>
+</div>
+
+<!-- Command Palette Overlay -->
+<div class="cmdpop" id="cmdpop" hidden>
+  <input id="cmd-in" type="text" placeholder="Datei oder Befehl suchen (z. B. Git: Clone, Handbuch, README) …">
+  <div class="cmdpop-list">
+    <button type="button" onclick="closeCmd();toggleCloneMode(true)"><span>Git: Clone (Repository erstmals herunterladen)</span><kbd>Erster Start</kbd></button>
+    <button type="button" onclick="closeCmd();openFile('html')"><span>#Handbuch.html (im Integrierten Browser öffnen)</span><kbd>*.html</kbd></button>
+    <button type="button" onclick="closeCmd();openFile('md')"><span>Notizen/README.md (im Markdown-Editor öffnen)</span><kbd>*.md</kbd></button>
+    <button type="button" onclick="closeCmd();switchSide('scm')"><span>View: Show Source Control (Git-Änderungen &amp; Farben)</span><kbd>Strg+Umschalt+G</kbd></button>
+    <button type="button" onclick="closeCmd();switchSide('ext')"><span>View: Show Extensions (Installierte Erweiterungen)</span><kbd>Strg+Umschalt+X</kbd></button>
+  </div>
+</div>
+
+<!-- Manage (Gear) Popup -->
+<div class="gearpop" id="gearpop" hidden>
+  <button type="button" onclick="toggleGear();switchSide('ext')"><span>Extensions</span><kbd>Strg+Umschalt+X</kbd></button>
+  <button type="button" onclick="toggleGear();toggleCloneMode(true)"><span>Clone Repository (Erster Start)</span><span></span></button>
+  <button type="button" onclick="toggleGear();startTour(0)"><span>Start-Tour öffnen</span><span>▶</span></button>
+</div>
+
+<!-- Modern Glassmorphic Hover Flyover -->
+<div id="flyover" role="tooltip" aria-hidden="true">
+  <div class="fo-badge" id="fo-tag"></div>
+  <h4 id="fo-title"></h4>
+  <p id="fo-text"></p>
+  <div class="fmeta" id="fo-meta" hidden></div>
+</div>
+
+<!-- Guided 8-Step Overlay Tour -->
+<aside id="tour" hidden aria-label="Interaktive VS-Code-Tour">
+  <div class="tour-hd">
+    <span class="tour-badge" id="tour-st">Schritt 1 von 8</span>
+    <div class="tour-dots" id="tour-dots"></div>
+  </div>
+  <h3 id="tour-ti"></h3>
+  <p id="tour-tx"></p>
+  <div class="tour-btns">
+    <button class="tbtn" id="tour-prev" type="button" onclick="stepTour(-1)">← Zurück</button>
+    <button class="tbtn" type="button" onclick="endTour()">Beenden</button>
+    <button class="tbtn pri" id="tour-next" type="button" onclick="stepTour(1)">Weiter →</button>
+  </div>
+</aside>
+
+<!-- AUTO:daten --><script id="repo-daten" type="application/json">{"repo":"Unterrichtsentwicklung-Vorlage","eintraege":[{"name":".agents","typ":"dir","rolle":"Nur Lesen (Punkt-Ordner)","kurz":"Punkt-Ordner des Systems: Skills, Regeln, E-Learning-Vorlagen, Prüfskripte und Handbuch-Quellen.","recht":"Kein Schreibrecht für Autorinnen und Autoren (alle Punkt-Ordner sind Werkzeug)","ignoriert":false,"anzahl":18,"kinder":["skills (18)","gemeinsam/regeln","gemeinsam/templates","handbuch"]},{"name":".claude","typ":"dir","rolle":"Nur Lesen (Punkt-Ordner)","kurz":"Punkt-Ordner für die Anbindung von Claude Code (wird automatisch erzeugt).","recht":"Kein Schreibrecht für Autorinnen und Autoren","ignoriert":false},{"name":".gemini","typ":"dir","rolle":"Nur Lesen (Punkt-Ordner)","kurz":"Punkt-Ordner für die Anbindung von Google Antigravity / Gemini.","recht":"Kein Schreibrecht für Autorinnen und Autoren","ignoriert":false},{"name":".github","typ":"dir","rolle":"Nur Lesen (Punkt-Ordner)","kurz":"Punkt-Ordner für GitHub-Workflows: automatische Prüfung, Bau der SCORM-Lernpakete & Kurse und Zustellung nach FREIGABE-SYNC.","recht":"Kein Schreibrecht für Autorinnen und Autoren","ignoriert":false,"kinder":["ISSUE_TEMPLATE","workflows"]},{"name":".vscode","typ":"dir","rolle":"Nur Lesen (Punkt-Ordner)","kurz":"Punkt-Ordner für VS-Code-Voreinstellungen (Integrierter Browser für *.html, Markdown-Editor für *.md, Auto-Fetch).","recht":"Kein Schreibrecht für Autorinnen und Autoren","ignoriert":false,"kinder":["settings.json","tasks.json"]},{"name":"Anpassungen","typ":"dir","rolle":"Schreibrecht (Team)","kurz":"Abteilungs-Baukasten: eigene Vorlagen, Fachregeln, Skill-Erweiterungen, gemeinsame Fachbausteine, Formulare und Präsentationen je Team.","recht":"Anpassungen/<Teamname>/: nur das eigene Team","ignoriert":false,"anzahl":0,"kinder":[]},{"name":"Beispiele","typ":"dir","rolle":"Werkzeug","kurz":"Ordner im Hauptverzeichnis.","recht":"Nur Werkzeug-Verantwortliche","ignoriert":false},{"name":"Notizen","typ":"dir","rolle":"Schreibrecht (Team)","kurz":"Notizbücher des Kollegiums für offene Punkte, Ideen, Bitten an andere Teams und Fehler (kein Unterrichtsmaterial).","recht":"Team-Notizbuch: eigenes Team · Alle-NOTIZEN.md: alle (neue & eigene Einträge)","ignoriert":false,"anzahl":1,"kinder":["README.md"]},{"name":"NurLokal","typ":"dir","rolle":"Privat (Nur lokal)","kurz":"Dein privater Arbeitsordner auf diesem Rechner für Original-PDFs, Word/PowerPoint, Entwürfe und Sicherungen. Wird nie hochgeladen.","recht":"Nur auf deinem Rechner (in Git ignoriert)","ignoriert":true,"kinder":["README.md","(deine PDFs & Entwürfe)"]},{"name":"Unterricht","typ":"dir","rolle":"Schreibrecht (Team)","kurz":"Dein Unterrichtsmaterial: Klassen, Fächer, Blockwochen, E-Learnings, Tests und Kurspläne (inkl. bilder/ und quellen/).","recht":"Abteilungs- bzw. Fachbereichs-Team (Klasse oder Fach ohne Team: nur Werkzeug-Verantwortliche)","ignoriert":false,"anzahl":2,"kinder":["ALLE10","MUSTER10"]},{"name":".gitattributes","typ":"file","rolle":"Nur Lesen (Punkt-Datei)","kurz":"Punkt-Datei: Git-Einstellungen für Zeilenenden und Dateibehandlung.","recht":"Kein Schreibrecht für Autorinnen und Autoren","ignoriert":false},{"name":".gitignore","typ":"file","rolle":"Nur Lesen (Punkt-Datei)","kurz":"Punkt-Datei: legt fest, welche Ordner (z. B. NurLokal, .venv) nie auf GitHub landen.","recht":"Kein Schreibrecht für Autorinnen und Autoren","ignoriert":false},{"name":"#Handbuch.html","typ":"file","rolle":"Nur Lesen","kurz":"Startseite und Nachschlagewerk für das gesamte Kollegium (öffnet sich automatisch im Integrierten Browser).","recht":"Text: nur Werkzeug-Verantwortliche · Automatik-Teile: automatisch","ignoriert":false},{"name":"AGENTS.md","typ":"file","rolle":"Nur Lesen","kurz":"Die Grundregeln für jede KI in diesem Projekt (wird bei jeder Sitzung automatisch gelesen).","recht":"Kein Schreibrecht für Autorinnen und Autoren","ignoriert":false},{"name":"HERKUNFT.md","typ":"file","rolle":"Werkzeug","kurz":"Datei im Hauptverzeichnis.","recht":"Nur Werkzeug-Verantwortliche","ignoriert":false},{"name":"LICENSE","typ":"file","rolle":"Werkzeug","kurz":"Datei im Hauptverzeichnis.","recht":"Nur Werkzeug-Verantwortliche","ignoriert":false},{"name":"LIZENZ-AUSNAHME.md","typ":"file","rolle":"Werkzeug","kurz":"Datei im Hauptverzeichnis.","recht":"Nur Werkzeug-Verantwortliche","ignoriert":false},{"name":"README.md","typ":"file","rolle":"Nur Lesen","kurz":"Kurze Übersicht über das Repository, Ordner und Rechte.","recht":"Kein Schreibrecht für Autorinnen und Autoren","ignoriert":false}],"zahlen":{"pakete":3,"skills":18,"klassen":2,"teams":0,"notizbuecher":0},"vscode":{"html":"workbench.editor.browser","md":"vscode.markdown.preview.editor","autofetch":true},"beispielHtml":"Unterricht/ALLE10/PuG/BW1/Beispiel-Mein-Ausbildungsvertrag/index.html","vollname":"eure-schule/Unterrichtsentwicklung","orgText":"in der Organisation eurer Schule"}</script><!-- /AUTO:daten -->
+
+<script>
+(function () {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const DATA = JSON.parse($('#repo-daten').textContent);
+
+  $('#tb-repo').textContent = DATA.repo;
+
+  // State
+  let sideView = 'explorer'; // explorer | search | scm | run | ext
+  let cloneMode = false;
+  let expanded = new Set(['Unterricht', 'Notizen']);
+  let subExp = new Set();
+  let curFile = 'html'; // html | md | welcome | clone
+  let curLabel = '#Handbuch.html';
+  let curPath = '#Handbuch.html';
+  let htmlMode = 'browser'; // browser | text
+  let mdMode = 'editor';    // editor | preview | text
+  let rightTab = 'chat';    // antigravity | chat | claude | codex
+  let chatMsgs = [];
+
+  // Flyover Texts
+  const TIPS = {
+    logo: ['VS Code', 'Visual Studio Code', 'Dein Arbeitsplatz für das gesamte Unterrichts-Repository.', 'Alles läuft lokal und synchronisiert sich über GitHub.'],
+    menu: ['Menüleiste', 'File · Edit · Selection · View · Go · Run · Terminal · Help', 'Klassische Menüleiste. Über Help startest du jederzeit die Tour; schneller findest du Befehle in der Suchleiste in der Mitte.', 'Strg + Umschalt + P'],
+    cmd: ['Befehlszentrale', 'Dateien & Befehle blitzschnell finden', 'Klicke hier oder drücke Strg+P für Dateien – oder tippe > für Befehle wie "Git: Clone".', 'Strg+P (Dateien) · Strg+Umschalt+P (Befehle)'],
+    expMore: ['Explorer-Menü', 'Erster Start: Clone Repository', 'Klicke hier, um die Startansicht "No Folder Opened" mit dem Button "Clone Repository" anzusehen.', 'Nur beim ersten Einrichten nötig'],
+    layL: ['Layout-Schalter', 'Primäre Seitenleiste (Explorer)', 'Blendet den Projektbaum links ein oder aus – ideal für mehr Platz auf dem Laptop.', 'Strg + B'],
+    layP: ['Layout-Schalter', 'Unteres Panel (Terminal & Probleme)', 'Öffnet unten das Terminal (z. B. für pruefen.py) und die Fehlerliste.', 'Strg + ö'],
+    layR: ['Layout-Schalter', 'Sekundäre Seitenleiste (Copilot Chat)', 'Blendet das KI-Fenster rechts ein oder aus.', 'Strg + Alt + B'],
+    actExplorer: ['Aktivitätsleiste', 'Explorer (Projektbaum & Schreibrechte)', 'Zeigt alle Ordner und Dateien. Alle Punkt-Ordner sind für Autorinnen und Autoren gesperrt; du arbeitest in Unterricht/, Notizen/, Anpassungen/ und NurLokal/.', 'Strg + Umschalt + E'],
+    actSearch: ['Aktivitätsleiste', 'Suche im gesamten Repo', 'Durchsucht alle Unterrichte, Notizbücher und Regeln gleichzeitig nach einem Begriff.', 'Strg + Umschalt + F'],
+    actScm: ['Aktivitätsleiste', 'Source Control (Git & Farben)', 'Zeigt alle geänderten (M) und neuen (U) Dateien samt Farb-Legende. Die blaue Zahl nennt die offenen Änderungen.', 'Strg + Umschalt + G'],
+    actRun: ['Aktivitätsleiste', 'Run and Debug', 'Für Softwareentwicklung – im normalen Unterrichtsalltag brauchst du diesen Bereich nicht.', ''],
+    actExt: ['Aktivitätsleiste', 'Extensions (Erweiterungen)', 'Hier liegen die 3 KI-Erweiterungen (Claude Code, Codex, Antigravity) sowie vscode-pdf und Zip Viewer.', 'Strg + Umschalt + X'],
+    accounts: ['Konto', 'GitHub-Anmeldung', 'Über dein GitHub-Konto ' + DATA.orgText + ' erkennt das Repo automatisch deine Teams und Schreibrechte.', 'Wichtig für Abteilungs- und Notizschutz'],
+    manage: ['Einstellungen', 'Manage (Zahnrad)', 'Zugang zu Erweiterungen, Clone Repository und dem erneuten Start der Tour.', 'Strg + ,'],
+    tabacts: ['Editor-Aktionen', 'Editor teilen (Split View)', 'Öffnet eine zweite Spalte daneben – ideal, um links ein PDF und rechts das E-Learning zu vergleichen.', 'Strg + \\'],
+    mode: ['Ansichts-Umschalter', 'Browser · Markdown-Editor · Quelltext', 'Bei .html steht hier "Integrated Browser ∨", bei .md "Markdown Editor ∨". Klicke drauf, um umzuschalten!', 'Im Repo automatisch voreingestellt'],
+    ibbar: ['Integrierter Browser', 'Adress- & Navigationsleiste', 'Erscheint automatisch bei .html-Dateien: Zurück, Vorwärts, Neu laden, Link kopieren oder extern öffnen.', 'Kein separates Browserfenster nötig'],
+    panel: ['Unteres Panel', 'Terminal, Problems & Output', 'Hier führt die KI Prüfskripte wie pruefen.py aus. Du kannst es jederzeit zuklappen.', 'Strg + ö'],
+    rtabs: ['KI-Werkzeuge', 'Antigravity · Chat · Claude Code · Codex', 'Reiter für deine installierten KI-Erweiterungen. Alle lesen dieselben Regeln aus AGENTS.md.', 'Klicke die Reiter zum Wechseln'],
+    sessions: ['Copilot Chat', 'Sessions (Gesprächsverlauf)', 'Zeigt deine Chat-Sitzungen. Mit + oben startest du für ein neues Thema einen frischen Chat.', 'Strg + Alt + I'],
+    copbox: ['Copilot Eingabe', 'Chat with Copilot', 'Schreibe deinen Wunsch einfach auf Deutsch (z. B. "Erstelle ein E-Learning aus NurLokal/…").', 'Enter zum Senden'],
+    copctx: ['Kontext-Anhang', 'Aktuelle Datei automatisch dabei', 'Copilot sieht die gerade offene Datei. Über + hängst du weitere Dateien oder Ordner an.', ''],
+    copmodel: ['Modellwahl', 'KI-Modell wechseln', 'Klicke hier für das echte Copilot-Modellmenü: Schnelle Modelle sparen Credits, starke Modelle helfen bei großen Aufgaben.', 'Klick zum Öffnen'],
+    copfoot: ['Copilot Modus', 'Agent · Interactive · Permissions', 'Copilot arbeitet im Agent-Modus, fragt bei Unklarheiten nach (Interactive) und bittet vor Befehlen um Freigabe.', ''],
+    stRemote: ['Statusleiste', 'Remote-Verbindung', 'Zeigt an, dass du lokal auf deinem Rechner arbeitest.', ''],
+    stBranch: ['Git-Branch', 'Immer direkt auf main arbeiten', 'Wir arbeiten gemeinsam direkt auf main. Ein Stern (*) bedeutet: es gibt noch offene Änderungen.', ''],
+    stSync: ['Synchronisieren', 'Pull & Push', 'Gleicht den Stand mit GitHub ab. Meist erledigt das die KI nach der Prüfung automatisch.', ''],
+    stErr: ['Probleme & Warnungen', '⊗ Fehler · ⚠ Warnungen', '0 / 0 heißt: alles sauber. Klicke hier, um unten das Terminal zu öffnen.', ''],
+    stCopilot: ['Copilot Status', 'Credits & Index', 'Klicke auf das Copilot-Symbol! Zeigt verbrauchte Credits (z. B. 8% used) und ob der Codebase-Index bereit ist.', 'Klick öffnet Copilot Pro']
+  };
+
+  // Flyover Engine with modern color tone (default | write | lock | local)
+  const fly = $('#flyover');
+  function showFly(tag, title, text, meta, tone, evt) {
+    fly.classList.remove('t-write', 't-lock', 't-local');
+    if (tone) fly.classList.add('t-' + tone);
+    $('#fo-tag').textContent = tag;
+    $('#fo-title').textContent = title;
+    $('#fo-text').textContent = text;
+    const m = $('#fo-meta');
+    if (meta) { m.textContent = meta; m.hidden = false; } else { m.hidden = true; }
+    fly.classList.add('vis');
+    fly.setAttribute('aria-hidden', 'false');
+    moveFly(evt);
+  }
+  function moveFly(e) {
+    if (!e || typeof e.clientX !== 'number') return;
+    const pad = 12, w = fly.offsetWidth || 330, h = fly.offsetHeight || 120;
+    let x = e.clientX + 16, y = e.clientY + 16;
+    if (x + w + pad > window.innerWidth) x = Math.max(pad, e.clientX - w - 14);
+    if (y + h + pad > window.innerHeight) y = Math.max(pad, e.clientY - h - 14);
+    fly.style.left = x + 'px';
+    fly.style.top = y + 'px';
+  }
+  function hideFly() { fly.classList.remove('vis'); fly.setAttribute('aria-hidden', 'true'); }
+
+  $('#vsc').addEventListener('mouseover', (e) => {
+    const custom = e.target.closest('[data-ftitle]');
+    if (custom) {
+      showFly(custom.dataset.ftag || 'Info', custom.dataset.ftitle, custom.dataset.ftext, custom.dataset.fmeta || '', custom.dataset.ftone || '', e);
+      return;
+    }
+    const t = e.target.closest('[data-tip]');
+    if (!t || !TIPS[t.dataset.tip]) { hideFly(); return; }
+    const [tag, ti, tx, me] = TIPS[t.dataset.tip];
+    showFly(tag, ti, tx, me, '', e);
+  });
+  $('#vsc').addEventListener('mousemove', (e) => { if (fly.classList.contains('vis')) moveFly(e); });
+  $('#vsc').addEventListener('mouseleave', hideFly);
+
+  // ONLY the 5 Extensions requested (3 AI + vscode-pdf + Zip Viewer) with crisp inline SVG logos
+  const EXTS = [
+    [
+      'Claude Code for VS Code', 'Anthropic', true,
+      'Claude Code for VS Code: KI-Assistent von Anthropic, liest automatisch AGENTS.md und alle Skills.',
+      '<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#D97757"/><g stroke="#FFF" stroke-width="2" stroke-linecap="round"><line x1="18" y1="7" x2="18" y2="29"/><line x1="7" y1="18" x2="29" y2="18"/><line x1="10.2" y1="10.2" x2="25.8" y2="25.8"/><line x1="25.8" y1="10.2" x2="10.2" y2="25.8"/></g></svg>'
+    ],
+    [
+      'Codex – OpenAI’s coding agent', 'OpenAI', true,
+      'OpenAI-Agent für VS Code: arbeitet ebenfalls nach AGENTS.md und unseren Skills.',
+      '<svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#111"/><circle cx="18" cy="18" r="9.5" fill="none" stroke="#FFF" stroke-width="2.1"/><path d="M18 8.5v19M9.8 13.3l16.4 9.4M26.2 13.3L9.8 22.7" stroke="#FFF" stroke-width="1.6"/></svg>'
+    ],
+    [
+      'Google Antigravity', 'Google', true,
+      'Agenten-Erweiterung von Google für VS Code – liest AGENTS.md und alle Unterrichts-Skills.',
+      '<svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#181C24"/><path d="M9 27 C14 10, 22 10, 27 27" fill="none" stroke="#4285F4" stroke-width="4" stroke-linecap="round"/><path d="M12 24 C16 14, 20 14, 24 24" fill="none" stroke="#34A853" stroke-width="2.6" stroke-linecap="round"/></svg>'
+    ],
+    [
+      'vscode-pdf', 'tomoki1207', false,
+      'Display pdf file in VSCode: öffnet Aufgabenblätter & Musterlösungen direkt als Reiter neben dem E-Learning.',
+      '<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E04343"/><path d="M18 9c-2 6-5 12-7 15 5-2 10-3 14-2-3-3-5-8-7-13z" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+    ],
+    [
+      'Zip Viewer', 'Tim Heuer', true,
+      'A browser and viewer for zip files in VS Code: öffnet SCORM-Pakete direkt im Explorer unter "Zip Files".',
+      '<svg width="34" height="34" viewBox="0 0 36 36"><rect x="4" y="4" width="28" height="28" rx="6" fill="#0F1115" stroke="#3B3F4A"/><text x="18" y="23" text-anchor="middle" fill="#FFF" font-family="Consolas,monospace" font-size="11" font-weight="700">ZIP</text><rect x="15" y="6" width="6" height="5" rx="1" fill="#9CA3AF"/></svg>'
+    ]
+  ];
+
+  const DEMO_STATUS = { 'Unterricht': 'u', 'Notizen': 'm', '.github': 'm', '#Handbuch.html': 'm', 'AGENTS.md': 'm' };
+  const WRITABLE = new Set(['Unterricht', 'Notizen', 'Anpassungen']);
+
+  const CHEV_SVG = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 4 10 8 6 12"/></svg>';
+  function fileIcon(name) {
+    const n = name.toLowerCase();
+    if (n.endsWith('.html')) return '<span class="fico"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#E37933" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5.5 4.5 2 8 5.5 11.5"/><polyline points="10.5 4.5 14 8 10.5 11.5"/></svg></span>';
+    if (n === 'readme.md' || n.endsWith('/readme.md')) return '<span class="fico"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#519ABA" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><line x1="8" y1="7" x2="8" y2="11" stroke-linecap="round"/><circle cx="8" cy="4.8" r=".7" fill="#519ABA" stroke="none"/></svg></span>';
+    if (n.endsWith('.md')) return '<span class="fico"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#519ABA" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 11V5l2.5 3 2.5-3v6"/><path d="M12 5v6m-2-2 2 2 2-2"/></svg></span>';
+    if (n.startsWith('.git')) return '<span class="fico"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#858585" stroke-width="1.4"><circle cx="5" cy="4.5" r="1.6"/><circle cx="11" cy="11.5" r="1.6"/><circle cx="11" cy="4.5" r="1.6"/><path d="M5 6.2v5.3M11 6.2v3.7"/></svg></span>';
+    if (n.endsWith('.json')) return '<span class="fico"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#CBCB41" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 3.5c-1.5 0-1.5 2-1.5 3.5s-1 1-1 1 1 0 1 1 0 3.5 1.5 3.5"/><path d="M10.5 3.5c1.5 0 1.5 2 1.5 3.5s1 1 1 1-1 0-1 1 0 3.5-1.5 3.5"/></svg></span>';
+    if (n.endsWith('.py')) return '<span class="fico"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#519ABA" stroke-width="1.4"><rect x="3" y="3" width="10" height="10" rx="2"/><path d="M6 10V6h2.5a1.5 1.5 0 0 1 0 3H6"/></svg></span>';
+    return '<span class="fico"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#8F96A3" stroke-width="1.3"><path d="M4 2.5h5.5L13 6v7.5H4z"/><polyline points="9.5 2.5 9.5 6 13 6"/></svg></span>';
+  }
+
+  function renderSide() {
+    $$('.act-i[data-side]').forEach(b => b.classList.toggle('on', b.dataset.side === sideView));
+    const body = $('#side-body');
+    const acts = $('#side-acts');
+
+    if (sideView === 'explorer') {
+      $('#side-title').textContent = 'Explorer';
+      acts.style.display = 'flex';
+      if (cloneMode) {
+        body.innerHTML = `<div class="side-anim">
+          <div class="sec-hd"><span class="sec-hd-l">▾ No Folder Opened</span></div>
+          <div class="nofolder" id="el-clone-panel">
+            <p>You have not yet opened a folder.</p>
+            <button class="vsc-btn" type="button" data-ftag="Ordner öffnen" data-ftitle="Open Folder (Bereits geklont)" data-ftext="Hast du das Repo schon auf deinem Rechner (z. B. C:\\git\\Unterrichtsentwicklung)? Dann öffne es einfach über diesen Button." onclick="toggleCloneMode(false)">Open Folder</button>
+            <p>You can clone a repository locally.</p>
+            <button class="vsc-btn" id="el-clone-btn" type="button" data-ftag="Erster Start" data-ftone="local" data-ftitle="Clone Repository (Repo erstmals holen)" data-ftext="1. 'Clone Repository' klicken · 2. 'Clone from GitHub' wählen · 3. '${DATA.vollname}' wählen · 4. Zielordner z. B. C:\\git\\ wählen · 5. 'Open' klicken." data-fmeta="Danach öffnet sich der Projektbaum automatisch!" onclick="showCloneSteps()">Clone Repository</button>
+            <p style="color:#8E8E8E;font-size:11.5px">Klicke auf <b>Clone Repository</b> für die Schritt-für-Schritt-Anleitung – oder auf <b>Open Folder</b>, um zurück ins geöffnete Repo zu wechseln.</p>
+          </div>
+          <div class="sec-hd"><span class="sec-hd-l">▸ Outline</span></div>
+          <div class="sec-hd"><span class="sec-hd-l">▸ Timeline</span></div>
+          <div class="sec-hd"><span class="sec-hd-l">▸ Zip Files</span></div>
+        </div>`;
+        return;
+      }
+
+      let html = `<div class="side-anim"><div class="sec-hd" data-ftag="Projektordner" data-ftitle="${DATA.repo}" data-ftext="Geöffnetes Repo (${DATA.zahlen.pakete} Lernpakete, ${DATA.zahlen.klassen} Klassen, ${DATA.zahlen.skills} Skills). Merksatz: Alle Einträge mit Punkt vorne sind für Autorinnen und Autoren gesperrt!" data-fmeta="Struktur aktualisiert sich automatisch"><span class="sec-hd-l">▾ ${DATA.repo.toUpperCase()}</span></div>`;
+      DATA.eintraege.forEach(e => {
+        const isDir = e.typ === 'dir';
+        const isWrite = WRITABLE.has(e.name);
+        const isLocal = e.ignoriert;
+        const tone = isWrite ? 'write' : (isLocal ? 'local' : 'lock');
+        const permCls = isWrite ? 'writable' : (isLocal ? '' : 'locked');
+        const st = isLocal ? 'st-ign' : (DEMO_STATUS[e.name] === 'm' ? 'st-m' : DEMO_STATUS[e.name] === 'u' ? 'st-u' : '');
+        const isOpen = isDir && expanded.has(e.name);
+        const lead = isDir ? `<span class="chev ${isOpen ? 'open' : ''}">${CHEV_SVG}</span>` : fileIcon(e.name);
+        let badge = '';
+        if (DEMO_STATUS[e.name] && isDir) badge = `<span class="tdot ${DEMO_STATUS[e.name]}"></span>`;
+        else if (DEMO_STATUS[e.name]) badge = `<span class="tb ${DEMO_STATUS[e.name]}">${DEMO_STATUS[e.name].toUpperCase()}</span>`;
+        const gitHinweis = isLocal ? 'Ausgegraut = .gitignore (bleibt privat lokal)' : (DEMO_STATUS[e.name] === 'm' ? 'Bernstein / M = Geändert' : DEMO_STATUS[e.name] === 'u' ? 'Grün / U = Neu (Untracked)' : 'Unverändert');
+        const fTag = isWrite ? '✎ Schreibrecht (Autoren)' : (isLocal ? '💻 Privat (Nur lokal)' : (e.name.startsWith('.') ? '🔒 Punkt-Ordner · Nur Lesen' : '🔒 Nur Lesen (Werkzeug)'));
+        const meta = `${e.recht} · Git: ${gitHinweis}`;
+        html += `<div class="tree-row ${st} ${permCls} ${curLabel === e.name ? 'sel' : ''}" data-item="${e.name}" data-dir="${isDir ? '1' : ''}" data-ftone="${tone}" data-ftag="${fTag}" data-ftitle="${e.name}" data-ftext="${e.kurz.replace(/"/g, '&quot;')}" data-fmeta="${meta.replace(/"/g, '&quot;')}">
+          ${lead}<span class="tn">${e.name}</span>${badge}
+        </div>`;
+        if (isOpen && e.kinder && e.kinder.length) {
+          e.kinder.forEach((k, idx) => {
+            const isFileChild = k.includes('.') && !k.startsWith('(');
+            const kIco = isFileChild ? fileIcon(k) : `<span class="chev">${CHEV_SVG}</span>`;
+            html += `<div class="tree-row child" style="animation-delay:${Math.min(idx * 18, 160)}ms" data-child="${e.name}/${k}" data-ftone="${tone}" data-ftag="Inhalt von ${e.name}/" data-ftitle="${e.name}/${k}" data-ftext="${e.kurz.replace(/"/g, '&quot;')}" data-fmeta="Rechte: ${e.recht.replace(/"/g, '&quot;')}">
+              ${kIco}<span class="tn">${k}</span>
+            </div>`;
+          });
+          if (e.anzahl && e.anzahl > e.kinder.length) {
+            html += `<div class="tree-row child" style="color:#777"><span>…</span><span class="tn">+${e.anzahl - e.kinder.length} weitere Einträge</span></div>`;
+          }
+        }
+      });
+
+      const subs = [
+        ['outline', 'Outline', 'Zeigt alle Überschriften der geöffneten Datei zum schnellen Springen.', ['1 · Schreibrechte im Repo', '2 · Arbeitsordner der Teams', '3 · Integrierter Browser']],
+        ['timeline', 'Timeline', 'Zeigt frühere Speicherstände und Git-Commits der offenen Datei.', ['Heute · Commit 6359c66', 'Gestern · Lokaler Stand']],
+        ['zip', 'Zip Files', 'Kommt von der Erweiterung "Zip Viewer": zeigt Inhalte von SCORM-ZIP-Paketen ohne Entpacken.', ['imsmanifest.xml', 'index.html', 'bilder/']]
+      ];
+      subs.forEach(([id, lbl, desc, items]) => {
+        const o = subExp.has(id);
+        html += `<div class="sec-hd" data-sub="${id}" data-ftag="Explorer-Bereich" data-ftitle="${lbl}" data-ftext="${desc}"><span class="sec-hd-l"><span class="chev ${o ? 'open' : ''}">▸</span> ${lbl}</span></div>`;
+        if (o) html += `<div class="sub-list">${items.map(x => `<div>${x}</div>`).join('')}</div>`;
+      });
+      html += '</div>';
+      body.innerHTML = html;
+      return;
+    }
+
+    acts.style.display = 'none';
+    if (sideView === 'search') {
+      $('#side-title').textContent = 'Search';
+      body.innerHTML = `<div class="side-anim scm-wrap">
+        <input class="scm-msg" value="Schnittdarstellung" readonly style="margin-bottom:6px">
+        <input class="scm-msg" placeholder="Replace" readonly style="margin-bottom:10px">
+        <div style="font-size:11px;color:#888;margin-bottom:6px">4 results in 2 files</div>
+        <div class="tree-row" onclick="openFile('html')">${fileIcon('index.html')}<span class="tn">MGF10/LF1-FT/…/index.html</span><span class="tb" style="color:#888">3</span></div>
+        <div class="tree-row" onclick="openFile('md')">${fileIcon('Alle-NOTIZEN.md')}<span class="tn">Notizen/Alle-NOTIZEN.md</span><span class="tb" style="color:#888">1</span></div>
+      </div>`;
+    } else if (sideView === 'scm') {
+      $('#side-title').textContent = 'Source Control';
+      body.innerHTML = `<div class="side-anim"><div class="scm-wrap">
+        <input class="scm-msg" placeholder='Message (Ctrl+Enter to commit on "main")' data-ftag="Git Commit" data-ftitle="Commit-Nachricht" data-ftext="Kurze Beschreibung deiner Änderung. Im Alltag erledigt das die KI automatisch nach pruefen.py --erneuern.">
+        <button class="vsc-btn" type="button" style="margin-top:6px" data-ftag="Git Commit" data-ftitle="✓ Commit (Speicherpunkt)" data-ftext="Speichert Änderungen lokal in Git. Danach folgt Push nach GitHub. Tipp: Lass die KI vorher prüfen!">✓ Commit</button>
+      </div>
+      <div class="sec-hd"><span class="sec-hd-l">▾ Changes</span><span class="act-b" style="position:static">6</span></div>
+      <div class="scm-row" onclick="openFile('html')" data-ftag="Geändert (M)" data-ftitle="#Handbuch.html (Modified)" data-ftext="Bernstein + M: Die Datei wurde geändert, aber noch nicht committet.">${fileIcon('#Handbuch.html')}<span>#Handbuch.html</span><span class="tb m">M</span></div>
+      <div class="scm-row" onclick="openFile('html')" data-ftag="Neu (U)" data-ftone="write" data-ftitle="Bedienung.html (Untracked)" data-ftext="Grün + U: Neue Datei, die Git noch nicht kennt.">${fileIcon('Bedienung.html')}<span>Bedienung.html</span><span class="tb u">U</span></div>
+      <div class="scm-row" onclick="openFile('md')" data-ftag="Geändert (M)" data-ftitle="Notizen/README.md (Modified)" data-ftext="Bernstein + M: Geänderte Markdown-Datei.">${fileIcon('README.md')}<span>README.md</span><span class="scm-path">Notizen</span><span class="tb m">M</span></div>
+      <div class="scm-legend">
+        <h5>Farben &amp; Kürzel im Baum</h5>
+        <div class="leg-item"><span class="leg-k" style="color:var(--mod)">M</span><span><b>Modified</b> – geändert, offen</span></div>
+        <div class="leg-item"><span class="leg-k" style="color:var(--new)">U</span><span><b>Untracked</b> – neu angelegt</span></div>
+        <div class="leg-item"><span class="leg-k" style="color:var(--new)">A</span><span><b>Added</b> – vorgemerkt (staged)</span></div>
+        <div class="leg-item"><span class="leg-k" style="color:var(--del);text-decoration:line-through">D</span><span><b>Deleted</b> – gelöscht</span></div>
+        <div class="leg-item"><span class="leg-k" style="color:#E4676B">C</span><span><b>Conflict</b> – Konflikt (KI fragen!)</span></div>
+        <div class="leg-item"><span class="leg-k"><span class="tdot m" style="display:inline-block"></span></span><span><b>Punkt</b> – Änderungen im Ordner</span></div>
+        <div class="leg-item"><span class="leg-k" style="color:var(--ign)">abc</span><span><b>Grau</b> – ignoriert (z. B. NurLokal)</span></div>
+      </div>
+      <div class="sec-hd"><span class="sec-hd-l">▸ Graph (Commit-Verlauf)</span></div></div>`;
+    } else if (sideView === 'run') {
+      $('#side-title').textContent = 'Run and Debug';
+      body.innerHTML = `<div class="nofolder"><p>Dieser Bereich ist zum Debuggen von Programmen gedacht.</p><p style="color:#888">Für Unterrichtsmaterialien brauchst du ihn nicht – alle Prüfungen startet die KI selbst.</p></div>`;
+    } else if (sideView === 'ext') {
+      $('#side-title').textContent = 'Extensions';
+      body.innerHTML = `<div class="side-anim"><div class="ext-search"><input type="text" placeholder="Search Extensions in Marketplace" oninput="filterExts(this.value)"></div>
+        <div class="sec-hd"><span class="sec-hd-l">▾ Installed</span><span class="act-b" style="position:static">${EXTS.length}</span></div>
+        <div id="ext-list">${EXTS.map(([n, pub, verified, d, svg]) => `
+          <div class="ext-item" data-ext="${n.toLowerCase()}" data-ftag="Installierte Erweiterung" data-ftitle="${n}" data-ftext="${d}" data-fmeta="Anbieter: ${pub}">
+            <div class="ext-ico">${svg}</div>
+            <div class="ext-meta">
+              <div class="ext-name">${n}</div>
+              <div class="ext-desc">${d}</div>
+              <div class="ext-pub">${verified ? '<span class="ver">✓</span>' : ''}${pub}</div>
+            </div>
+          </div>`).join('')}</div></div>`;
+    }
+  }
+
+  window.filterExts = function (q) {
+    const s = q.trim().toLowerCase();
+    $$('#ext-list .ext-item').forEach(el => { el.style.display = el.dataset.ext.includes(s) ? 'flex' : 'none'; });
+  };
+
+  // Click handling inside Left Sidebar
+  $('#side-body').addEventListener('click', (e) => {
+    const sub = e.target.closest('[data-sub]');
+    if (sub) {
+      const id = sub.dataset.sub;
+      subExp.has(id) ? subExp.delete(id) : subExp.add(id);
+      renderSide();
+      return;
+    }
+    const ch = e.target.closest('[data-child]');
+    if (ch) {
+      const p = ch.dataset.child;
+      if (p.endsWith('.md')) openFile('md', p);
+      else openFile('html', p);
+      return;
+    }
+    const row = e.target.closest('[data-item]');
+    if (!row) return;
+    const name = row.dataset.item;
+    if (row.dataset.dir === '1') {
+      expanded.has(name) ? expanded.delete(name) : expanded.add(name);
+      renderSide();
+    } else if (name.endsWith('.md')) {
+      openFile('md', name);
+    } else {
+      openFile('html', name);
+    }
+  });
+
+  window.focusFolder = function (name) {
+    cloneMode = false;
+    sideView = 'explorer';
+    expanded.add(name);
+    if ($('#wb').classList.contains('no-left')) toggleLeft();
+    renderSide();
+    const row = $(`[data-item="${name}"]`);
+    if (row) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('tour-hl');
+      setTimeout(() => row.classList.remove('tour-hl'), 1400);
+    }
+  };
+
+  // Render Center Editor
+  function renderEditor() {
+    $$('#ed-tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.file === curFile));
+    const crumb = $('#ed-crumb'), modeBtn = $('#el-mode'), modeLbl = $('#mode-lbl'), modePop = $('#mode-pop'), ib = $('#ib-bar'), body = $('#ed-body');
+    modePop.hidden = true;
+
+    if (curFile === 'welcome') {
+      crumb.hidden = true;
+      ib.hidden = true;
+      body.innerHTML = `<div class="ed-welcome ed-anim">
+        <svg width="110" height="110" viewBox="0 0 24 24" fill="#2A2A2A"><path d="M17.5 2L7.7 11.1 3.7 8.1 2 9.2v5.6l1.7 1.1 4-3 9.8 9.1L22 20V4l-4.5-2zm0 4.5v11L11.4 12l6.1-5.5z"/></svg>
+        <div class="ed-shortcuts">
+          <span>Open Chat</span><div><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>I</kbd></div>
+          <span>Show All Commands</span><div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></div>
+          <span>Open Recent</span><div><kbd>Ctrl</kbd> + <kbd>R</kbd></div>
+          <span>Open File</span><div><kbd>Ctrl</kbd> + <kbd>O</kbd></div>
+          <span>Open Folder</span><div><kbd>Ctrl</kbd> + <kbd>K</kbd> <kbd>Ctrl</kbd> + <kbd>O</kbd></div>
+        </div>
+      </div>`;
+      return;
+    }
+
+    if (curFile === 'clone') {
+      crumb.hidden = true;
+      ib.hidden = true;
+      body.innerHTML = `<div class="md-doc ed-anim">
+        <h2>Repository erstmals klonen (Clone Repository)</h2>
+        <p>Beim allerersten Öffnen von VS Code steht links <code>No Folder Opened</code>. So holst du dir unser Repo auf deinen Rechner:</p>
+        <ol>
+          <li>Klicke links im Explorer auf den blauen Button <b>Clone Repository</b> (oder drücke <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd> und tippe <code>Git: Clone</code>).</li>
+          <li>Wähle <b>Clone from GitHub</b> (bei Bedarf einmal mit deinem GitHub-Konto anmelden).</li>
+          <li>Wähle <code>${DATA.vollname}</code> aus der Liste.</li>
+          <li>Wähle einen kurzen lokalen Zielordner, z. B. <code>C:\\git</code> (nicht in OneDrive!).</li>
+          <li>Klicke nach dem Download unten rechts auf <b>Open</b> – der Projektbaum und alle VS-Code-Einstellungen sind sofort aktiv.</li>
+        </ol>
+        <p style="margin-top:16px"><button class="vsc-btn" style="width:auto;padding:7px 16px" type="button" onclick="toggleCloneMode(false)">Zurück zum geöffneten Repo →</button></p>
+      </div>`;
+      return;
+    }
+
+    crumb.hidden = false;
+    $('#crumb-p').textContent = curPath.replace(/\//g, ' › ');
+    $('#cop-ctx-file').textContent = (curFile === 'html' ? '🌐 ' : 'ⓘ ') + curLabel;
+
+    if (curFile === 'html') {
+      modeBtn.hidden = false;
+      modeLbl.textContent = htmlMode === 'browser' ? 'Integrated Browser' : 'Text Editor';
+      modePop.innerHTML = `
+        <button type="button" onclick="setHtmlMode('text')"><span class="chk">${htmlMode === 'text' ? '✓' : ''}</span>Text Editor</button>
+        <button type="button" onclick="setHtmlMode('browser')"><span class="chk">${htmlMode === 'browser' ? '✓' : ''}</span>Integrated Browser</button>
+        <div class="sep"></div>
+        <button type="button" onclick="setHtmlMode('browser')"><span class="chk"></span>Set Default for '*.html' ›</button>`;
+      ib.hidden = htmlMode !== 'browser';
+      $('#ib-url-txt').textContent = `file:///C:/git/${DATA.repo}/${curPath}`;
+      if (htmlMode === 'browser') {
+        body.innerHTML = `<div class="ib-stage ed-anim">
+          <h2><span>Schreibrechte &amp; Ordner für Autorinnen und Autoren</span><span class="ib-chip">${DATA.zahlen.pakete} Lernpakete · ${DATA.zahlen.klassen} Klassen</span></h2>
+          <div class="perm-rule">
+            <b>🔒 Wichtige Grundregel:</b> Alle Ordner und Dateien mit einem <b>Punkt vorne</b> (<code>.agents</code>, <code>.claude</code>, <code>.gemini</code>, <code>.github</code>, <code>.vscode</code>, <code>.gitignore</code>, <code>.gitattributes</code>) sowie <code>AGENTS.md</code> und <code>#Handbuch.html</code> sind für Autorinnen und Autoren <b>schreibgeschützt (nur Lesen)</b>.
+          </div>
+          <div class="perm-grid">
+            <div class="perm-card" onclick="focusFolder('Unterricht')">
+              <div class="perm-hd"><b>Unterricht/</b><span class="perm-tag">✎ Team-Schreibrecht</span></div>
+              <p>Dein Unterrichtsmaterial: E-Learnings (<code>index.html</code>), Bilder, Bauskripte (<code>quellen/</code>), Tests und Kurspläne.</p>
+              <div class="perm-sub">Klicken zum Aufklappen im Baum →</div>
+            </div>
+            <div class="perm-card" onclick="focusFolder('Notizen')">
+              <div class="perm-hd"><b>Notizen/</b><span class="perm-tag">✎ Team &amp; Alle</span></div>
+              <p>Notizbücher für offene Punkte, Ideen, Bitten an andere Teams und Fehler (kein Unterrichtsmaterial, keine Schülerdaten).</p>
+              <div class="perm-sub">Klicken zum Aufklappen im Baum →</div>
+            </div>
+            <div class="perm-card" onclick="focusFolder('Anpassungen')">
+              <div class="perm-hd"><b>Anpassungen/</b><span class="perm-tag">✎ Eigenes Team</span></div>
+              <p>Abteilungs-Baukasten unter <code>Anpassungen/&lt;Team&gt;/</code>: eigene Vorlagen, Fachregeln, Skill-Erweiterungen und Fachbausteine.</p>
+              <div class="perm-sub">Klicken zum Aufklappen im Baum →</div>
+            </div>
+            <div class="perm-card lokal" onclick="focusFolder('NurLokal')">
+              <div class="perm-hd"><b>NurLokal/</b><span class="perm-tag">💻 Privat (Lokal)</span></div>
+              <p>Dein privater Arbeitsordner auf diesem Rechner für Original-PDFs, Entwürfe und Sicherungen. Wird nie hochgeladen.</p>
+              <div class="perm-sub">Klicken zum Aufklappen im Baum →</div>
+            </div>
+          </div>
+          <p style="margin:12px 0 0;font-size:12px;color:#94A3B8"><b>Integrierter Browser:</b> Klicke oben rechts in der Pfadleiste auf <b>Integrated Browser ∨</b>, um zwischen dieser Webseite und dem HTML-Quelltext (<b>Text Editor</b>) zu wechseln.</p>
+        </div>`;
+      } else {
+        body.innerHTML = `<pre class="code-pre ed-anim"><span class="tk-c">&lt;!-- HTML-Quelltext im Text Editor (${curLabel}) --&gt;</span>
+<span class="tk-k">&lt;!doctype html&gt;</span>
+<span class="tk-k">&lt;html</span> <span class="tk-p">lang</span>=<span class="tk-s">"de"</span><span class="tk-k">&gt;</span>
+  <span class="tk-c">&lt;!-- Klicke oben rechts auf "Text Editor ∨" → "Integrated Browser",</span>
+  <span class="tk-c">     um wieder die fertige Webseite zu sehen! --&gt;</span>
+<span class="tk-k">&lt;/html&gt;</span></pre>`;
+      }
+    } else if (curFile === 'md') {
+      ib.hidden = true;
+      modeBtn.hidden = false;
+      modeLbl.textContent = mdMode === 'editor' ? 'Markdown Editor' : (mdMode === 'preview' ? 'Markdown Preview' : 'Text Editor');
+      modePop.innerHTML = `
+        <button type="button" onclick="setMdMode('text')"><span class="chk">${mdMode === 'text' ? '✓' : ''}</span>Text Editor</button>
+        <button type="button" onclick="setMdMode('preview')"><span class="chk">${mdMode === 'preview' ? '✓' : ''}</span>Markdown Preview</button>
+        <button type="button" onclick="setMdMode('editor')"><span class="chk">${mdMode === 'editor' ? '✓' : ''}</span>Markdown Editor</button>
+        <div class="sep"></div>
+        <button type="button" onclick="setMdMode('editor')"><span class="chk"></span>Set Default for '*.md' ›</button>`;
+      if (mdMode === 'text') {
+        const h = '#' + '#', b = '*' + '*';
+        body.innerHTML = `<pre class="code-pre ed-anim">${h} Notizen &amp; Anleitungen (${curPath})
+
+- ${b}Im Notizbuch deines Teams:${b} alles (eintragen, ändern, abhaken).
+- ${b}In Alle-NOTIZEN.md:${b} neue und eigene Einträge.
+- [ ] Beispiel-Aufgabe für das Team
+
+<span class="tk-c">Tipp: Klicke oben rechts auf "Text Editor ∨" → "Markdown Editor" für die formatierte Ansicht!</span></pre>`;
+      } else {
+        const badge = mdMode === 'editor' ? '<span class="md-pill">Markdown Editor · direkt bearbeitbar</span>' : '<span class="md-pill" style="background:#333;color:#CCC;border-color:#444">Markdown Preview · nur lesen</span>';
+        body.innerHTML = `<div class="md-doc ed-anim">${badge}
+          <h2>${curPath}</h2>
+          <p>Markdown-Dateien (<code>*.md</code>) wie Notizbücher und Anleitungen öffnen sich in diesem Repo automatisch im <b>Markdown Editor</b> – formatiert und direkt bearbeitbar.</p>
+          <h3>Was du wo darfst</h3>
+          <ul>
+            <li><b>Im Notizbuch deines Teams:</b> alles (eintragen, ändern, sortieren, abhaken).</li>
+            <li><b>In <code>Alle-NOTIZEN.md</code>:</b> neue Einträge anlegen, eigene Einträge ändern und abhaken.</li>
+            <li><b>Wechseln:</b> Über <code>Markdown Editor ∨</code> oben rechts schaltest du jederzeit auf <b>Text Editor</b> oder <b>Markdown Preview</b>.</li>
+          </ul>
+        </div>`;
+      }
+    }
+  }
+
+  // Render Right Sidebar (Copilot Chat / Other AI tabs)
+  function renderRight() {
+    $$('.r-tab').forEach(t => t.classList.toggle('on', t.dataset.rt === rightTab));
+    const feed = $('#r-feed');
+    if (chatMsgs.length === 0) {
+      const label = { chat: 'GitHub Copilot Chat', claude: 'Claude Code', antigravity: 'Google Antigravity', codex: 'OpenAI Codex' }[rightTab];
+      feed.innerHTML = `<div class="chat-empty">
+        <div style="font-weight:600;color:#CCC;margin-bottom:4px">${label}</div>
+        <div>Klicke ein Beispiel an oder tippe unten eine Frage – alle KI-Werkzeuge lesen automatisch <code>AGENTS.md</code>.</div>
+        <div class="chat-chips">
+          <button class="chat-chip" type="button" onclick="addDemoPrompt('Erstelle aus den PDFs in NurLokal/Schnitt ein E-Learning.')">„Erstelle aus den PDFs in NurLokal/Schnitt ein E-Learning.“</button>
+          <button class="chat-chip" type="button" onclick="addDemoPrompt('Notier für PuG: Karikatur in BW3 ergänzen.')">„Notier für PuG: Karikatur in BW3 ergänzen.“</button>
+          <button class="chat-chip" type="button" onclick="addDemoPrompt('Prüfe meine Änderungen und lade sie hoch.')">„Prüfe meine Änderungen und lade sie hoch.“</button>
+        </div>
+      </div>`;
+    } else {
+      feed.innerHTML = chatMsgs.map(m => `<div class="c-msg ${m.r}">${m.t}</div>`).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+  }
+
+  // Interactive Actions
+  window.switchSide = function (v) {
+    sideView = v;
+    if ($('#wb').classList.contains('no-left')) toggleLeft();
+    renderSide();
+  };
+  $$('.act-i[data-side]').forEach(b => b.addEventListener('click', () => {
+    if (sideView === b.dataset.side && !$('#wb').classList.contains('no-left')) { toggleLeft(); return; }
+    switchSide(b.dataset.side);
+  }));
+  $$('#ed-tabs .tab').forEach(t => t.addEventListener('click', () => openFile(t.dataset.file)));
+  $$('.r-tab').forEach(t => t.addEventListener('click', () => switchRight(t.dataset.rt)));
+
+  window.openFile = function (kind, path) {
+    cloneMode = false;
+    curFile = kind;
+    if (path) {
+      curPath = path;
+      curLabel = path.split('/').pop();
+    } else {
+      curPath = kind === 'html' ? '#Handbuch.html' : 'Notizen/README.md';
+      curLabel = curPath.split('/').pop();
+    }
+    renderSide();
+    renderEditor();
+  };
+  window.setHtmlMode = function (m) { htmlMode = m; renderEditor(); };
+  window.setMdMode = function (m) { mdMode = m; renderEditor(); };
+  window.toggleModeMenu = function () { $('#mode-pop').hidden = !$('#mode-pop').hidden; };
+  window.collapseAll = function () { expanded.clear(); renderSide(); };
+
+  window.toggleCloneMode = function (force) {
+    cloneMode = typeof force === 'boolean' ? force : !cloneMode;
+    sideView = 'explorer';
+    if ($('#wb').classList.contains('no-left')) toggleLeft();
+    curFile = cloneMode ? 'welcome' : 'html';
+    renderSide();
+    renderEditor();
+  };
+  window.showCloneSteps = function () { curFile = 'clone'; renderEditor(); };
+  window.showAccountInfo = function () {
+    addDemoPrompt('Wer bin ich im Repo? (GitHub-Teams & Schreibrechte prüfen)');
+    openRightChat();
+  };
+
+  window.toggleLeft = function () { $('#wb').classList.toggle('no-left'); $('#lay-l').classList.toggle('on', !$('#wb').classList.contains('no-left')); };
+  window.toggleRight = function () { $('#wb').classList.toggle('no-right'); $('#lay-r').classList.toggle('on', !$('#wb').classList.contains('no-right')); };
+  window.openRightChat = function () { if ($('#wb').classList.contains('no-right')) toggleRight(); };
+  window.togglePanel = function () { const p = $('#el-panel'); p.hidden = !p.hidden; $('#lay-p').classList.toggle('on', !p.hidden); };
+  window.switchRight = function (t) { rightTab = t; openRightChat(); renderRight(); };
+  window.toggleModelPop = function () { $('#mpop').hidden = !$('#mpop').hidden; };
+  window.pickModel = function (m) { $('#model-name').textContent = m; $('#mpop').hidden = true; };
+  window.toggleCreditsPop = function () { $('#cpop').hidden = !$('#cpop').hidden; };
+  window.toggleGear = function () { $('#gearpop').hidden = !$('#gearpop').hidden; };
+  window.openCmd = function (v) { $('#cmdpop').hidden = false; $('#cmd-in').value = v || ''; $('#cmd-in').focus(); };
+  window.closeCmd = function () { $('#cmdpop').hidden = true; };
+
+  window.addDemoPrompt = function (txt) {
+    chatMsgs.push({ r: 'u', t: txt });
+    chatMsgs.push({ r: 'a', t: '<b>Copilot:</b> Verstanden! Ich lese die Regeln aus <code>AGENTS.md</code>, führe den passenden Skill aus und prüfe das Ergebnis danach mit <code>pruefen.py --erneuern</code>.' });
+    renderRight();
+  };
+  window.sendCopilot = function () {
+    const inp = $('#cop-in'), v = inp.value.trim();
+    if (!v) return;
+    inp.value = '';
+    addDemoPrompt(v);
+  };
+  $('#cop-in').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendCopilot(); } });
+  window.resetChat = function () { chatMsgs = []; renderRight(); };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { $('#cmdpop').hidden = true; $('#mode-pop').hidden = true; $('#mpop').hidden = true; $('#cpop').hidden = true; $('#gearpop').hidden = true; }
+  });
+
+  // 8-Step Interactive Overlay Tour (alle 8 Punkte!)
+  const TOUR = [
+    { el: '#el-side', ti: '1. Erster Start: Clone Repository', tx: 'Beim allerersten Öffnen von VS Code steht links "No Folder Opened". Über den blauen Button "Clone Repository" holst du dir ' + DATA.vollname + ' einmalig auf deinen Rechner.', run: () => { toggleCloneMode(true); showCloneSteps(); } },
+    { el: '#el-side', ti: '2. Projektbaum & Schreibrechte', tx: 'Merksatz: Alle Ordner/Dateien mit Punkt vorne (.agents, .vscode, .github, …) sind für Autorinnen und Autoren gesperrt (🔒). Du schreibst in Unterricht/ (Material), Notizen/ (Aufgaben/Ideen), Anpassungen/ (Team-Baukasten) und privat in NurLokal/!', run: () => { toggleCloneMode(false); expanded = new Set(['Unterricht', 'Notizen']); renderSide(); } },
+    { el: '#el-side', ti: '3. Source Control: Git-Farben & Kürzel', tx: 'Das Git-Symbol links zeigt alle offenen Änderungen (M = Geändert, U = Neu, Punkt = Änderungen im Ordner, Grau = ignoriert wie NurLokal). Committen & Pushen übernimmt meist die KI.', run: () => { switchSide('scm'); } },
+    { el: '#el-mode', ti: '4. Integrierter Browser für E-Learnings (*.html)', tx: 'Öffnest du eine .html-Datei, erscheint sie direkt als Webseite. Rechts in der Pfadleiste steht "Integrated Browser ∨" – dort schaltest du bei Bedarf auf den Text Editor (Quelltext) um.', run: () => { switchSide('explorer'); openFile('html'); htmlMode = 'browser'; renderEditor(); $('#mode-pop').hidden = false; } },
+    { el: '#el-mode', ti: '5. Markdown-Editor für Notizen (*.md)', tx: 'Bei .md-Dateien (wie Notizen/README.md) erscheint oben rechts "Markdown Editor ∨". Damit bearbeitest du Notizen formatiert oder wechselst zu Preview / Text Editor.', run: () => { openFile('md'); mdMode = 'editor'; renderEditor(); $('#mode-pop').hidden = false; } },
+    { el: '#el-side', ti: '6. Erweiterungen (Extensions)', tx: 'Über das Bausteine-Symbol links siehst du die 5 wichtigsten Erweiterungen: Claude Code, Codex und Google Antigravity (KI), dazu vscode-pdf (PDFs in VS Code) und Zip Viewer.', run: () => { $('#mode-pop').hidden = true; switchSide('ext'); } },
+    { el: '#el-model', ti: '7. Copilot Chat & Modellwahl', tx: 'Rechts liegt das KI-Fenster (Chat / Claude Code / Antigravity / Codex). Klicke unten auf den Modellnamen (z. B. Claude Sonnet 5.5), um zwischen schnellen und starken Modellen zu wechseln.', run: () => { switchSide('explorer'); switchRight('chat'); $('#mpop').hidden = false; } },
+    { el: '#el-cop-st', ti: '8. Copilot Credits, Branch & Layout', tx: 'Unten rechts siehst du deinen Copilot-Credit-Stand (z. B. 8% used), unten links den Branch "main" und oben rechts die Layout-Schalter zum Ein-/Ausblenden der Fenster. Viel Erfolg!', run: () => { $('#mpop').hidden = true; $('#cpop').hidden = false; } }
+  ];
+  let tIdx = -1;
+  function clearHl() { $$('.tour-hl').forEach(x => x.classList.remove('tour-hl')); }
+  window.startTour = function (i) {
+    tIdx = i;
+    clearHl();
+    $('#tour-fab').hidden = true;
+    $('#cpop').hidden = true; $('#mpop').hidden = true; $('#mode-pop').hidden = true;
+    const s = TOUR[i];
+    if (s.run) s.run();
+    const target = $(s.el);
+    if (target) target.classList.add('tour-hl');
+    $('#tour').hidden = false;
+    $('#tour-st').textContent = `Schritt ${i + 1} von ${TOUR.length}`;
+    $('#tour-ti').textContent = s.ti;
+    $('#tour-tx').textContent = s.tx;
+    $('#tour-dots').innerHTML = TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+    $('#tour-prev').disabled = i === 0;
+    $('#tour-next').textContent = i === TOUR.length - 1 ? 'Fertig ✓' : 'Weiter →';
+  };
+  window.stepTour = function (d) {
+    const n = tIdx + d;
+    if (n < 0) return;
+    if (n >= TOUR.length) { endTour(); return; }
+    startTour(n);
+  };
+  window.endTour = function () {
+    clearHl();
+    $('#tour').hidden = true;
+    $('#tour-fab').hidden = false;
+    $('#cpop').hidden = true; $('#mpop').hidden = true; $('#mode-pop').hidden = true;
+    tIdx = -1;
+  };
+
+  // Init
+  renderSide();
+  renderEditor();
+  renderRight();
+})();
+</script>
+</body>
+</html>

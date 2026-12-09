@@ -1,0 +1,13 @@
+#!/bin/sh
+# Pre-Push-Hook des Projekts (core.hooksPath = .agents/gemeinsam/hooks, setzt pruefen.py --start-pull bzw. --einrichtung).
+# Hält einen Push aus einem veralteten Klon auf (Neubeginn der Git-Geschichte, neubeginn.py). Nur sh, kein PowerShell.
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+SKRIPT="$ROOT/.agents/gemeinsam/scripts/pruefen.py"
+[ -f "$SKRIPT" ] || exit 0
+for PY in python3 python; do
+  if command -v "$PY" >/dev/null 2>&1 && "$PY" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1; then
+    exec "$PY" "$SKRIPT" --vor-push "$@"
+  fi
+done
+echo "Hinweis (Pre-Push-Hook): Python 3 nicht gefunden, die Prüfung auf einen veralteten Klon entfällt." >&2
+exit 0

@@ -1,0 +1,1 @@
+.agents/gemeinsam/templates/Standardvorlage.html | c138afba173dedb8bb373dc8413879f3297abc2f59f513ccbb33ee566d1b622d

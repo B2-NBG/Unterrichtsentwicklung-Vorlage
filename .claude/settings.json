@@ -1,0 +1,49 @@
+{
+  "model": "opus",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit(./Unterricht/**)",
+      "WebSearch"
+    ],
+    "deny": [
+      "PowerShell",
+      "Bash(powershell:*)",
+      "Bash(pwsh:*)",
+      "Bash(git config unterricht.werkzeug:*)",
+      "Bash(git config --local unterricht.werkzeug:*)",
+      "Bash(git config --global unterricht.werkzeug:*)",
+      "Bash(git config --add unterricht.werkzeug:*)",
+      "Bash(git config --replace-all unterricht.werkzeug:*)",
+      "Bash(git config --list:*)",
+      "Bash(git config -l:*)",
+      "Read(./.git/config)",
+      "Edit(./.git/config)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { python3 .agents/gemeinsam/scripts/pruefen.py --start-pull --hook claude 2>/dev/null || python .agents/gemeinsam/scripts/pruefen.py --start-pull --hook claude; }",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { python3 .agents/gemeinsam/scripts/pruefen.py --start-pull --hook claude --hoechstens-alle 5 2>/dev/null || python .agents/gemeinsam/scripts/pruefen.py --start-pull --hook claude --hoechstens-alle 5; }",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+  /* Kapitel-Reiter (Standardvorlage.html ab 2 Kapiteln) */
+  #chnav { position:sticky; top:0; z-index:6; background:var(--paper); border-bottom:1px solid var(--line);
+           padding:10px max(18px, calc(50% - 440px)); margin:14px 0 0; display:flex; gap:6px 8px; flex-wrap:wrap; }
+  @media (max-width:640px) { #chnav { flex-wrap:nowrap; overflow-x:auto; } }
+  #chnav:empty { display:none; }
+  .ch-tab { flex:0 0 auto; border-radius:12px; border:2px solid var(--accent); background:var(--panel); color:var(--accent);
+            font-weight:700; font-size:.92rem; cursor:pointer; position:relative; padding:7px 14px; min-height:42px; white-space:nowrap; }
+  .ch-tab:hover { background:var(--blueSoft); }
+  .ch-tab.on { background:var(--accent); color:var(--paper); }
+  .ch-tab.done::after { content:""; position:absolute; top:-4px; right:-4px; width:13px; height:13px; border-radius:50%; background:var(--teal); border:2px solid var(--paper); }
+  body.chTabsOn .ch-pane:not(.on) { display:none; }
+  body.printAll .ch-pane { display:block !important; }
+  body.printAll .ch-pane.ch-result { display:none !important; }
+  main.wrap { padding-bottom:50px; }
+  .pager { display:flex; justify-content:space-between; gap:10px; margin-top:24px; }
+
+  /* Kapitel, Karten, Niveaus, Aufgaben */
+  section.ch { padding:24px 0 14px; border-bottom:1px dashed var(--line); }
+  body.chTabsOn section.ch { border-bottom:0; padding-top:18px; }
+  .chnum { font-family:Sora, "Barlow Condensed", sans-serif; font-weight:700; font-size:.88rem; background:var(--yellow); color:#1d2b3a; display:inline-block; padding:2px 10px; border-radius:999px; margin-bottom:6px; }
+  .goal { color:var(--ink2); font-size:.96rem; border-left:3px solid var(--amber); padding-left:10px; }
+  .lead { font-size:1.08rem; color:var(--ink2); margin:0 0 16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin:16px 0; }
+  .card > :last-child { margin-bottom:0; }
+  .tag { display:inline-block; background:var(--amber); color:var(--schul-haupt); font-weight:700; font-size:.75rem; letter-spacing:.05em; text-transform:uppercase; border-radius:20px; padding:3px 12px; margin-bottom:10px; }
+
+  /* Niveaus (Variante E): farbiges Pill-Etikett, Aufgaben mit 2px-Rahmen in der Niveaufarbe (auch direkt über data-lv ohne section.level) */
+  .level { border-left:0; padding:4px 0; margin:22px 0; }
+  .level.foundation, .task[data-lv="foundation"] { --lv:var(--blue); }
+  .level.core, .task[data-lv="core"] { --lv:var(--red); }
+  .level.challenge, .task[data-lv="challenge"] { --lv:var(--black); }
+  .level > h2 { display:inline-block; color:var(--paper); background:var(--lv, var(--red)); padding:3px 14px; border-radius:999px; font-size:1rem; margin:0 0 8px; }
+  .task { background:var(--panel); border:2px solid var(--lv, var(--blue)); padding:15px 18px; margin:16px 0; border-radius:14px; }
+  .card .task { background:var(--paper); }
+  .task > .tt { font-family:Sora, "DM Sans", Barlow, sans-serif; font-size:1.06rem; font-weight:700; color:var(--accent); margin-bottom:8px; display:block; }
+  .task[data-done="1"] > .tt::after, .task[data-done="0"] > .tt::after { font-size:.72rem; font-weight:600; border-radius:9px; padding:0 8px; margin-left:8px; vertical-align:2px; }
+  .task[data-done="1"] > .tt::after { content:"bearbeitet"; background:var(--greenSoft); color:var(--green); border:1px solid var(--green); }
+  .task[data-done="0"] > .tt::after { content:"offen"; background:var(--redSoft); color:var(--red); border:1px solid var(--red); }
+  .task textarea { width:100%; min-height:5.5em; padding:8px 10px; background:var(--panel); border:2px solid var(--line); border-radius:10px; resize:vertical; }
+  .task input[type=text], .task input[type=number], .task select { background:var(--panel); border:2px solid var(--line); border-radius:10px; padding:6px 9px; max-width:100%; }
+  .task textarea:focus, .task input:focus, .task select:focus { border-color:var(--accent); }
+  .task input[type=radio], .task input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; }
+  label.opt { display:flex; gap:10px; align-items:flex-start; padding:5px 0; cursor:pointer; }
+  label.opt input { margin-top:4px; flex:0 0 auto; }
+
+  .merke { background:var(--yellowSoft); border:1.5px solid var(--amber); padding:12px 16px; margin:16px 0; border-radius:12px; }
+  .merke b:first-child { display:block; }
+  .merke.denkfalle { background:var(--redSoft); border-color:var(--red); }
+  .merke.denkfalle > b:first-child { color:var(--red); }
+  .merke.denkfalle > b:first-child::before { content:"\26A0 "; }
+  .warn { background:var(--redSoft); border:1.5px solid var(--red); padding:12px 16px; margin:16px 0; border-radius:12px; }
+  .box { background:var(--blueSoft); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:12px 0; }
+  .teacher { border:2px dashed var(--amberInk); background:var(--teacherBg); border-radius:14px; padding:12px 16px; margin:14px 0; font-size:.95rem; }
+  .teacher > b:first-child { display:block; color:var(--amberInk); margin-bottom:4px; }
+  .teacher ul { margin:4px 0 8px; padding-left:20px; }
+  .hint { font-size:.9rem; color:var(--ink2); }
+  /* Hinweis bei Aufgaben auf Papier: Material bei der Lehrkraft abholen (nicht im Druck und nicht im PDF) */
+  .paper { position:relative; background:var(--blueSoft); border:1px dashed var(--ink2); border-radius:12px; padding:10px 14px 10px 46px; margin:10px 0 14px; }
+  .paper::before { content:"\1F4C4"; position:absolute; left:14px; top:8px; font-size:1.25rem; }
+  ol.tasks > li { margin:0 0 16px; }
+  .lines { height:64px; margin-top:6px; background:repeating-linear-gradient(transparent, transparent 31px, var(--line) 31px, var(--line) 32px); }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:.95rem; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--accent); color:var(--paper); font-weight:600; }
+  .tblwrap { overflow-x:auto; }
+  figure.fig { margin:10px 0 14px; }
+  figure.fig img { display:block; max-width:100%; height:auto; background:#fff; border:1px solid var(--line); padding:4px; border-radius:6px; }
+  figure.fig figcaption { font-size:.85rem; color:var(--ink2); margin-top:4px; }
+  .cols2 { columns:2; column-gap:24px; }
+  @media (max-width:600px) { .cols2 { columns:1; } }
+  .cols2 label.opt { break-inside:avoid; }
+  details { margin:10px 0; }
+  summary { cursor:pointer; font-weight:600; }
+  .answers { border-top:2px dashed var(--line); margin-top:40px; padding-top:8px; }
+  .answers h2 { color:var(--ink2); }
+  footer { padding:30px 0 50px; color:var(--ink2); font-size:.9rem; }
+  #page-error { display:none; max-width:880px; margin:16px auto; background:var(--redSoft); color:var(--red); border:1px solid var(--red); border-radius:8px; padding:12px 16px; }
+  /* Speichern in der Lernplattform fehlgeschlagen: fester Hinweis unten (setzt das Script) */
+  #saveAlarm { position:fixed; left:12px; right:12px; bottom:12px; z-index:90; max-width:880px; margin:0 auto; display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+               background:var(--redSoft); color:var(--red); border:2px solid var(--red); border-radius:8px; padding:10px 14px; box-shadow:0 4px 18px rgba(0,0,0,.3); }
+  #saveAlarm[hidden] { display:none; }
+  #saveAlarm p { margin:0; flex:1 1 300px; }
+  /* Ampel (setzt das Script): vorläufiger Stand nach den erreichten Punkten, rechts unten, bleibt beim Scrollen sichtbar. */
+  #ampel { position:fixed; right:12px; bottom:12px; z-index:80; display:flex; align-items:center; gap:10px; padding:7px 16px 7px 12px;
+           border:1px solid var(--line); border-radius:16px; background:var(--panel); color:var(--ink); font-size:.82rem; font-weight:700;
+           box-shadow:0 1px 5px rgba(0,0,0,.2); opacity:.95; pointer-events:none; }
+  #ampel[hidden] { display:none; }
+  #ampel::before { content:""; flex:none; width:22px; height:22px; border-radius:50%; background:var(--ink2); border:2px solid var(--ink); }
+  #ampel.rot::before { background:var(--red); }
+  #ampel.gelb::before { background:var(--yellow); }
+  #ampel.gruen::before { background:var(--green); }
+  #ampel.stern::before { content:"\2605"; width:auto; height:auto; border:0; border-radius:0; background:none; color:var(--yellow); font-size:1.9rem; line-height:1; text-shadow:0 0 1px var(--ink), 0 0 2px var(--ink); }
+  @media (max-width:600px) { #ampel { right:8px; bottom:8px; gap:7px; padding:4px 11px 4px 8px; font-size:.74rem; }
+    #ampel::before { width:17px; height:17px; } #ampel.stern::before { width:auto; height:auto; font-size:1.5rem; } }
+

@@ -1,0 +1,14 @@
+__pycache__/
+.DS_Store
+
+# Lokaler Arbeitsordner NurLokal/ (Entwürfe, Originale, Auszüge), nie versionieren. Bleibendes gehört zum Unterricht (quellen/).
+# Nur die Platzhalterdatei NurLokal/.gitkeep und die Erklärung NurLokal/README.md liegen in Git, damit der Ordner nach dem Klonen da ist.
+NurLokal/*
+!NurLokal/.gitkeep
+!NurLokal/README.md
+
+# Feedback zu Schülerarbeiten bleibt lokal (Datenschutz)
+Unterricht/**/*-Feedback/
+
+# Lernpakete und Kurssicherungen liegen nicht in Git: GitHub baut sie nach dem Push aus Unterricht/ (Themenordner,
+# Kurs-….json) und stellt sie zu (.github/workflows/paket-zustellen.yml). Lokal Gebautes landet im Temp-Ordner.

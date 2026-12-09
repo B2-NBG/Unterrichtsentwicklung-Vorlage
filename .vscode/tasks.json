@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Stand von GitHub holen (alle 5 Minuten)",
+      "type": "process",
+      "command": "python",
+      "osx": { "command": "python3" },
+      "linux": { "command": "python3" },
+      "args": [".agents/gemeinsam/scripts/pruefen.py", "--start-pull", "--immer-wieder", "5"],
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": {
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "close": false
+      },
+      "problemMatcher": []
+    }
+  ]
+}

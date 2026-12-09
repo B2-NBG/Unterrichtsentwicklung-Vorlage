@@ -1,0 +1,96 @@
+# Werkzeug testen: Nach einem Push auf main, der das Werkzeug, eine Vorlage eines Teams, eine Seite oder ihre Bilder ändert, laufen alle Tests des Werkzeugs
+# (*.test.py, die Browser-Tests der Lernpakete suspend-data.test.js und zweites-fenster.test.js) und die statische Seitenprüfung für jede geänderte index.html in Unterricht/.
+# Hält die Zustellung NICHT an (die läuft getrennt in "Bauen und zustellen"). Ist ein Test rot, mailt GitHub dem, der
+# gepusht hat; dann reparieren (Werkzeug-Verantwortliche) bzw. die Seite nach seite-pruefen.py richten.
+# Nur Leserechte, kein Environment, keine Secrets: Der Lauf kann nichts zustellen und nichts committen.
+# Von Hand: Actions > "Werkzeug testen" > Run workflow (prüft dann alle Seiten).
+# Actions sind auf einen Commit gepinnt (Version im Kommentar), zweimal im Jahr prüfen: einrichtung-admin.md.
+name: Werkzeug testen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.agents/**'
+      - '.claude/**'
+      - '.gemini/**'
+      - 'AGENTS.md'
+      - '.github/**'
+      - 'Anpassungen/**'
+      - 'Unterricht/**/index.html'
+      - 'Unterricht/**/bilder/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: werkzeug-testen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 0   # handbuch.test.py arbeitet in einem Klon, der Vergleich der Seiten braucht den Stand vor dem Push
+
+      - name: Bei Wiederholung (Re-run) aktuellen Stand von main übernehmen
+        if: github.event_name == 'push' && github.run_attempt > 1
+        run: |
+          if git merge-base --is-ancestor HEAD origin/main && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "Re-run eines älteren Laufs: wechsle auf aktuellen origin/main ($(git rev-parse --short origin/main))."
+            git checkout -B main origin/main
+          fi
+
+      - name: Git-Name für die Test-Repos
+        run: |
+          git config --global user.name "Werkzeug-Test"
+          git config --global user.email "werkzeug-test@example.invalid"
+          git config --global init.defaultBranch main
+
+      - name: Tests des Werkzeugs
+        run: |
+          rot=""
+          for t in $(git ls-files '*.test.py'); do
+            echo "::group::$t"
+            if python3 "$t"; then echo "bestanden"; else rot="$rot $t"; fi
+            echo "::endgroup::"
+          done
+          for t in $(git ls-files '.agents/skills/baue-lernpaket/tests/*.test.js'); do
+            echo "::group::$t"
+            if node "$t"; then echo "bestanden"; else rot="$rot $t"; fi
+            echo "::endgroup::"
+          done
+          if [ -n "$rot" ]; then echo "::error::Rot:$rot"; exit 1; fi
+
+      - name: Geänderte Seiten prüfen (ohne Browser)
+        if: always()
+        env:
+          VORHER: ${{ github.event.before }}
+        run: |
+          # Beim Push: Seiten, die seit dem Stand vor dem Push neu sind oder sich geändert haben. Von Hand oder ohne
+          # brauchbaren Vorher-Stand (neuer Branch, erzwungener Push): alle Seiten.
+          gegen=""   # Felder (gespeicherte Eingaben) gegen den Stand vor dem Push vergleichen (felder.py)
+          if [ "${{ github.event_name }}" = push ] && [ -n "$VORHER" ] && git cat-file -e "$VORHER^{commit}" 2>/dev/null; then
+            gegen="$VORHER"
+            # dazu jede Seite, deren bilder/ sich geändert hat (auch gelöschte oder umbenannte Bilder)
+            seiten=$( { git diff --name-only --diff-filter=AMR "$VORHER" HEAD -- 'Unterricht/**/index.html'
+                        git diff --name-only "$VORHER" HEAD -- 'Unterricht/**/bilder/**' | sed 's#/bilder/.*#/index.html#'; } | sort -u)
+          else
+            seiten=$(git ls-files 'Unterricht/**/index.html')
+          fi
+          [ -z "$seiten" ] && { echo "Keine geänderten Seiten."; exit 0; }
+          rot=""
+          while IFS= read -r s; do
+            [ -f "$s" ] || continue
+            echo "::group::$s"
+            python3 .agents/gemeinsam/scripts/seite-pruefen.py --ohne-browser ${gegen:+--gegen "$gegen"} "$s" || rot="$rot $s"
+            if grep -q '<!-- Testvorbereitung:script -->' "$s"; then
+              python3 .agents/skills/baue-testvorbereitung/scripts/thema-test.py "$s" || rot="$rot thema-test:$s"
+            fi
+            echo "::endgroup::"
+          done <<< "$seiten"
+          if [ -n "$rot" ]; then echo "::error::Seitenprüfung rot:$rot"; exit 1; fi

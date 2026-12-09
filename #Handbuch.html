@@ -1,0 +1,1549 @@
+<!doctype html>
+<!--
+  Handbuch für das Kollegium. Eigenes Layout, nicht die E-Learning-Vorlage. Eine Datei, offline, ohne Bibliotheken.
+  Bereiche zwischen AUTO-Kommentaren erzeugt .agents/handbuch/handbuch.py, nie von Hand ändern (Einzelheiten im Kopf des Skripts).
+  Bausteine in main: section.kapitel mit h2 (id, optional data-nav = kurzer Name in der Seitenleiste), article mit h3 (id) und span.nr,
+  ol.schritte, div.hinweis.merke / .achtung, p.prompt (Beispielsatz für die KI, bekommt einen Kopieren-Knopf), table, code.
+  Drei Wege: section.kapitel trägt data-weg="nutzen|korrigieren|erstellen|immer", die Kacheln im Kopf data-wahl. Gezeigt wird nur der
+  gewählte Weg (body data-zeige), "erstellen" zeigt auch "korrigieren", "immer" ist immer da.
+  Sichtbar stehen nur Schritte. Hintergründe kommen in <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Titel</summary><div>…</div></details>.
+  Die Häufigen Fragen stehen unsichtbar in der Seite und sind nur über die Suche zu finden.
+  Im Text heißt es immer "die KI", nie ein Produktname.
+  Links mit data-linkseite führen bei Zustellung über Power Automate direkt zur Linkseite. Die Adresse enthält einen
+  Schlüssel: Sie steht nur im Knopf im Block AUTO:linkseite-einbinden (darum nur in einem privaten Repo), handbuch.py
+  übernimmt sie von dort in AUTO:linkseite-kopf. Ändert sich die Adresse, nur diesen Knopf ändern.
+-->
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbuch Lernpakete</title>
+<script>try{var _t=localStorage.getItem('handbuch-thema');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
+<!-- AUTO:erscheinungsbild --><style id="erscheinungsbild">:root { --schul-haupt:#2F4858; --schul-akzent:#F6AE2D; --schul-zweit:#33658A; --schul-dritt:#86BBD8; --schul-papier:#FAFAF7; --schul-band-text:#D5DEE5; --schul-akzent-16:rgba(246,174,45,.16); --schul-akzent-20:rgba(246,174,45,.2); --schul-papier-7:rgba(250,250,247,.07); --schul-papier-22:rgba(250,250,247,.22); --schul-papier-50:rgba(250,250,247,.5); }</style><!-- /AUTO:erscheinungsbild -->
+<style>
+  :root {
+    /* Ruhiges, luftiges Studio-Farbsystem */
+    --bg:#F6F8FC;
+    --panel:#FFFFFF;
+    --panel2:#F8FAFC;
+    --glass:rgba(255,255,255,.82);
+    --glass-line:rgba(15,23,42,.08);
+    --ink:#0F172A;
+    --ink2:#334155;
+    --muted:#64748B;
+    --line:#E2E8F0;
+    --line-strong:#CBD5E1;
+
+    /* Semantische Akzente je Arbeitsweg */
+    --c-nutzen:#2563EB;
+    --c-nutzen-soft:#EFF6FF;
+    --c-nutzen-ink:#1D4ED8;
+    --c-korr:#059669;
+    --c-korr-soft:#ECFDF5;
+    --c-korr-ink:#047857;
+    --c-erst:#7C3AED;
+    --c-erst-soft:#F5F3FF;
+    --c-erst-ink:#6D28D9;
+
+    --akt:var(--c-nutzen);
+    --akt-soft:var(--c-nutzen-soft);
+    --akt-ink:var(--c-nutzen-ink);
+
+    --warn:#D97706;
+    --warn-soft:#FFFBEB;
+    --warn-ink:#92400E;
+    --rot:#E11D48;
+    --rot-soft:#FFF1F2;
+    --gruen:#059669;
+    --gruen-soft:#ECFDF5;
+
+    --schatten-sm:0 1px 2px rgba(15,23,42,.04), 0 4px 12px -4px rgba(15,23,42,.05);
+    --schatten:0 2px 6px rgba(15,23,42,.04), 0 14px 32px -12px rgba(15,23,42,.08);
+    --schatten-lg:0 12px 32px -8px rgba(15,23,42,.14), 0 28px 60px -16px rgba(15,23,42,.18);
+
+    --r-xl:22px;
+    --r-lg:16px;
+    --r-md:12px;
+
+    --kopf:"Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --text:"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    --mono:"Cascadia Code", Consolas, "SF Mono", monospace;
+    color-scheme:light;
+  }
+
+  :root[data-theme="dark"] {
+    --bg:#070B14;
+    --panel:#111827;
+    --panel2:#162033;
+    --glass:rgba(17,24,39,.82);
+    --glass-line:rgba(255,255,255,.1);
+    --ink:#F1F5F9;
+    --ink2:#CBD5E1;
+    --muted:#94A3B8;
+    --line:#1E293B;
+    --line-strong:#334155;
+
+    --c-nutzen:#60A5FA;
+    --c-nutzen-soft:rgba(59,130,246,.15);
+    --c-nutzen-ink:#93C5FD;
+    --c-korr:#34D399;
+    --c-korr-soft:rgba(16,185,129,.15);
+    --c-korr-ink:#6EE7B7;
+    --c-erst:#A78BFA;
+    --c-erst-soft:rgba(139,92,246,.16);
+    --c-erst-ink:#C4B5FD;
+
+    --warn:#FBBF24;
+    --warn-soft:rgba(245,158,11,.14);
+    --warn-ink:#FDE68A;
+    --rot:#FB7185;
+    --rot-soft:rgba(244,63,94,.14);
+    --gruen:#34D399;
+    --gruen-soft:rgba(16,185,129,.15);
+
+    --schatten-sm:0 1px 2px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+    --schatten:0 12px 30px -8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+    --schatten-lg:0 24px 64px -12px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08);
+    color-scheme:dark;
+  }
+  :root[data-theme="dark"] body { color:var(--ink); background-color:var(--bg); }
+
+  body[data-zeige="korrigieren"] { --akt:var(--c-korr); --akt-soft:var(--c-korr-soft); --akt-ink:var(--c-korr-ink); }
+  body[data-zeige="erstellen"] { --akt:var(--c-erst); --akt-soft:var(--c-erst-soft); --akt-ink:var(--c-erst-ink); }
+
+  *, *::before, *::after { box-sizing:border-box; }
+  html { scroll-padding-top:92px; -webkit-text-size-adjust:100%; interpolate-size:allow-keywords; }
+  @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
+
+  body {
+    margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 var(--text);
+    -webkit-font-smoothing:antialiased; overflow-x:clip;
+    background-image:
+      radial-gradient(900px 420px at 15% -5%, color-mix(in srgb, var(--c-nutzen) 9%, transparent), transparent 60%),
+      radial-gradient(800px 400px at 85% -4%, color-mix(in srgb, var(--c-erst) 10%, transparent), transparent 58%);
+    background-repeat:no-repeat;
+  }
+
+  h1, h2, h3 { font-family:var(--kopf); margin:0; line-height:1.18; letter-spacing:-.02em; font-weight:750; }
+  p { margin:.55em 0; }
+  a { color:var(--akt-ink); text-underline-offset:3px; text-decoration-thickness:1.5px; transition:color .15s ease; }
+  a:hover { color:var(--ink); }
+  code {
+    font-family:var(--mono); font-size:.84em; background:var(--panel2); color:var(--ink);
+    border:1px solid var(--line); padding:2px 6px; border-radius:6px; overflow-wrap:anywhere;
+  }
+  :focus-visible { outline:2.5px solid var(--akt); outline-offset:2px; border-radius:6px; }
+  .skip { position:fixed; left:-999px; top:12px; z-index:200; background:var(--ink); color:var(--panel); padding:10px 18px; border-radius:999px; font-weight:600; text-decoration:none; }
+  .skip:focus { left:16px; }
+
+  /* Dezenter Lesefortschritt */
+  #lesebalken {
+    position:fixed; top:0; left:0; height:2.5px; width:0%; z-index:120;
+    background:linear-gradient(90deg, var(--c-nutzen), var(--c-korr), var(--c-erst));
+    transition:width .1s linear;
+  }
+
+  /* Schwebendes Glas-Dock oben */
+  .dock-rahmen { position:sticky; top:12px; z-index:90; max-width:1180px; margin:12px auto 0; padding:0 20px; }
+  .dock {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--glass); backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid var(--glass-line); border-radius:999px;
+    padding:7px 10px 7px 14px; box-shadow:var(--schatten);
+  }
+  .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); flex:none; }
+  .brand img { width:28px; height:32px; object-fit:contain; border-radius:7px; background:#fff; padding:2px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .brand-txt b { display:block; font:750 .94rem/1.1 var(--kopf); letter-spacing:-.02em; }
+  .brand-txt small { display:block; font-size:.7rem; color:var(--muted); }
+
+  .dock-wege {
+    display:flex; align-items:center; gap:3px; background:color-mix(in srgb, var(--ink) 5%, transparent);
+    padding:4px; border-radius:999px; overflow-x:auto; scrollbar-width:none;
+  }
+  .dock-wege::-webkit-scrollbar { display:none; }
+  .dock-weg {
+    display:inline-flex; align-items:center; gap:6px; text-decoration:none; white-space:nowrap;
+    font:600 .82rem/1 var(--kopf); color:var(--ink2); padding:8px 13px; border-radius:999px;
+    transition:background .15s ease, color .15s ease;
+  }
+  .dock-weg:hover { color:var(--ink); background:color-mix(in srgb, var(--panel) 60%, transparent); }
+  .dock-weg i { width:7px; height:7px; border-radius:50%; display:inline-block; }
+  .dock-weg[data-wahl="nutzen"] i { background:var(--c-nutzen); }
+  .dock-weg[data-wahl="korrigieren"] i { background:var(--c-korr); }
+  .dock-weg[data-wahl="erstellen"] i { background:var(--c-erst); }
+  .dock-weg.aktiv { background:var(--panel); color:var(--ink); box-shadow:var(--schatten-sm); font-weight:700; }
+
+  .dock-rechts { display:flex; align-items:center; gap:6px; flex:none; }
+  .such-knopf {
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    font:500 .83rem/1 var(--text); color:var(--muted); background:var(--panel);
+    border:1px solid var(--line); border-radius:999px; padding:7px 10px 7px 13px;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .such-knopf:hover { border-color:var(--line-strong); color:var(--ink); }
+  .such-knopf kbd {
+    font:600 .68rem/1 var(--mono); background:var(--panel2); color:var(--muted);
+    border:1px solid var(--line); border-radius:5px; padding:3px 6px;
+  }
+  .icon-btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    height:34px; min-width:34px; padding:0 10px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink2); font:600 .78rem/1 var(--text); cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .icon-btn:hover { background:var(--panel2); color:var(--ink); border-color:var(--line-strong); }
+  .icon-btn[aria-pressed="true"] { background:var(--akt-soft); color:var(--akt-ink); border-color:color-mix(in srgb, var(--akt) 35%, transparent); }
+  #toc-toggle { display:none; }
+
+  /* Haupt-Layout: viel Luft, schlanke rechte Minimap */
+  .buehne {
+    max-width:1180px; margin:0 auto; padding:28px 24px 80px;
+    display:grid; grid-template-columns:minmax(0, 1fr) 232px; gap:44px; align-items:start;
+  }
+  main { min-width:0; }
+
+  /* Rechte Kapitel-Minimap (AUTO:navi) */
+  .minimap {
+    position:sticky; top:86px; max-height:calc(100vh - 106px); overflow-y:auto;
+    padding:14px 12px; border-radius:var(--r-lg);
+    background:color-mix(in srgb, var(--panel) 72%, transparent);
+    backdrop-filter:blur(12px); border:1px solid var(--line); scrollbar-width:thin;
+  }
+  .minimap-titel {
+    font:700 .68rem/1 var(--kopf); letter-spacing:.09em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 10px 8px;
+  }
+  #navi { display:flex; flex-direction:column; gap:6px; font-size:.82rem; }
+  .navgruppe { display:flex; flex-direction:column; gap:1px; padding-bottom:6px; border-bottom:1px dashed var(--line); }
+  .navgruppe:last-child { border-bottom:0; padding-bottom:0; }
+  #navi a {
+    display:flex; align-items:center; gap:7px; text-decoration:none; color:var(--muted);
+    padding:5px 8px; border-radius:8px; line-height:1.28; transition:background .12s ease, color .12s ease;
+  }
+  #navi a:hover { color:var(--ink); background:var(--panel2); }
+  #navi a.navkopf { font:700 .75rem/1.25 var(--kopf); color:var(--ink); padding:6px 8px 4px; }
+  #navi a span {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:18px; height:18px; border-radius:5px; flex:none;
+    background:var(--panel2); border:1px solid var(--line); color:var(--muted);
+    font:700 .68rem/1 var(--kopf);
+  }
+  #navi a.aktiv { background:var(--akt-soft); color:var(--akt-ink); font-weight:650; }
+  #navi a.aktiv span { background:var(--akt); color:#fff; border-color:var(--akt); }
+
+  /* HERO: Aufgeräumt, luftig, mit prominentem VS-Code-Tutorial */
+  .hero {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r-xl);
+    padding:34px 36px 30px; box-shadow:var(--schatten); position:relative; overflow:hidden;
+  }
+  .hero::before {
+    content:""; position:absolute; inset:0 0 auto 0; height:3.5px;
+    background:linear-gradient(90deg, var(--c-nutzen), var(--c-korr), var(--c-erst));
+  }
+  .hero-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; }
+  .schule-pill {
+    display:inline-flex; align-items:center; gap:7px; margin:0;
+    font:700 .72rem/1 var(--kopf); letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink2); background:var(--panel2); border:1px solid var(--line);
+    padding:6px 12px; border-radius:999px;
+  }
+  .schule-pill::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--c-korr); }
+  .kennzahlen { margin:0; font-size:.8rem; color:var(--muted); }
+  .kennzahlen b { color:var(--ink); font-weight:700; }
+
+  .hero h1 { font-size:clamp(1.85rem, 3.3vw, 2.55rem); margin-bottom:8px; letter-spacing:-.03em; }
+  .hero h1 em {
+    font-style:normal;
+    background:linear-gradient(120deg, var(--c-nutzen), var(--c-korr) 55%, var(--c-erst));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead { font-size:1.02rem; color:var(--muted); max-width:42em; margin:0; }
+
+  /* 3 schlanke Wege-Karten */
+  .wege { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; margin:24px 0 0; }
+  .weg {
+    display:flex; flex-direction:column; gap:8px; text-decoration:none; color:var(--ink);
+    background:var(--panel2); border:1.5px solid var(--line); border-radius:var(--r-lg);
+    padding:18px 20px; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .weg[data-wahl="nutzen"] { --w:var(--c-nutzen); --ws:var(--c-nutzen-soft); --wi:var(--c-nutzen-ink); }
+  .weg[data-wahl="korrigieren"] { --w:var(--c-korr); --ws:var(--c-korr-soft); --wi:var(--c-korr-ink); }
+  .weg[data-wahl="erstellen"] { --w:var(--c-erst); --ws:var(--c-erst-soft); --wi:var(--c-erst-ink); }
+  .weg-symbol {
+    width:38px; height:38px; border-radius:11px; background:var(--ws); color:var(--w);
+    display:inline-flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700;
+  }
+  .weg b { font:750 1.1rem/1.2 var(--kopf); letter-spacing:-.02em; margin-top:2px; }
+  .weg > span { font-size:.89rem; color:var(--muted); line-height:1.45; }
+  .weg em {
+    margin-top:auto; padding-top:6px; font-style:normal; font:700 .82rem/1 var(--kopf); color:var(--wi);
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .weg em::after { content:"→"; transition:transform .16s ease; }
+  .weg:hover { transform:translateY(-3px); background:var(--panel); border-color:var(--w); box-shadow:var(--schatten); color:var(--ink); }
+  .weg:hover em::after { transform:translateX(4px); }
+  .weg.gewaehlt {
+    background:var(--panel); border-color:var(--w);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--w) 18%, transparent), var(--schatten-sm);
+  }
+
+  /* Prominentes VS-Code-Tutorial als Haupt-Highlight im Hero */
+  .tutorial {
+    margin:18px 0 0; padding:20px 24px; border-radius:var(--r-lg);
+    background:linear-gradient(135deg, color-mix(in srgb, var(--c-erst) 11%, var(--panel)), color-mix(in srgb, var(--c-nutzen) 7%, var(--panel2)));
+    border:1.5px solid color-mix(in srgb, var(--c-erst) 34%, var(--line));
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+  }
+  .tutorial-inhalt { flex:1 1 320px; min-width:0; }
+  .tutorial-badge {
+    display:inline-block; font:700 .69rem/1 var(--kopf); letter-spacing:.07em; text-transform:uppercase;
+    padding:4px 9px; border-radius:999px; background:var(--c-erst-soft); color:var(--c-erst-ink);
+    margin-bottom:7px;
+  }
+  .tutorial-text { margin:0; font-size:.93rem; color:var(--ink2); line-height:1.48; }
+  .tutorial-text b { display:block; font:750 1.08rem/1.25 var(--kopf); color:var(--ink); margin-bottom:3px; }
+  .tutorial-knopf {
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer; flex:none;
+    font:700 .9rem/1 var(--kopf); padding:13px 22px; border:0; border-radius:12px;
+    background:var(--c-erst); color:#fff;
+    box-shadow:0 6px 18px color-mix(in srgb, var(--c-erst) 34%, transparent);
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .tutorial-knopf:hover { filter:brightness(1.08); transform:translateY(-2px); }
+
+  /* Ruhige einzeilige Linkseiten-Abkürzung darunter (spiegeln.py-konform) */
+  .wegwahl {
+    margin:14px 0 0; padding:12px 16px; border-radius:var(--r-md);
+    background:var(--panel2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    font-size:.88rem; color:var(--ink2);
+  }
+  .wegwahl a {
+    display:inline-flex; align-items:center; gap:5px; text-decoration:none; white-space:nowrap;
+    font:650 .83rem/1 var(--kopf); color:var(--c-nutzen-ink); background:var(--c-nutzen-soft);
+    padding:8px 14px; border-radius:9px; transition:background .14s ease, color .14s ease;
+  }
+  .wegwahl a::after { content:"↗"; }
+  .wegwahl a:hover { background:var(--c-nutzen); color:#fff; }
+
+  /* Drei-Wege-Filterlogik */
+  body[data-zeige="start"] [data-weg]:not([data-weg="immer"]),
+  body[data-zeige="nutzen"] [data-weg]:not([data-weg="immer"]):not([data-weg="nutzen"]),
+  body[data-zeige="korrigieren"] [data-weg]:not([data-weg="immer"]):not([data-weg="korrigieren"]),
+  body[data-zeige="erstellen"] [data-weg="nutzen"] { display:none; }
+
+  /* Kapitel */
+  .kapitel { margin-top:44px; }
+  .kapitel-kopf { margin-bottom:16px; }
+  .marke {
+    display:inline-block; font:750 .69rem/1 var(--kopf); letter-spacing:.08em; text-transform:uppercase;
+    padding:5px 10px; border-radius:999px; margin-bottom:8px;
+    background:var(--akt-soft); color:var(--akt-ink);
+  }
+  section[data-weg="nutzen"] { --akt:var(--c-nutzen); --akt-soft:var(--c-nutzen-soft); --akt-ink:var(--c-nutzen-ink); }
+  section[data-weg="korrigieren"] { --akt:var(--c-korr); --akt-soft:var(--c-korr-soft); --akt-ink:var(--c-korr-ink); }
+  section[data-weg="erstellen"] { --akt:var(--c-erst); --akt-soft:var(--c-erst-soft); --akt-ink:var(--c-erst-ink); }
+  .kapitel h2 { font-size:clamp(1.48rem, 2.4vw, 1.9rem); }
+  .ziel { color:var(--muted); font-size:.98rem; margin:.35em 0 0; max-width:44em; }
+
+  /* Artikel-Karten: ruhig & luftig */
+  article {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r-xl);
+    padding:26px 30px; margin:16px 0 0; box-shadow:var(--schatten-sm);
+  }
+  article > :last-child { margin-bottom:0; }
+  article h3 { font-size:1.2rem; display:flex; align-items:center; gap:12px; margin-bottom:.65em; }
+  .nr {
+    width:28px; height:28px; border-radius:8px; flex:none;
+    background:var(--akt); color:#fff; font:750 .82rem/1 var(--kopf);
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+
+  /* Sauberes Checklisten-Format OHNE Checkboxen (Timeline-Schritte) */
+  ol.schritte {
+    list-style:none; counter-reset:s; margin:14px 0; padding:0;
+    position:relative; display:flex; flex-direction:column; gap:10px;
+  }
+  ol.schritte::before {
+    content:""; position:absolute; left:13px; top:16px; bottom:16px; width:2px;
+    background:color-mix(in srgb, var(--akt) 22%, var(--line));
+  }
+  ol.schritte > li {
+    counter-increment:s; position:relative; padding:11px 16px 11px 44px;
+    background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-md);
+  }
+  ol.schritte > li::before {
+    content:counter(s); position:absolute; left:0; top:11px; width:28px; height:28px;
+    border-radius:999px; background:var(--panel); border:2px solid var(--akt);
+    color:var(--akt-ink); font:750 .78rem/1 var(--kopf);
+    display:flex; align-items:center; justify-content:center;
+  }
+  ol.schritte > li .prompt { margin:8px 0 2px; }
+
+  /* Kompakter Einstellungs-Spickzettel */
+  .moodle-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin:12px 0; }
+  .moodle-feld {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 12px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; font-size:.87rem;
+  }
+  .moodle-feld span { color:var(--ink2); }
+  .moodle-feld b {
+    font:700 .78rem/1.2 var(--kopf); background:var(--akt-soft); color:var(--akt-ink);
+    padding:3px 8px; border-radius:6px;
+  }
+
+  /* Dezente 3-Spalten-Karten */
+  .drei-raster { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin:14px 0 0; }
+  .mini-karte {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md);
+    padding:16px 18px; box-shadow:var(--schatten-sm);
+  }
+  article .mini-karte { background:var(--panel2); box-shadow:none; }
+  .mini-karte small {
+    display:inline-block; font:700 .68rem/1 var(--kopf); text-transform:uppercase; letter-spacing:.06em;
+    color:var(--akt-ink); margin-bottom:5px;
+  }
+  .mini-karte b { display:block; font:700 .98rem/1.25 var(--kopf); margin-bottom:4px; }
+  .mini-karte p { margin:0; font-size:.87rem; color:var(--muted); line-height:1.46; }
+
+  /* Hinweiskästen & KI-Prompts */
+  .hinweis { border-radius:12px; padding:12px 16px; margin:12px 0; font-size:.91rem; border:1px solid; border-left-width:4px; }
+  .hinweis.merke { background:var(--warn-soft); border-color:color-mix(in srgb, var(--warn) 28%, var(--line)); border-left-color:var(--warn); color:var(--ink); }
+  .hinweis.achtung { background:var(--rot-soft); border-color:color-mix(in srgb, var(--rot) 28%, var(--line)); border-left-color:var(--rot); color:var(--ink); }
+  .hinweis.tipp { background:var(--gruen-soft); border-color:color-mix(in srgb, var(--gruen) 30%, var(--line)); border-left-color:var(--gruen); color:var(--ink); }
+  .hinweis p { margin:0; }
+
+  .prompt {
+    position:relative; background:var(--panel2);
+    border:1px solid color-mix(in srgb, var(--akt) 26%, var(--line)); border-radius:11px;
+    padding:10px 98px 10px 34px; margin:10px 0; font:550 .9rem/1.45 var(--text); color:var(--ink);
+  }
+  .prompt::before { content:"✦"; position:absolute; left:13px; top:10px; color:var(--akt); font-size:.9rem; }
+  .kopie {
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    font:650 .74rem/1 var(--kopf); color:var(--akt-ink); background:var(--akt-soft);
+    border:1px solid color-mix(in srgb, var(--akt) 24%, transparent);
+    border-radius:7px; padding:6px 10px; cursor:pointer; transition:all .14s ease;
+  }
+  .kopie:hover { background:var(--akt); color:#fff; }
+  .kopie.ok { background:var(--gruen); color:#fff; border-color:var(--gruen); }
+
+  /* Aufklappkästen (Zusatzinfos & Detail-Skills) */
+  details.mehr { margin:12px 0; border:1px solid var(--line); border-radius:12px; background:var(--panel2); overflow:hidden; }
+  details.mehr > summary {
+    list-style:none; cursor:pointer; padding:11px 38px 11px 14px; position:relative;
+    font-weight:650; font-size:.89rem; display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  details.mehr > summary::-webkit-details-marker { display:none; }
+  details.mehr > summary::after {
+    content:"+"; position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    width:22px; height:22px; border-radius:6px; background:var(--panel); border:1px solid var(--line);
+    display:inline-flex; align-items:center; justify-content:center; font:700 .92rem/1 var(--mono); color:var(--muted);
+  }
+  details.mehr[open] > summary { border-bottom:1px solid var(--line); }
+  details.mehr[open] > summary::after { content:"−"; background:var(--akt-soft); color:var(--akt-ink); border-color:transparent; }
+  details.mehr > div { padding:12px 16px 14px; background:var(--panel); font-size:.9rem; }
+  .tag {
+    font:700 .65rem/1 var(--kopf); letter-spacing:.06em; text-transform:uppercase;
+    background:var(--akt-soft); color:var(--akt-ink); padding:4px 8px; border-radius:6px;
+  }
+
+  /* Tabellen & Stichwort-Liste */
+  table { width:100%; border-collapse:separate; border-spacing:0; margin:12px 0; font-size:.89rem; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
+  th, td { padding:9px 13px; text-align:left; vertical-align:top; border-top:1px solid var(--line); }
+  th { background:var(--panel2); border-top:0; font:700 .74rem/1.3 var(--kopf); text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .stichwort {
+    display:inline-block; font:650 .8rem/1.2 var(--kopf); color:var(--akt-ink); background:var(--akt-soft);
+    padding:3px 8px; border-radius:6px; margin:2px 4px 2px 0; white-space:nowrap;
+  }
+
+  /* Eingeklappte Skill-Karten (AUTO:skills) */
+  .karten { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin:10px 0 0; }
+  .karte {
+    background:var(--panel2); border:1px solid var(--line); border-radius:var(--r-md);
+    padding:14px 16px; display:flex; flex-direction:column;
+  }
+  .karte code.name { align-self:flex-start; font-weight:700; color:var(--akt-ink); background:var(--akt-soft); border-color:transparent; padding:3px 8px; }
+  .karte p { margin:.4em 0; font-size:.85rem; color:var(--muted); line-height:1.42; }
+  .karte .prompt { margin:auto 0 0; background:var(--panel); font-size:.81rem; padding:8px 82px 8px 30px; }
+  .karte .prompt::before { left:10px; top:8px; font-size:.82rem; }
+
+  /* Primärknopf (Linkseite) */
+  .knopf {
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+    background:var(--akt); color:#fff; font:700 .9rem/1 var(--kopf);
+    padding:11px 18px; border-radius:10px;
+    box-shadow:0 4px 12px color-mix(in srgb, var(--akt) 28%, transparent);
+    transition:transform .14s ease, filter .14s ease;
+  }
+  .knopf::after { content:"↗"; }
+  .knopf:hover { color:#fff; filter:brightness(1.07); transform:translateY(-1px); }
+  .klein { font-size:.84rem; color:var(--muted); }
+
+  /* Zeitleiste (Was ist neu) */
+  ol.zeitleiste { list-style:none; margin:12px 0 0; padding:0; background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--schatten-sm); }
+  ol.zeitleiste li { display:grid; grid-template-columns:90px 84px minmax(0, 1fr); gap:12px; padding:11px 18px; border-top:1px solid var(--line); align-items:baseline; }
+  ol.zeitleiste li:first-child { border-top:0; }
+  ol.zeitleiste time { font-size:.82rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  ol.zeitleiste .art { justify-self:start; font:700 .68rem/1 var(--kopf); padding:4px 8px; border-radius:999px; background:var(--warn-soft); color:var(--warn-ink); }
+  ol.zeitleiste .neu-paket .art, ol.zeitleiste li.neu-paket .art { background:var(--gruen-soft); color:var(--gruen); }
+  ol.zeitleiste p { margin:0; font-size:.89rem; line-height:1.45; }
+  details.aelter { margin-top:10px; }
+  details.aelter > summary { cursor:pointer; font-weight:650; color:var(--akt-ink); font-size:.89rem; padding:6px 2px; }
+
+  footer { color:var(--muted); font-size:.83rem; padding:26px 0 8px; border-top:1px solid var(--line); margin-top:24px; }
+
+  /* SPOTLIGHT-SUCHE (Strg+K) */
+  #suche-dialog {
+    width:min(620px, 92vw); margin:10vh auto auto; padding:0; border:1px solid var(--line-strong);
+    border-radius:18px; background:var(--panel); color:var(--ink); box-shadow:var(--schatten-lg); overflow:hidden;
+  }
+  #suche-dialog::backdrop { background:rgba(7,11,20,.55); backdrop-filter:blur(5px); }
+  .spotlight-kopf { display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line); }
+  .spotlight-kopf input { flex:1; border:0; background:transparent; color:var(--ink); font:500 1rem/1.3 var(--text); outline:none; }
+  .spotlight-esc { font:600 .72rem/1 var(--mono); background:var(--panel2); color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:5px 8px; cursor:pointer; }
+  .spotlight-chips { padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel2); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .spotlight-chips small { font:700 .68rem/1 var(--kopf); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-right:4px; }
+  .spot-chip { font:600 .76rem/1 var(--text); background:var(--panel); color:var(--ink2); border:1px solid var(--line); border-radius:999px; padding:5px 10px; cursor:pointer; }
+  .spot-chip:hover { border-color:var(--akt); color:var(--akt-ink); }
+  #treffer { max-height:52vh; overflow-y:auto; }
+  #treffer a { display:block; padding:11px 16px; color:inherit; text-decoration:none; border-top:1px solid var(--line); font-size:.86rem; line-height:1.4; }
+  #treffer a:first-child { border-top:0; }
+  #treffer a:hover, #treffer a:focus, #treffer a.fokus { background:var(--akt-soft); outline:none; }
+  #treffer b { display:block; font-size:.91rem; margin-bottom:2px; color:var(--ink); }
+  #treffer span { color:var(--muted); }
+  #treffer mark { background:color-mix(in srgb, var(--warn) 35%, transparent); color:var(--ink); border-radius:3px; padding:0 2px; font-weight:650; }
+  #treffer p { margin:0; padding:18px 16px; color:var(--muted); font-size:.89rem; text-align:center; }
+
+  /* VS-Code-Tutorial Vollbild-Dialog */
+  #tutorial-fenster { width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#1E1E1E; }
+  #tutorial-fenster::backdrop { background:rgba(7,11,20,.7); }
+  .tutorial-leiste { display:flex; align-items:center; justify-content:space-between; gap:12px; height:44px; padding:0 12px 0 18px; background:#0F172A; color:#F8FAFC; font:650 .92rem/1 var(--kopf); }
+  .tutorial-zu { font:650 .85rem/1 var(--kopf); padding:7px 14px; border:0; border-radius:7px; background:var(--c-erst); color:#fff; cursor:pointer; }
+  #tutorial-fenster iframe { display:block; width:100%; height:calc(100% - 44px); border:0; }
+
+  /* Responsive */
+  @media (max-width:1060px) {
+    .buehne { grid-template-columns:minmax(0, 1fr); }
+    #toc-toggle { display:inline-flex; }
+    .minimap {
+      position:fixed; right:16px; top:74px; width:min(290px, 88vw); z-index:95;
+      background:var(--panel); box-shadow:var(--schatten-lg);
+      transform:translateY(-10px); opacity:0; pointer-events:none; transition:opacity .15s ease, transform .15s ease;
+    }
+    body.toc-offen .minimap { transform:none; opacity:1; pointer-events:auto; }
+    .such-knopf span { display:none; }
+  }
+  @media (max-width:800px) {
+    .dock { border-radius:18px; flex-wrap:wrap; padding:8px 10px; }
+    .dock-wege { order:3; width:100%; justify-content:flex-start; }
+    .hero { padding:24px 20px; }
+    .wege, .drei-raster, .karten { grid-template-columns:1fr; }
+    article { padding:20px 18px; }
+    ol.zeitleiste li { grid-template-columns:auto 1fr; }
+    ol.zeitleiste p { grid-column:1 / -1; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
+  }
+
+  /* Sauberer A4-Druck */
+  @page { size:A4; margin:16mm; @bottom-right { content:"Seite " counter(page) " von " counter(pages); font:9pt Arial, sans-serif; color:#555; } }
+  @media print {
+    :root:root:root { --bg:#fff; --panel:#fff; --panel2:#f8fafc; --ink:#111; --ink2:#222; --muted:#444; --line:#ccc; color-scheme:light; }
+    body { background:#fff; font-size:10pt; line-height:1.45; }
+    .dock-rahmen, .minimap, #lesebalken, #suche-dialog, .tutorial, .wegwahl, .weg em, .kopie, .skip { display:none !important; }
+    .buehne { display:block; padding:0; }
+    .hero, article, .mini-karte, ol.zeitleiste { box-shadow:none; border-radius:6px; }
+    article { padding:14px 0; border:0; border-top:1px solid #ccc; }
+    body[data-zeige="start"] main [data-weg] { display:block !important; }
+    h2, h3 { break-after:avoid; }
+    article, .hinweis, .prompt, ol.schritte > li { break-inside:avoid; }
+    details.aelter { display:none; }
+  }
+</style>
+</head>
+<body data-zeige="start">
+<div id="lesebalken" aria-hidden="true"></div>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<div class="dock-rahmen">
+  <header class="dock" aria-label="Hauptnavigation">
+    <a class="brand" href="#start" data-wahl="start">
+      <!-- AUTO:logo --><img src="data:image/png;base64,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" alt="Logo der Schule"><!-- /AUTO:logo -->
+      <span class="brand-txt"><b>Handbuch</b><small>Lernpakete &amp; KI</small></span>
+    </a>
+
+    <nav class="dock-wege" aria-label="Arbeitsweg wählen">
+      <a class="dock-weg aktiv" href="#start" data-wahl="start">Start</a>
+      <a class="dock-weg" href="#weg-nutzen" data-wahl="nutzen"><i></i>Nutzen</a>
+      <a class="dock-weg" href="#weg-korrigieren" data-wahl="korrigieren"><i></i>Korrigieren</a>
+      <a class="dock-weg" href="#weg-erstellen" data-wahl="erstellen"><i></i>Erstellen</a>
+      <a class="dock-weg" href="#weg-nutzen" data-wahl="alle">Alle</a>
+    </nav>
+
+    <div class="dock-rechts">
+      <button type="button" class="such-knopf" id="such-oeffnen" aria-label="Im Handbuch suchen">
+        <span>🔍 Suchen …</span><kbd>Strg K</kbd>
+      </button>
+      <button type="button" class="icon-btn auf" aria-pressed="false" title="Alle Zusatzinfos einblenden">Aufklappen</button>
+      <button type="button" class="icon-btn" id="thema" title="Hell / Dunkel umschalten">◐</button>
+      <button type="button" class="icon-btn" id="drucken" title="Drucken oder als PDF speichern">⎙</button>
+      <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="seite">Inhalt</button>
+    </div>
+  </header>
+</div>
+
+<div class="buehne">
+  <main id="inhalt">
+    <header class="hero" id="start">
+      <div class="hero-meta">
+        <p class="schule-pill"><!-- AUTO:kurzname -->BS Musterstadt<!-- /AUTO:kurzname --> · Handbuch fürs Kollegium</p>
+        <p class="kennzahlen"><!-- AUTO:zahlen --><b>3</b> Lernpakete · <b>18</b> Skills<!-- /AUTO:zahlen --> · Stand <!-- AUTO:stand -->09.12.2026<!-- /AUTO:stand --></p>
+      </div>
+      <h1>Was möchtest du <em>heute tun?</em></h1>
+      <p class="lead">Wähle deinen Weg – du siehst nur die Schritte, die du gerade brauchst.</p>
+
+      <div class="wege">
+        <a class="weg" href="#weg-nutzen" data-wahl="nutzen">
+          <span class="weg-symbol" aria-hidden="true">▶</span>
+          <b>Lernpaket nutzen</b>
+          <span>Fertiges Paket per Link in deinen Kurs der Lernplattform einbinden und Ergebnisse ansehen.</span>
+          <em>Zur Anleitung</em>
+        </a>
+        <a class="weg" href="#weg-korrigieren" data-wahl="korrigieren">
+          <span class="weg-symbol" aria-hidden="true">✎</span>
+          <b>Fehler korrigieren</b>
+          <span>Tippfehler oder Aufgaben per deutschem Satz im KI-Chat beheben – sofort aktuell in allen Kursen.</span>
+          <em>Einrichtung &amp; Ablauf</em>
+        </a>
+        <a class="weg" href="#weg-erstellen" data-wahl="erstellen">
+          <span class="weg-symbol" aria-hidden="true">✦</span>
+          <b>Selbst erstellen</b>
+          <span>Aus deinen PDFs neue E-Learnings, Lernpakete, Tests oder ganze Kurse erstellen.</span>
+          <em>Loslegen</em>
+        </a>
+      </div>
+
+      <div class="tutorial" id="bedienung">
+        <div class="tutorial-inhalt">
+          <span class="tutorial-badge">Empfohlener Einstieg · 8 Schritte im Browser</span>
+          <p class="tutorial-text"><b>Interaktives VS-Code-Tutorial</b>Probier unsere Oberfläche gefahrlos direkt im Browser aus – vom Projekt-Klonen bis zum ersten KI-Auftrag, ohne etwas verstellen zu können.</p>
+        </div>
+        <button type="button" class="tutorial-knopf" id="tutorial-knopf">🧭 VS-Code-Tutorial starten</button>
+      </div>
+
+      <!-- AUTO:linkseite-kopf --><!-- /AUTO:linkseite-kopf -->
+    </header>
+
+    <section class="kapitel" data-weg="immer">
+      <div class="kapitel-kopf">
+        <span class="marke">Das Prinzip</span>
+        <h2 id="warum" data-nav="Warum wir so arbeiten">Eine gemeinsame Quelle für alle Kurse</h2>
+      </div>
+      <div class="drei-raster">
+        <div class="mini-karte"><small>01 · Einmal pflegen</small><b>Keine veralteten Kopien</b><p>Jedes Lernpaket liegt genau einmal zentral. Eine Korrektur ist rund eine Minute später in allen verlinkten Kursen wirksam.</p></div>
+        <div class="mini-karte"><small>02 · Mit KI arbeiten</small><b>Du entscheidest fachlich</b><p>Du sagst der KI auf Deutsch, was sich ändern soll. Format, Prüfung und Paketbau laufen automatisch im Hintergrund.</p></div>
+        <div class="mini-karte"><small>03 · Sicher nachvollziehbar</small><b>Jederzeit umkehrbar</b><p>Jede Abgabe trägt ihre Versionsnummer, und frühere Fassungen lassen sich jederzeit wiederherstellen.</p></div>
+      </div>
+    </section>
+
+    <section class="kapitel" data-weg="nutzen">
+      <div class="kapitel-kopf">
+        <span class="marke">Weg 1 · Nutzen</span>
+        <h2 id="weg-nutzen" data-nav="Lernpaket nutzen">Lernpakete im Unterricht nutzen</h2>
+        <p class="ziel">Du brauchst nur deinen Browser und die Lernplattform.</p>
+      </div>
+
+      <article>
+        <h3 id="einbinden" data-nav="Paket per Link einbinden"><span class="nr">1</span> Lernpaket per Link in deinen Kurs einbinden</h3>
+        <!-- AUTO:linkseite-einbinden --><p>Den Download-Link eines Pakets gibt es je nach Zustellweg der Schule: bei Power Automate auf der Linkseite, sonst lädst du das Paket als ZIP aus dem Lauf auf GitHub herunter und lädst es in die Lernplattform hoch.</p><!-- /AUTO:linkseite-einbinden -->
+
+        <ol class="schritte">
+          <li><b>Link kopieren:</b> Auf der Linkseite dein Thema suchen und auf „Kopieren“ klicken.</li>
+          <li><b>Aktivität anlegen:</b> In der Lernplattform <b>Bearbeiten einschalten</b> → <b>Aktivität oder Material anlegen</b> → <b>SCORM-Paket</b>.</li>
+          <li><b>Link &amp; Auto-Update setzen:</b> Typ <b>Heruntergeladenes Paket</b> wählen, Adresse bei <b>URL</b> einfügen und <b>Auto-Update-Häufigkeit</b> auf <b>Alle Nutzungszeiten</b> stellen.</li>
+          <li><b>Pflicht-Einstellungen übernehmen</b> (siehe Übersicht unten) und speichern.</li>
+          <li><b>Kurzcheck:</b> Einmal öffnen – erscheint dein Name oben rechts im Schriftfeld, steht die Verbindung.</li>
+        </ol>
+
+        <div class="moodle-grid" role="list" aria-label="Pflicht-Einstellungen in der Lernplattform">
+          <div class="moodle-feld" role="listitem"><span>Anzahl der Versuche</span><b>1</b></div>
+          <div class="moodle-feld" role="listitem"><span>Neuen Versuch erzwingen</span><b>Nein</b></div>
+          <div class="moodle-feld" role="listitem"><span>Nach letztem Versuch sperren</span><b>Nein</b></div>
+          <div class="moodle-feld" role="listitem"><span>Bewertungsmethode</span><b>Höchstnote</b></div>
+          <div class="moodle-feld" role="listitem"><span>Maximale Bewertung</span><b>100</b></div>
+          <div class="moodle-feld" role="listitem"><span>Note zum Bestehen</span><b>70</b></div>
+          <div class="moodle-feld" role="listitem"><span>Abschlussbedingungen</span><b>abgeschlossen / bestanden</b></div>
+        </div>
+        <div class="hinweis achtung"><p><b>Wichtig bei „Nach letztem Versuch sperren = Nein“:</b> Sonst können Schülerinnen und Schüler nach der Abgabe ihre Musterlösungen nicht mehr ansehen.</p></div>
+
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Warum per Link – und Notlösung als ZIP</summary><div>
+          <p>Nur über den Link mit „Alle Nutzungszeiten“ kommen Korrekturen automatisch in deinen Kurs. Falls der Link technisch blockiert ist, kannst du die ZIP-Datei aus dem Teamordner (<code>Pakete/&lt;Klasse&gt;/&lt;Fach&gt;/…_scorm.zip</code>) hochladen – Updates musst du dann selbst einspielen.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="schueler" data-nav="Sicht der Lernenden"><span class="nr">2</span> Das erleben die Schülerinnen und Schüler</h3>
+        <div class="drei-raster">
+          <div class="mini-karte"><small>Arbeiten</small><b>Automatisch gespeichert</b><p>Name steht automatisch im Kopf; Eingaben sichern laufend im Hintergrund.</p></div>
+          <div class="mini-karte"><small>Abgeben</small><b>Prüfung vor Abgabe</b><p>Ein Dialog zeigt noch offene Aufgaben, bevor der Versuch endgültig beendet wird.</p></div>
+          <div class="mini-karte"><small>Vergleichen</small><b>Lösungen &amp; PDF</b><p>Eingaben sind gesperrt, Lösungsvorschläge und Notizfeld klappen auf, alles lässt sich als PDF sichern.</p></div>
+        </div>
+      </article>
+
+      <article>
+        <h3 id="bepunktung" data-nav="Punkte &amp; Bestehen"><span class="nr">3</span> Punkte und optionale Niveaus</h3>
+        <p>Jedes Lernpaket zählt bis <b>100 Punkte</b> und gilt ab <b>70 Punkten</b> als bestanden. Eine Aufteilung in Niveaus ist <b>optional</b>: Pakete funktionieren genauso ganz ohne Niveaus oder auf Wunsch mit drei Schwierigkeitsstufen.</p>
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Optionale 25/50/25-Aufteilung, Lernpfade, Teilpunkte und Ampel</summary><div>
+          <p>Werden drei Niveaus genutzt, gelten <b>25 Punkte</b> Einsteigerniveau, <b>50 Punkte</b> Prüfungsniveau und <b>25 Punkte</b> Profiniveau (zusammen 100 Punkte). Zwei Lernpfade führen zum Bestehen: <b>Einsteiger + Prüfung</b> oder <b>Prüfung + Profi</b> ergeben je 75 Punkte. Auf Wunsch empfiehlt ein <b>Einstiegs-Check</b> ohne Punkte einen der beiden Pfade.</p>
+          <p>Schon abgegebene Versuche behalten ihre Punkte: Wer vor der Umstellung abgegeben hat, wird weiter nach der alten Aufteilung 40/40/20 gewertet.</p>
+          <table>
+            <tr><th>Aufgabenart</th><th>Automatische Wertung</th></tr>
+            <tr><td>Einzelauswahl / Dropdown</td><td>Richtig = volle Punkte, sonst 0</td></tr>
+            <tr><td>Mehrfachauswahl</td><td>(Richtige minus falsche Kreuze) / richtige Optionen (mind. 0)</td></tr>
+            <tr><td>Zahl / Kurzantwort</td><td>Exakt bzw. innerhalb der hinterlegten Toleranz</td></tr>
+            <tr><td>Freitext mit Schlüsselbegriffen</td><td>Anteil gefundener Fachbegriffe (im Bericht gegenlesen)</td></tr>
+            <tr><td>Freie Aufgabe ohne Prüfmuster</td><td>Bearbeitet = volle Punkte</td></tr>
+          </table>
+          <p>Unten rechts zeigt eine kleine Ampel den Fortschritt (Rot &lt; 40 P., Gelb 40–69 P., Grün ab 70 P., Stern &gt; 90 P.). Für benotete Leistungsnachweise immer einen echten <b>Test in der Lernplattform</b> nutzen.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="ergebnisse" data-nav="Ergebnisse ansehen"><span class="nr">4</span> Ergebnisse in der Lernplattform auslesen</h3>
+        <table>
+          <tr><th>Frage</th><th>Klickweg in der Lernplattform</th></tr>
+          <tr><td><b>Gesamtüberblick der Klasse</b></td><td>Kurs-Reiter <b>Bewertungen</b> (laufende Gesamtpunkte 0–100)</td></tr>
+          <tr><td><b>Punkte je Aufgabe / Niveau</b></td><td>SCORM-Aktivität → <b>Berichte</b> → <b>Ziele</b> („Punkte anzeigen“ aktivieren)</td></tr>
+          <tr><td><b>Konkrete Freitext-Antworten</b></td><td>SCORM-Aktivität → <b>Berichte</b> → <b>Interaktionen</b></td></tr>
+        </table>
+      </article>
+
+      <article>
+        <h3 id="zuruecknehmen" data-nav="Abgabe zurücknehmen"><span class="nr">5</span> Aus Versehen abgegeben: Abgabe zurücknehmen</h3>
+        <ol class="schritte">
+          <li>Paket am Gerät der Schülerin oder des Schülers öffnen.</li>
+          <li>Oben auf <b>Abgabe zurücknehmen</b> klicken und das Lehrkraft-Passwort eingeben.</li>
+          <li>Alle Antworten bleiben erhalten und können sofort weiterbearbeitet werden.</li>
+        </ol>
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Kompletten Neustart erzwingen</summary><div>
+          <p>Soll alles auf null gesetzt werden, in der SCORM-Aktivität unter <b>Berichte</b> den Versuch der Person löschen.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="passwort" data-nav="Lehrkraft-Modus"><span class="nr">6</span> Lehrkraft-Modus &amp; Leerdruck</h3>
+        <p>Mit dem gemeinsamen <b>Kollegiums-Passwort</b> (über die Werkzeug-Verantwortlichen) schaltest du im Paket alle Musterlösungen und das Didaktik-Cockpit frei.</p>
+        <p>Den <b>Leerdruck als A4-Arbeitsblatt</b> (Knopf „Leeres Arbeitsblatt“) sehen alle: eine A4-Vorschau mit Auswahl von Kapiteln, Niveaus und Lernpfaden, eigenen Seitenumbrüchen und 2 Seiten pro Blatt, schwarz-weiß mit dem Schullogo in der Kopfzeile und ohne Lösungen. Im Lehrkraft-Modus geht er auch mit Lösungsvorschlag. „Als PDF speichern“ zeigt dieselbe Vorschau mit den Eingaben der Schülerin oder des Schülers.</p>
+        <div class="hinweis achtung"><p><b>Passwort nie im Alleingang ändern:</b> Es ist zentral über alle Lernpakete hinweg einheitlich hinterlegt.</p></div>
+      </article>
+
+      <article>
+        <h3 id="versionen" data-nav="Versionen &amp; Hinweise"><span class="nr">7</span> Versionen &amp; kurze Hinweise bei Störungen</h3>
+        <p>Rechts oben im Schriftfeld steht die Version: <b>Nebenversionen</b> (z. B. <code>V1.3 → V1.4</code>) sind reine Textkorrekturen und jederzeit gefahrlos; <b>Hauptversionen</b> (<code>V1.4 → V2.0</code>) ändern Aufgaben oder Punkte und gehören zwischen zwei Unterrichtsblöcke.</p>
+        <details class="mehr" id="probleme"><summary><span class="tag">Hinweise</span> Wenn etwas klemmt (Speichern, Anzeige, Versuch 2)</summary><div>
+          <ul>
+            <li><b>„Nicht gespeichert!“:</b> Sofort als PDF sichern, neu in der Lernplattform anmelden und am selben Gerät wieder öffnen – die Browser-Sicherung spielt Eingaben zurück.</li>
+            <li><b>0 Punkte trotz Abgabe:</b> Im Basisbericht prüfen, ob wirklich auf „Abgeben“ geklickt wurde (Status „abgeschlossen“).</li>
+            <li><b>Lernende starten Versuch 2:</b> Die 7 Pflicht-Einstellungen unter <a href="#einbinden">Paket einbinden</a> prüfen.</li>
+            <li><b>Roter Fehlerkasten oder fehlende Bilder lokal:</b> Fehlertext einfach in den KI-Chat kopieren oder der KI sagen: „Erzeuge mir diese Seite als einzelne Datei“.</li>
+          </ul>
+        </div></details>
+      </article>
+    </section>
+
+    <section class="kapitel" data-weg="korrigieren">
+      <div class="kapitel-kopf">
+        <span class="marke">Weg 2 · Korrigieren</span>
+        <h2 id="weg-korrigieren" data-nav="Fehler korrigieren">Fehler selbst mit der KI beheben</h2>
+        <p class="ziel">Ohne Programmierkenntnisse: einmal einrichten, danach reicht ein deutscher Satz im Chat.</p>
+      </div>
+
+      <article>
+        <h3 id="einrichten" data-nav="Einmal einrichten"><span class="nr">1</span> Einmalig einrichten (Checkliste)</h3>
+        <ol class="schritte">
+          <li><b>GitHub-Konto anlegen:</b> Kostenloses Konto auf GitHub erstellen und den Werkzeug-Verantwortlichen für die Team-Freischaltung nennen.</li>
+          <li><b>KI-Zugang aktivieren:</b> Für <b>gelegentliche Nutzung</b> reicht <b>GitHub Copilot Pro</b> (für Lehrkräfte über einen GitHub-Teacher-Account kostenfrei). Für <b>intensive Nutzung sind Bezahl-Abos</b> (z. B. Pro/Plus) ausdrücklich empfohlen.</li>
+          <li><b>Grundprogramme installieren:</b> „Python 3“, „Visual Studio Code“ (Windows Store / Unternehmensportal) und Git (<a href="https://git-scm.com">git-scm.com</a>).</li>
+          <li><b>KI-Erweiterung in VS Code:</b> Erweiterung deines gewählten Anbieters installieren (z. B. GitHub Copilot, Anthropic, OpenAI oder Google) und anmelden.</li>
+          <li><b>Projekt klonen:</b> In VS Code auf <b>Repository klonen</b> klicken und <code><!-- AUTO:klonen-url -->https://github.com/&lt;Organisation&gt;/&lt;Repo&gt;.git<!-- /AUTO:klonen-url --></code> lokal unter <code>C:\git</code> speichern (nie in OneDrive).</li>
+          <li><b>Auto-Update erlauben:</b> <code>Strg+Shift+P</code> → „Tasks: Manage Automatic Tasks“ → <b>Allow</b>, danach VS Code neu starten.</li>
+          <!-- AUTO:teamordner-sync --><li><b>Teamordner synchronisieren</b> (nur bei Zustellung über Power Automate): den Ordner im Browser öffnen, oben auf „…“ klicken und <b>Synchronisieren</b> wählen.</li><!-- /AUTO:teamordner-sync -->
+          <li><b>Kurzcheck durch die KI:</b> Im KI-Chat von VS Code prüfen lassen:
+            <p class="prompt">Prüfe, ob alles eingerichtet ist: Teamordner, Python, Browser.</p>
+          </li>
+        </ol>
+
+        <div class="hinweis tipp"><p><b>Gelegentlich vs. intensiv:</b> Über den kostenlosen <b>GitHub-Teacher-Account</b> (GitHub Education, kurzer Schulnachweis) ist <b>GitHub Copilot Pro kostenfrei</b> nutzbar – das reicht für gelegentliche Korrekturen aus, ist aber nicht direkt mit vollwertigen Bezahl-Abos vergleichbar. Für intensive Nutzung sind <b>Bezahl-Abos</b> ausdrücklich empfohlen.</p></div>
+
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Einrichtung am Mac &amp; häufige Stolpersteine</summary><div>
+          <ul>
+            <li><b>macOS:</b> Im Terminal <code>xcode-select --install</code> ausführen, VS Code von <a href="https://code.visualstudio.com">code.visualstudio.com</a> laden und unter Systemeinstellungen → Datenschutz &amp; Sicherheit → <b>Festplattenvollzugriff</b> für Visual Studio Code aktivieren.</li>
+            <li><b>Warum kein kostenloser Standard-Tarif?</b> Die KI bearbeitet und prüft mehrere Dateien am Stück; unbestätigte Gratis-Konten brechen dabei ab (Ausnahme: der kostenfreie GitHub-Teacher-Account mit Copilot Pro).</li>
+            <li><b>Projekt in OneDrive geklont?</b> Ordner nach <code>C:\git</code> bzw. <code>~/git</code> verschieben.</li>
+          </ul>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="korrektur" data-nav="Erste Korrektur"><span class="nr">2</span> Deine erste Korrektur</h3>
+        <ol class="schritte">
+          <li>Projekt in VS Code öffnen und dein Anliegen auf Deutsch in den KI-Chat schreiben:
+            <p class="prompt">Im E-Learning Toleranzen 4 steht in Aufgabe 2.3 ‚Passfder‘. Korrigiere das zu ‚Passfeder‘.</p>
+          </li>
+          <li>Die KI ändert, prüft und öffnet die Vorschau im Browser – kurz gegenlesen.</li>
+          <li>Auf die Rückfrage „Committen und pushen?“ mit <b>Ja</b> antworten. Eine Minute später ist das Paket in allen Kursen aktuell.</li>
+        </ol>
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Nützliche Kurzbefehle im KI-Chat</summary><div>
+          <p><code>Esc</code> stoppt die KI sofort · <code>/clear</code> startet für ein neues Thema ein frisches Gespräch (spart Kontingent) · <code>/usage</code> zeigt deinen Verbrauch.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="zusammenarbeit" data-nav="Spielregeln"><span class="nr">3</span> Drei Spielregeln im Team</h3>
+        <div class="drei-raster">
+          <div class="mini-karte"><small>Regel 1</small><b>Immer über die KI ändern</b><p>Nie direkt Dateien im Teamordner bearbeiten – sie werden beim nächsten Lauf überschrieben.</p></div>
+          <div class="mini-karte"><small>Regel 2</small><b>Umbauten abstimmen</b><p>Tippfehler gehen immer sofort; Änderungen an Aufgaben oder Punkten kurz im Team klären.</p></div>
+          <div class="mini-karte"><small>Regel 3</small><b>Bei Konflikt innehalten</b><p>Meldet die KI zeitgleiche Änderungen an derselben Stelle, gemeinsam entscheiden statt überschreiben.</p></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="kapitel" data-weg="erstellen">
+      <div class="kapitel-kopf">
+        <span class="marke">Weg 3 · Erstellen</span>
+        <h2 id="weg-erstellen" data-nav="Selbst erstellen">Material mit der KI erstellen</h2>
+        <p class="ziel">Lege deine vorhandenen PDFs bereit – Layout, Lösungssperre, Leerdruck und Paketbau laufen automatisch.</p>
+      </div>
+
+      <article>
+        <h3 id="erstellen" data-nav="Vom PDF zum Lernpaket"><span class="nr">1</span> Vom PDF zum fertigen Lernpaket</h3>
+        <ol class="schritte">
+          <li><b>PDFs in <code>NurLokal/</code> ablegen</b> und die KI starten (sie fragt Klasse, Fach, Abschnitt und ob du Niveaus möchtest):
+            <p class="prompt">Mach aus diesem PDF ein E-Learning.</p>
+          </li>
+          <li><b>Vorschau prüfen:</b> Aufgaben, Lösungsvorschläge und Leerdruck im Browser durchgehen.</li>
+          <li><b>Als Lernpaket schnüren:</b>
+            <p class="prompt">Erstelle ein Lernpaket aus diesem E-Learning.</p>
+          </li>
+          <li><b>Freigeben:</b> „Committen und pushen?“ mit <b>Ja</b> bestätigen – der feste Link erscheint auf der <a href="#einbinden">Linkseite</a>.</li>
+        </ol>
+        <details class="mehr"><summary><span class="tag">Zusatzinfos</span> Sprachsensible Texte (BVJ, BIK, BFS)</summary><div>
+          <p>In BVJ, BIK und BFS formuliert die KI standardmäßig sprachsensibel; unabhängig vom Niveau lassen sich jederzeit Wortlisten, Satzanfänge oder ein Glossar dazuschalten.</p>
+        </div></details>
+      </article>
+
+      <article>
+        <h3 id="skills" data-nav="Was über Stichworte geht"><span class="nr">2</span> Was du über Stichworte umsetzen kannst</h3>
+        <p>Du musst keine Befehle auswendig lernen – nenne im Chat einfach das passende Stichwort:</p>
+        <table>
+          <tr><th>Stichwort im Chat</th><th>Was die KI daraus baut</th></tr>
+          <tr><td><span class="stichwort">E-Learning</span> <span class="stichwort">Arbeitsblatt</span> <span class="stichwort">Übungs-App</span></td><td>Interaktive Unterrichtsseite aus deinen PDFs, schnelles Arbeitsblatt zum Ausdrucken mit Lösungsblatt (bleibt auf deinem Rechner, ein E-Learning daraus nur auf Wunsch) sowie kleine Lernspiele und Selbsttests.</td></tr>
+          <tr><td><span class="stichwort">Lernpaket</span></td><td>SCORM-Paket für die Lernplattform inklusive automatischer Auswertung, Lösungssperre und PDF-Export.</td></tr>
+          <tr><td><span class="stichwort">Testvorbereitung</span> <span class="stichwort">Test für die Lernplattform</span></td><td>Übungsskript mit Prüfungssimulation oder fertige, bewertete Test-Aktivität (<code>.mbz</code>) samt Vorschau und Safe Exam Browser.</td></tr>
+          <tr><td><span class="stichwort">Kurs erstellen</span> <span class="stichwort">Kurs umgestalten</span> <span class="stichwort">Kursbanner</span></td><td>Komplette Kurssicherung (<code>.mbz</code>) mit Blockplan, Schulfarben, verlinkten Lernpaketen und einheitlichem Kursbild.</td></tr>
+          <tr><td><span class="stichwort">Einheit planen</span> <span class="stichwort">Feedback</span> <span class="stichwort">Notizen</span></td><td>Stunden- und Terminplanung nach Schulkalender, Rückmeldungen nach deinem Bewertungsraster sowie gemeinsame Team-Notizen.</td></tr>
+        </table>
+
+        <details class="mehr"><summary><span class="tag">Alle Befehle</span> Sämtliche einzelnen Slash-Befehle im Detail</summary><div>
+          <!-- AUTO:skills -->
+<div class="karten">
+<div class="karte"><code class="name">/baue-e-learning</code><p>Macht aus Aufgaben-PDF und Musterlösung ein E-Learning, baut eine vorhandene HTML-Seite auf die Vorlage um oder arbeitet ein neueres Skript (z. B. fürs Technische Zeichnen) in vorhandene E-Learnings ein, mit Papierfassung für das leere Arbeitsblatt</p><p class="prompt">Mach aus diesem PDF ein E-Learning (PDFs dazulegen)</p></div>
+<div class="karte"><code class="name">/baue-testvorbereitung</code><p>Testvorbereitung zu einem Thema aus deinen Unterlagen: Lernskript, Übungen mit immer neuen Aufgaben, Prüfungssimulation mit Note und Papierversion mit Lösungsblatt</p><p class="prompt">/baue-testvorbereitung Toleranzen (Unterlagen dazulegen)</p></div>
+<div class="karte"><code class="name">/baue-lernpaket</code><p>Packt ein E-Learning als SCORM-Paket (ZIP) für die Lernplattform, mit Punkten, Version und Berichten</p><p class="prompt">Erstelle ein Lernpaket aus Unterricht/MGF10/LF1-FT/BW2/Mein-Thema</p></div>
+<div class="karte"><code class="name">/baue-kurs</code><p>Baut aus fertigem Unterrichtsmaterial (Lernpakete, Tests, Dateien) eine gestaltete Kurssicherung (.mbz), die du in der Lernplattform wiederherstellst</p><p class="prompt">Erstelle einen Kurs für die Lernplattform aus BW1 und BW2</p></div>
+<div class="karte"><code class="name">/kurs-umgestalten</code><p>Gestaltet einen vorhandenen Moodle-Kurs neu: Reiter je Klasse nach Blockplan, Farben aus dem Farbschema-Baukasten, Kursbild, mit farbiger Anleitung zum Wiederherstellen</p><p class="prompt">/kurs-umgestalten MGF10 Fachunterricht</p></div>
+<div class="karte"><code class="name">/baue-arbeitsblatt</code><p>Arbeitsblatt zum Ausdrucken (drei Niveaus oder ohne) mit Lösungsblatt, als PDF nur auf deinem Rechner; ein E-Learning daraus nur auf Wunsch</p><p class="prompt">/baue-arbeitsblatt Kurbeltrieb, Grundbildung Metall</p></div>
+<div class="karte"><code class="name">/moodle-fragenersteller</code><p>Fragen für einen Moodle-Test (Moodle-XML), mit Vorschau ohne Hochladen; baut danach gleich den Test</p><p class="prompt">/moodle-fragenersteller Kurbeltrieb</p></div>
+<div class="karte"><code class="name">/moodle-test</code><p>Fertiger Test als Aktivität: in der Lernplattform nur noch wiederherstellen, Zeit, Punkte und Notenstufen sind schon eingestellt</p><p class="prompt">/moodle-test Praxismodul 3D-Druck</p></div>
+<div class="karte"><code class="name">/moodle-feedback</code><p>Feedback-Bogen (Evaluation, Blitzlicht, Selbsteinschätzung) als Moodle-XML zum Import in die Lernplattform, mit Offline-Vorschau</p><p class="prompt">/moodle-feedback Evaluation Blockwoche 2</p></div>
+<div class="karte"><code class="name">/moodle-aufgabe</code><p>Fertige Aufgaben-Aktivität (.mbz) für die Lernplattform mit Aufgabenstellung, Abgabe-Einstellungen und Bewertungsraster zum Wiederherstellen</p><p class="prompt">/moodle-aufgabe Werkstattbericht Drehen</p></div>
+<div class="karte"><code class="name">/moodle-ki-chat</code><p>Fertiger KI-Chat für die Lernplattform zu deinem Thema: Tutor, Prüfungstrainer, Feedback oder Rollenspiel, mit getesteter Persona zum Einfügen; verrät keine Lösungen</p><p class="prompt">/moodle-ki-chat KI-Tutor Toleranzen</p></div>
+<div class="karte"><code class="name">/uebungs-app</code><p>Kleines Lernspiel als eine Seite: Quiz, Lernkarten, Sortieren, Zuordnen</p><p class="prompt">/uebungs-app Lernkarten zum Kurbeltrieb</p></div>
+<div class="karte"><code class="name">/einheit-planen</code><p>Ganze Unterrichtsreihe mit echten Terminen und Kalenderdatei</p><p class="prompt">/einheit-planen</p></div>
+<div class="karte"><code class="name">/raster-feedback</code><p>Freundliches, konkretes Feedback zu anonymisierten Schülerarbeiten nach deinem Bewertungsraster</p><p class="prompt">/raster-feedback (Schülerarbeit einfügen)</p></div>
+<div class="karte"><code class="name">/schule-einrichten</code><p>Richtet die Schule im Gespräch ein: Schulprofil (Name, Schulart, Schulfarben, Logo, Lernplattform, allein oder Kollegium) und Lehrkraft-Passwort über ein verdecktes Fenster (nur Werkzeug-Verantwortliche)</p><p class="prompt">Richte mein Schulprofil ein</p></div>
+<div class="karte"><code class="name">/notizen</code><p>Notizbücher je Team und eines für alle: Stichwort eintragen, Offenes zeigen, Einträge abhaken</p><p class="prompt">Notier: Handbuch mit dem Kollegium testen</p></div>
+<div class="karte"><code class="name">/kursbanner</code><p>Erstellt ein einheitliches Kursbanner (16:9) für einen Moodle-Kurs mit Fach, Stufe, Bild und Schullogo in den Schulfarben</p><p class="prompt">/kursbanner Ethik, 10. Klasse</p></div>
+<div class="karte"><code class="name">/autoren-nachricht</code><p>Stellt ein selbst geschriebenes Changelog oder eine Nachricht als offenes GitHub-Issue an alle Autorinnen und Autoren zu, erst nach vollständiger Vorschau, Datenschutzprüfung und deinem Ja</p><p class="prompt">Sende dieses Changelog an alle Autorinnen und Autoren</p></div>
+</div>
+<!-- /AUTO:skills -->
+        </div></details>
+
+        <details class="mehr" id="eigene-skills"><summary><span class="tag">Team &amp; Rechte</span> Abteilungs-Erweiterungen und Schreibrechte</summary><div>
+          <p>Globale Vorlagen und Regeln pflegen die Werkzeug-Verantwortlichen. Eigene Vorlagen, Fachregeln und Erweiterungen legt jedes Team frei unter <code>Anpassungen/&lt;Teamname&gt;/</code> ab. Deine Team-Zugehörigkeit siehst du in der Organisation <!-- AUTO:organisation -->eurer Schule<!-- /AUTO:organisation --> unter „Teams“.</p>
+        </div></details>
+      </article>
+    </section>
+
+    <section class="kapitel" data-weg="immer">
+      <div class="kapitel-kopf">
+        <span class="marke">Aktuell</span>
+        <h2 id="neu" data-nav="Was ist neu">Was ist neu im Projekt</h2>
+      </div>
+      <!-- AUTO:neu -->
+<ol class="zeitleiste">
+<li class="neu-paket"><time>24.11.2026</time><span class="art">Lernpaket</span><p><b>3 Lernpakete:</b> Erste Fassung (Beispielseite)</p></li>
+</ol>
+<details class="aelter"><summary>Ältere Änderungen und Neues am Werkzeug</summary><ol class="zeitleiste">
+<li class="neu-system"><time>01.12.2026</time><span class="art">System</span><p>Erste öffentliche Fassung des Werkzeugs.</p></li>
+</ol></details>
+<!-- /AUTO:neu -->
+    </section>
+
+    <section class="kapitel" data-weg="immer">
+      <div class="kapitel-kopf">
+        <span class="marke">Datenschutz &amp; Kontakt</span>
+        <h2 id="datenschutz" data-nav="Datenschutz">Datenschutz &amp; Fragen melden</h2>
+      </div>
+      <article>
+        <div class="hinweis achtung"><p><b>Datenschutz:</b> Niemals echte Namen, Noten oder personenbezogene Daten von Schülerinnen und Schülern in den KI-Chat eingeben (Platzhalter „Schülerin oder Schüler A“ nutzen). Alle Leistungsdaten bleiben in der Lernplattform.</p></div>
+        <p id="melden">Dir fehlt eine Antwort im Handbuch? Schreib einfach an die KI:</p>
+        <p class="prompt">Nimm diese Frage ins Handbuch auf: …</p>
+        <div hidden>
+        <!-- AUTO:fragen -->
+<ul class="fragen">
+<li><a href="#einbinden">Wie binde ich ein Lernpaket in meinen Moodle-Kurs ein?</a></li>
+<li><a href="#einbinden">Wo finde ich den Download-Link zu einem Lernpaket (Linkseite)?</a></li>
+<li><a href="#einbinden">Warum soll ich den Link eintragen und nicht die Datei hochladen?</a></li>
+<li><a href="#einbinden">Wie vermeide ich verschiedene Versionen eines Lernpakets in den Kursen?</a></li>
+<li><a href="#einbinden">Welche Lernpakete gibt es?</a></li>
+<li><a href="#warum">Warum arbeiten wir so? Was bringt mir das?</a></li>
+<li><a href="#einrichten">Welches KI-Abo brauche ich (Pro, Plus)? Reicht der kostenlose Zugang?</a></li>
+<li><a href="#einbinden">Welche Einstellungen braucht die SCORM-Aktivität, damit es nur einen Versuch gibt?</a></li>
+<li><a href="#einbinden">Wie bekommt mein Kurs automatisch die neue Fassung eines Pakets?</a></li>
+<li><a href="#schueler">Was sehen die Schülerinnen und Schüler, und wann gilt eine Aufgabe als bearbeitet?</a></li>
+<li><a href="#bepunktung">Wie werden die Punkte berechnet (25/50/25, bestanden ab 70 %)?</a></li>
+<li><a href="#bepunktung">Wie zählen Teilpunkte bei Mehrfachauswahl, Zahlen und Freitext?</a></li>
+<li><a href="#bepunktung">Kann eine Aufgabe mehr Punkte geben als eine andere?</a></li>
+<li><a href="#ergebnisse">Wo sehe ich die Punkte je Aufgabe und je Niveau?</a></li>
+<li><a href="#ergebnisse">Was bedeutet eine Kennung wie Aufgabe-1.1_Einsteiger_10P?</a></li>
+<li><a href="#ergebnisse">Warum stehen in der Notenübersicht nur die Gesamtpunkte?</a></li>
+<li><a href="#zuruecknehmen">Eine Schülerin oder ein Schüler hat aus Versehen abgegeben. Was tun?</a></li>
+<li><a href="#passwort">Wie lautet das Lehrkraft-Passwort, und darf ich es ändern?</a></li>
+<li><a href="#probleme">Was bedeutet &quot;Nicht gespeichert!&quot; oder &quot;Gespeicherter Stand passt nicht ganz&quot;?</a></li>
+<li><a href="#probleme">Die Seite zeigt einen roten Fehlerkasten. Was tun?</a></li>
+<li><a href="#versionen">Was bedeutet die Versionsnummer oben rechts?</a></li>
+<li><a href="#einrichten">Was muss ich einmal einrichten, um selbst zu korrigieren?</a></li>
+<li><a href="#zusammenarbeit">Was muss ich beachten, wenn mehrere gleichzeitig ändern?</a></li>
+<li><a href="#korrektur">Wie korrigiere ich einen Fehler in einem E-Learning?</a></li>
+<li><a href="#korrektur">Wie kommt meine Korrektur zu den Schülerinnen und Schülern?</a></li>
+<li><a href="#erstellen">Wie erstelle ich aus einem PDF ein neues E-Learning?</a></li>
+<li><a href="#erstellen">Wie bekomme ich Sprachhilfen (Wortliste, Satzanfänge, Glossar) oder einfache Sprache für BVJ, BIK und BFS?</a></li>
+<li><a href="#einbinden">Wie heißt die Datei eines Lernpakets, und wo liegt sie?</a></li>
+<li><a href="#erstellen">Wie sehe ich einen Moodle-Test an, ohne ihn hochzuladen?</a></li>
+<li><a href="#erstellen">Wie bekomme ich einen fertigen Test in die Lernplattform?</a></li>
+<li><a href="#erstellen">Wo liegen die Tests im Teamordner?</a></li>
+<li><a href="#skills">Welche Skills gibt es, und was sage ich zur KI?</a></li>
+<li><a href="#eigene-skills">Darf ich Skills, Vorlagen oder Regeln selbst ändern, und kann ich mir einen eigenen Skill bauen?</a></li>
+<li><a href="#melden">Wie ergänze ich dieses Handbuch oder melde eine Frage?</a></li>
+<li><a href="#einrichten">Kann ich ohne eigenen Rechner im Browser arbeiten?</a></li>
+<li><a href="#zusammenarbeit">Wann fragt die KI vor dem Pushen, und wann pusht die KI selbst?</a></li>
+<li><a href="#eigene-skills">Mein Hochladen (Push) wird von GitHub abgewiesen, was nun?</a></li>
+<li><a href="#probleme">Warum sieht eine Seite außerhalb des Projektordners kaputt aus?</a></li>
+<li><a href="#einrichten">Kann ich statt einer KI eine andere nutzen (ChatGPT/Codex, Copilot, Gemini)?</a></li>
+<li><a href="#eigene-skills">Kann meine Abteilung eigene Vorlagen, Regeln oder Erweiterungen zu den Skills anlegen?</a></li>
+<li><a href="#einrichten">Warum habe ich in VS Code einen alten Stand?</a></li>
+</ul>
+<!-- /AUTO:fragen -->
+        </div>
+        <footer>Dieses Handbuch liegt als <code>#Handbuch.html</code> im Projekt und wird automatisch im Teamordner aktualisiert.</footer>
+      </article>
+    </section>
+  </main>
+
+  <aside class="minimap" id="seite" aria-label="Auf dieser Seite">
+    <p class="minimap-titel">Auf dieser Seite</p>
+    <nav id="navi" aria-label="Inhalt"><!-- AUTO:navi -->
+<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#warum">Warum wir so arbeiten</a>
+</div>
+<div class="navgruppe" data-weg="nutzen"><a class="navkopf" href="#weg-nutzen">Lernpaket nutzen</a>
+<a href="#einbinden"><span>1</span> Paket per Link einbinden</a>
+<a href="#schueler"><span>2</span> Sicht der Lernenden</a>
+<a href="#bepunktung"><span>3</span> Punkte &amp; Bestehen</a>
+<a href="#ergebnisse"><span>4</span> Ergebnisse ansehen</a>
+<a href="#zuruecknehmen"><span>5</span> Abgabe zurücknehmen</a>
+<a href="#passwort"><span>6</span> Lehrkraft-Modus</a>
+<a href="#versionen"><span>7</span> Versionen &amp; Hinweise</a>
+</div>
+<div class="navgruppe" data-weg="korrigieren"><a class="navkopf" href="#weg-korrigieren">Fehler korrigieren</a>
+<a href="#einrichten"><span>1</span> Einmal einrichten</a>
+<a href="#korrektur"><span>2</span> Erste Korrektur</a>
+<a href="#zusammenarbeit"><span>3</span> Spielregeln</a>
+</div>
+<div class="navgruppe" data-weg="erstellen"><a class="navkopf" href="#weg-erstellen">Selbst erstellen</a>
+<a href="#erstellen"><span>1</span> Vom PDF zum Lernpaket</a>
+<a href="#skills"><span>2</span> Was über Stichworte geht</a>
+</div>
+<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#neu">Was ist neu</a>
+</div>
+<div class="navgruppe" data-weg="immer"><a class="navkopf" href="#datenschutz">Datenschutz</a>
+</div>
+<!-- /AUTO:navi --></nav>
+  </aside>
+</div>
+
+<!-- Spotlight-Schnellsuche (Strg+K) -->
+<dialog id="suche-dialog" aria-label="Handbuch durchsuchen">
+  <div class="spotlight-kopf">
+    <span aria-hidden="true">🔍</span>
+    <input id="suche" type="search" placeholder="Frage oder Stichwort tippen …" aria-label="Im Handbuch suchen" autocomplete="off">
+    <button type="button" class="spotlight-esc" id="suche-zu">Esc</button>
+  </div>
+  <div class="spotlight-chips">
+    <small>Schnellwahl:</small>
+    <button type="button" class="spot-chip" data-q="Paket">Paket einbinden</button>
+    <button type="button" class="spot-chip" data-q="abgegeben">Abgabe zurücknehmen</button>
+    <button type="button" class="spot-chip" data-q="Copilot">Copilot kostenfrei</button>
+    <button type="button" class="spot-chip" data-q="Stichwort">Was kann die KI?</button>
+  </div>
+  <div id="treffer"></div>
+</dialog>
+
+<dialog id="tutorial-fenster" aria-label="VS-Code-Tutorial">
+  <div class="tutorial-leiste"><span>🧭 Interaktives VS-Code-Tutorial</span><button type="button" class="tutorial-zu">Schließen ✕</button></div>
+  <iframe title="VS-Code-Tutorial"></iframe>
+</dialog>
+<!-- AUTO:bedienung -->
+<script type="application/gzip-base64" id="bedienung-quelle">
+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
+</script>
+<!-- /AUTO:bedienung -->
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var root = document.documentElement, body = document.body;
+
+  /* 1. Hell / Dunkel & Drucken */
+  $('#thema').addEventListener('click', function () {
+    var neu = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', neu);
+    try { localStorage.setItem('handbuch-thema', neu); } catch (e) {}
+  });
+  $('#drucken').addEventListener('click', function () { window.print(); });
+
+  /* 2. Mobile Inhalts-Minimap */
+  var tocBtn = $('#toc-toggle');
+  function setToc(an) { body.classList.toggle('toc-offen', an); tocBtn.setAttribute('aria-expanded', an ? 'true' : 'false'); }
+  tocBtn.addEventListener('click', function () { setToc(!body.classList.contains('toc-offen')); });
+  $('#seite').addEventListener('click', function (e) { if (e.target.closest('a')) setToc(false); });
+
+  /* 3. Beispielsätze kopieren */
+  function kopieren(text, okFn) {
+    function fallback() {
+      var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+      body.appendChild(t); t.select();
+      try { document.execCommand('copy'); okFn(); } catch (e) {}
+      t.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(okFn, fallback); else fallback();
+  }
+  $$('.prompt').forEach(function (p) {
+    var text = p.textContent.trim(), b = document.createElement('button');
+    b.type = 'button'; b.className = 'kopie'; b.textContent = 'Kopieren'; b.setAttribute('aria-label', 'Beispielsatz kopieren');
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      kopieren(text, function () { b.textContent = '✓ Kopiert'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Kopieren'; b.classList.remove('ok'); }, 1500); });
+    });
+    p.appendChild(b);
+  });
+
+  /* 4. Lesefortschritt & Scroll-Spy */
+  var balken = $('#lesebalken'), ziele = $$('main h2[id], main h3[id]'), links = {}, aktivLink = null, spyTick = false;
+  $$('#navi a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function spy() {
+    spyTick = false;
+    var maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+    balken.style.width = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)).toFixed(1) + '%';
+    var grenze = window.innerHeight * 0.28, treffer = null;
+    ziele.forEach(function (z) { if (links[z.id] && z.getClientRects().length && z.getBoundingClientRect().top <= grenze) treffer = z; });
+    var neu = treffer ? links[treffer.id] : null;
+    if (neu === aktivLink) return;
+    if (aktivLink) aktivLink.classList.remove('aktiv');
+    aktivLink = neu;
+    if (neu) neu.classList.add('aktiv');
+  }
+  window.addEventListener('scroll', function () { if (!spyTick) { spyTick = true; requestAnimationFrame(spy); } }, { passive: true });
+
+  /* 5. Drei Wege mit View-Transition */
+  var WEGE = ['start', 'nutzen', 'korrigieren', 'erstellen', 'alle'];
+  function setzeWeg(w, merken, zielId) {
+    if (WEGE.indexOf(w) < 0) w = 'start';
+    var anwenden = function () {
+      body.setAttribute('data-zeige', w);
+      $$('.weg[data-wahl]').forEach(function (a) {
+        var an = a.getAttribute('data-wahl') === w;
+        a.classList.toggle('gewaehlt', an);
+        if (an) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      $$('.dock-weg[data-wahl]').forEach(function (a) {
+        a.classList.toggle('aktiv', a.getAttribute('data-wahl') === w);
+      });
+      if (merken) { try { localStorage.setItem('handbuch-weg', w); } catch (e) {} }
+      if (zielId) {
+        if (zielId === 'start') window.scrollTo(0, 0);
+        else { var z = document.getElementById(zielId); if (z) z.scrollIntoView({ block: 'start' }); }
+      }
+      spy();
+    };
+    if (merken && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(anwenden);
+    } else {
+      anwenden();
+    }
+  }
+  function zeigeZiel(id) {
+    var el = id ? document.getElementById(id) : null;
+    if (!el) return null;
+    var teil = el.closest('[data-weg]');
+    if (teil && getComputedStyle(teil).display === 'none') {
+      setzeWeg(body.getAttribute('data-zeige') === 'start' ? teil.getAttribute('data-weg') : 'alle', false);
+    }
+    for (var d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    return el;
+  }
+  var startWeg = 'start';
+  try { startWeg = localStorage.getItem('handbuch-weg') || 'start'; } catch (e) {}
+  setzeWeg(startWeg, false);
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (a.hasAttribute('data-wahl')) {
+      e.preventDefault();
+      try { if (history.replaceState) history.replaceState(null, '', '#' + id); } catch (err) {}
+      setzeWeg(a.getAttribute('data-wahl'), true, id);
+    } else {
+      zeigeZiel(id);
+    }
+  });
+  window.addEventListener('hashchange', function () { zeigeZiel(location.hash.slice(1)); });
+  var hashEl = zeigeZiel(location.hash.slice(1));
+  if (hashEl && hashEl.id !== 'start') hashEl.scrollIntoView();
+
+  /* 6. Alles aufklappen */
+  var aufKnoepfe = $$('.auf'), allesOffen = false, vorigerWeg = 'start';
+  function syncAuf() {
+    aufKnoepfe.forEach(function (b) {
+      b.textContent = allesOffen ? 'Zuklappen' : 'Aufklappen';
+      b.setAttribute('aria-pressed', allesOffen ? 'true' : 'false');
+    });
+  }
+  aufKnoepfe.forEach(function (b) {
+    b.addEventListener('click', function () {
+      allesOffen = !allesOffen;
+      if (allesOffen) { vorigerWeg = body.getAttribute('data-zeige'); setzeWeg('alle', false); } else { setzeWeg(vorigerWeg, false); }
+      $$('main details.mehr').forEach(function (d) { d.open = allesOffen; });
+      syncAuf();
+    });
+  });
+  $$('a[data-wahl]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (!allesOffen) return;
+      allesOffen = false; syncAuf();
+      $$('main details.mehr').forEach(function (d) { d.open = false; });
+    });
+  });
+  var geschlossenVorDruck = [];
+  window.addEventListener('beforeprint', function () {
+    geschlossenVorDruck = $$('main details').filter(function (d) { return !d.open; });
+    geschlossenVorDruck.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { geschlossenVorDruck.forEach(function (d) { d.open = false; }); geschlossenVorDruck = []; });
+
+  /* 7. Spotlight-Schnellsuche (Strg+K) */
+  var suchDialog = $('#suche-dialog'), feld = $('#suche'), liste = $('#treffer'), fokusIdx = -1;
+  var stellen = ziele.map(function (h) {
+    var el = h.closest('article') || h.closest('section');
+    var text = (h.tagName === 'H2' && el.querySelector('article')) ? (($('.ziel', el) || {}).textContent || '') : el.textContent;
+    return { titel: (h.getAttribute('data-nav') || h.textContent).trim(), ziel: '#' + h.id, text: text.replace(/\s+/g, ' ').trim() };
+  });
+  $$('.fragen a').forEach(function (a) { stellen.push({ titel: 'Frage: ' + a.textContent.trim(), ziel: a.getAttribute('href'), text: '' }); });
+
+  function ausschnitt(text, wort) {
+    var i = text.toLowerCase().indexOf(wort), s = document.createElement('span');
+    if (i < 0) return null;
+    var von = Math.max(0, i - 42), m = document.createElement('mark');
+    s.appendChild(document.createTextNode((von ? '… ' : '') + text.slice(von, i)));
+    m.textContent = text.substr(i, wort.length); s.appendChild(m);
+    s.appendChild(document.createTextNode(text.slice(i + wort.length, i + wort.length + 64) + ' …'));
+    return s;
+  }
+  function oeffneKasten(id, wort) {
+    var h = document.getElementById(id), el = h ? (h.closest('article') || (h.tagName === 'H2' ? null : h.closest('section'))) : null;
+    if (el && wort) $$('details.mehr', el).forEach(function (d) { if (d.textContent.toLowerCase().indexOf(wort) > -1) d.open = true; });
+  }
+  function markiereFokus() {
+    var alleA = $$('a', liste);
+    alleA.forEach(function (a, i) { a.classList.toggle('fokus', i === fokusIdx); });
+    if (alleA[fokusIdx]) alleA[fokusIdx].scrollIntoView({ block: 'nearest' });
+  }
+  function suchen() {
+    var worte = feld.value.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
+    liste.textContent = ''; fokusIdx = -1;
+    if (!worte.length) return;
+    var funde = [];
+    stellen.forEach(function (st) {
+      var t = st.titel.toLowerCase(), g = t + ' ' + st.text.toLowerCase(), wert = 0;
+      if (!worte.every(function (w) { return g.indexOf(w) > -1; })) return;
+      worte.forEach(function (w) { if (t.indexOf(w) > -1) wert += 5; });
+      funde.push({ st: st, wert: wert });
+    });
+    funde.sort(function (a, b) { return b.wert - a.wert; });
+    funde.slice(0, 9).forEach(function (f) {
+      var a = document.createElement('a'), b = document.createElement('b');
+      a.href = f.st.ziel; b.textContent = f.st.titel; a.appendChild(b);
+      var x = f.st.text ? ausschnitt(f.st.text, worte[0]) : null; if (x) a.appendChild(x);
+      a.addEventListener('click', function () {
+        oeffneKasten(f.st.ziel.slice(1), worte[0]);
+        zeigeZiel(f.st.ziel.slice(1));
+        suchDialog.close();
+      });
+      liste.appendChild(a);
+    });
+    if (funde.length) { fokusIdx = 0; markiereFokus(); }
+    else { var p = document.createElement('p'); p.textContent = 'Kein Treffer – probier ein kürzeres Stichwort.'; liste.appendChild(p); }
+  }
+  function oeffneSuche(vorbelegen) {
+    if (!suchDialog.open) suchDialog.showModal();
+    if (typeof vorbelegen === 'string') feld.value = vorbelegen;
+    feld.focus(); feld.select(); suchen();
+  }
+  $('#such-oeffnen').addEventListener('click', function () { oeffneSuche(); });
+  $('#suche-zu').addEventListener('click', function () { suchDialog.close(); });
+  suchDialog.addEventListener('click', function (e) { if (e.target === suchDialog) suchDialog.close(); });
+  $$('.spot-chip[data-q]').forEach(function (c) {
+    c.addEventListener('click', function () { feld.value = c.getAttribute('data-q'); suchen(); feld.focus(); });
+  });
+  feld.addEventListener('input', suchen);
+  feld.addEventListener('keydown', function (e) {
+    var alleA = $$('a', liste);
+    if (e.key === 'ArrowDown' && alleA.length) { e.preventDefault(); fokusIdx = (fokusIdx + 1) % alleA.length; markiereFokus(); }
+    else if (e.key === 'ArrowUp' && alleA.length) { e.preventDefault(); fokusIdx = (fokusIdx - 1 + alleA.length) % alleA.length; markiereFokus(); }
+    else if (e.key === 'Enter' && alleA.length) { e.preventDefault(); (alleA[Math.max(0, fokusIdx)] || alleA[0]).click(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); oeffneSuche(); }
+  });
+
+  /* 8. VS-Code-Tutorial im Vollbild */
+  var tKnopf = $('#tutorial-knopf'), tFenster = $('#tutorial-fenster');
+  if (tKnopf && tFenster && tFenster.showModal) {
+    var rahmen = $('iframe', tFenster), geladen = null;
+    function laden() {
+      if (geladen) return geladen;
+      var q = $('#bedienung-quelle');
+      if (!q || typeof DecompressionStream === 'undefined') return Promise.reject(new Error('kein Tutorial'));
+      var b = atob(q.textContent.replace(/\s+/g, '')), u = new Uint8Array(b.length);
+      for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      geladen = new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+        .then(function (t) { rahmen.srcdoc = t; });
+      return geladen;
+    }
+    function startTour() {
+      laden().then(function () { tFenster.showModal(); root.style.overflow = 'hidden'; })
+        .catch(function () { geladen = null; window.location.href = '.agents/handbuch/Bedienung.html'; });
+    }
+    tKnopf.addEventListener('click', startTour);
+    $('.tutorial-zu', tFenster).addEventListener('click', function () { tFenster.close(); });
+    tFenster.addEventListener('close', function () { root.style.overflow = ''; tKnopf.focus(); });
+    if (location.hash === '#tutorial') startTour();
+  }
+})();
+</script>
+</body>
+</html>

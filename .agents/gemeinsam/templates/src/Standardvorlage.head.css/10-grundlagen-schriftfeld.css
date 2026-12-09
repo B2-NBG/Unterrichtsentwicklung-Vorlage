@@ -1,0 +1,73 @@
+
+  /* Erscheinungsbild: Schulfarben aus dem Schulprofil (schule.txt), setzt sync-vorlage.py --vorlagen, nicht von Hand ändern */
+  :root { --schul-haupt:#2F4858; --schul-akzent:#F6AE2D; --schul-zweit:#33658A; --schul-dritt:#86BBD8; --schul-papier:#FAFAF7; --schul-band-text:#D5DEE5; --schul-akzent-16:rgba(246,174,45,.16); --schul-akzent-20:rgba(246,174,45,.2); --schul-papier-7:rgba(250,250,247,.07); --schul-papier-22:rgba(250,250,247,.22); --schul-papier-50:rgba(250,250,247,.5); }
+  /* /Erscheinungsbild */
+  :root { --paper:var(--schul-papier); --grid:transparent; --ink:#1E2433; --ink2:#4A5568; --line:#D9D4C7; --panel:#ffffff;
+          --yellow:var(--schul-akzent); --yellowSoft:#FFF4DC; --red:#B3261E; --redSoft:#FBE7E5; --green:#1F7A4D; --greenSoft:#E3F3EA;
+          --blue:#1f5f99; --blueSoft:#EEF2FA; --black:#111111;
+          --accent:var(--schul-haupt); --band:var(--schul-haupt); --onBand:var(--schul-papier); --onBand2:#C9D1DE;
+          --amber:var(--schul-akzent); --amberInk:#8A5200; --teal:var(--schul-zweit); --tealInk:#14706D; --pfInk:#ffffff;
+          --teacherBg:#FFF8E7; --ic-bg:#FFF8E6;
+          --f-einzel:var(--schul-haupt); --f-partner:#14706D; --f-gruppe:#A3306B; --f-plenum:#5B3E96; --f-wahl:#4A5568;
+          --b-einzel:#EEF2FA; --b-partner:#E4F3F2; --b-gruppe:#F8E3EE; --b-plenum:#EFEAF8; --b-wahl:#EEEDE8;
+          color-scheme:light; }
+  :root[data-theme="dark"] { color-scheme:dark;   /* Browser passt Formularfelder, Auswahllisten und Scrollbalken an */
+    --paper:#111827; --grid:transparent; --ink:#E9E6DD; --ink2:#AAB4C3; --line:#2E3A50; --panel:#1A2336;
+    --yellowSoft:#3A2E16; --red:#EF6B66; --redSoft:#3B1F1F; --green:#5CC98F; --greenSoft:#18332A;
+    --blue:#7FB2E5; --blueSoft:#1C2A42; --black:#E9E6DD;
+    --accent:#C9D6EE; --band:#0B1222; --onBand2:#AFBBD0; --amberInk:#F2B866; --tealInk:#4CC3BF; --pfInk:#0B1222;
+    --teacherBg:#2E2615; --ic-bg:#2C2416;
+    --f-einzel:#7D97CC; --f-partner:#2BA3A0; --f-gruppe:#E07AAE; --f-plenum:#A58BDB; --f-wahl:#8E98AA;
+    --b-einzel:#18233A; --b-partner:#132E2E; --b-gruppe:#3A2030; --b-plenum:#251E38; --b-wahl:#22252C; }
+  /* Weiche Farben aus den Schulfarben (--schul-*) gemischt, damit sie zu jedem Schulprofil passen; ältere Browser behalten die festen Werte oben */
+  @supports (color: color-mix(in oklab, red, blue)) {
+    :root { --yellowSoft:color-mix(in oklab, var(--schul-akzent) 15%, #fff); --teacherBg:color-mix(in oklab, var(--schul-akzent) 11%, #fff);
+            --ic-bg:color-mix(in oklab, var(--schul-akzent) 11%, #fff); --amberInk:color-mix(in oklab, var(--schul-akzent) 64%, #000);
+            --onBand2:color-mix(in oklab, var(--schul-haupt) 20%, #fff); --b-einzel:color-mix(in oklab, var(--schul-haupt) 6%, #fff);
+            --tealInk:color-mix(in oklab, var(--schul-zweit) 76%, #000); --f-partner:var(--tealInk); --b-partner:color-mix(in oklab, var(--schul-zweit) 14%, #fff); }
+    :root[data-theme="dark"] { --yellowSoft:color-mix(in oklab, var(--schul-akzent) 25%, #0b0b0b); --teacherBg:color-mix(in oklab, var(--schul-akzent) 20%, #0b0b0b);
+            --ic-bg:color-mix(in oklab, var(--schul-akzent) 19%, #0b0b0b); --amberInk:color-mix(in oklab, var(--schul-akzent) 80%, #fff);
+            --onBand2:color-mix(in oklab, var(--schul-haupt) 30%, #fff); --b-einzel:color-mix(in oklab, var(--schul-haupt) 56%, #111827);
+            --tealInk:color-mix(in oklab, var(--schul-zweit) 74%, #fff); --f-partner:#2BA3A0; --b-partner:color-mix(in oklab, var(--schul-zweit) 26%, #0b0b0b); }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font-family:"DM Sans", Barlow, "Segoe UI", Roboto, Arial, sans-serif; font-size:17px; line-height:1.55; }
+  h1, h2, h3, .h2 { font-family:Sora, "Barlow Condensed", "DM Sans", Barlow, "Arial Narrow", sans-serif; color:var(--accent); line-height:1.2; margin:0 0 .5em; }
+  h2, .h2 { font-size:1.75rem; font-weight:800; }
+  h3 { font-size:1.22rem; font-weight:700; margin-top:1.3em; }
+  p { margin:.5em 0 .9em; }
+  a { color:var(--blue); }
+  button, select, input, textarea { font:inherit; color:inherit; }
+  /* Dropdowns und Textfelder überall lesbar (auch in Zusatzmodulen und in der aufgeklappten Liste), in Hell und Dunkel */
+  select, option, optgroup { background-color:var(--panel); color:var(--ink); }
+  textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=color]) { background-color:var(--panel); color:var(--ink); }
+  ::placeholder { color:var(--ink2); opacity:1; }
+  :focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
+  .wrap { max-width:880px; margin:0 auto; padding:0 18px; }
+
+  /* Kopf als Schriftfeld (wie im Beispiel KSV) */
+  .titleblock { margin:20px auto 0; max-width:880px; padding:0 18px; }
+  .tb { border:2px solid var(--ink); display:grid; grid-template-columns:1fr 1fr 1fr; background:var(--panel); border-radius:4px; overflow:hidden; }
+  .tb > div { border:1px solid var(--ink); padding:6px 10px; min-width:0; }
+  .tb small { display:block; font-size:.72rem; color:var(--ink2); }
+  .tb .name { grid-column:1/3; grid-row:1/3; }
+  .tb .name h1 { font-size:clamp(1.5rem,4vw,2.15rem); margin:.1em 0 0; color:var(--accent); }
+  .tb .name p { margin:0; color:var(--ink2); }
+  .tb .who { background:var(--yellowSoft); }
+  .tb .wide { grid-column:1/-1; }
+  .tb .who b { display:block; font-size:1.25rem; line-height:1.2; overflow-wrap:anywhere; }
+  /* Version oben rechts im Benennungsfeld (trägt build-scorm.py ein), Datum nur im Druck und im PDF */
+  .tb .ver { float:right; margin-left:1em; font-size:.85em; white-space:nowrap; }
+  .tb .ver:empty { display:none; }
+  @media (max-width:560px) { .tb { grid-template-columns:1fr 1fr; } .tb .name { grid-column:1/3; grid-row:auto; } }
+  /* Variante "kurz" (Ethik): nur Benennung und Name, ohne Beruf, Ausbildungsjahr, Lernfeld · Blockwoche, Hilfsmittel */
+  .tb.kurz .name { grid-row:auto; }
+  @media (max-width:560px) { .tb.kurz .who { grid-column:1/-1; } }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0 0; }
+  .tools button { background:var(--panel); border:1.5px solid var(--line); border-radius:8px; padding:6px 13px; cursor:pointer; font-size:.9rem; font-weight:600; min-height:38px; }
+  .tools button:hover { border-color:var(--accent); }
+  .tools button[aria-pressed="true"] { background:var(--yellowSoft); border-color:var(--yellow); }
+  .tools .info { font-size:.9rem; color:var(--ink2); }
+  .tools .info.bad { color:var(--red); font-weight:600; }
+

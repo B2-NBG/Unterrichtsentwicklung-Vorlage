@@ -1,0 +1,4 @@
+# Bilder in Themenordnern bleiben Byte für Byte, wie sie sind (kein Umwandeln der Zeilenenden, auch nicht bei SVG)
+Unterricht/**/bilder/** -text
+# Git-Hooks des Projekts laufen mit sh (auch am Mac): immer LF
+.agents/gemeinsam/hooks/* text eol=lf
