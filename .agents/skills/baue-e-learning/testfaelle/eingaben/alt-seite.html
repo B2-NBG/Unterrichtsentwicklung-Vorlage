@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Nonius üben (alte Fassung)</title>
+<style>
+  body { font-family: Verdana, sans-serif; max-width: 760px; margin: 20px auto; background: #f4f4f4; }
+  h1 { color: #224; }
+  .aufgabe { background: #fff; border: 1px solid #aaa; padding: 10px 14px; margin: 12px 0; }
+  #sim { background: #fff; border: 2px solid #446; padding: 10px; }
+  #simAnzeige { font-size: 20px; font-weight: bold; }
+  .loesungen { color: #070; }
+</style>
+</head>
+<body>
+<h1>Nonius üben</h1>
+<p>Klasse MUSTER10 · Lernfeld 1 · Blockwoche 1</p>
+
+<h2>Nonius-Simulator</h2>
+<div id="sim">
+  <p>Schiebe den Regler. Die Null des Nonius wandert über die Hauptskala. Lies das Maß ab und vergleiche mit der Anzeige.</p>
+  <svg id="simSkala" viewBox="0 0 640 120" width="640" height="120"></svg><br>
+  <input type="range" id="simRegler" min="0" max="250" value="47" step="1">
+  <button type="button" id="simZeigen">Maß anzeigen</button>
+  <span id="simAnzeige"></span>
+</div>
+<script>
+(function () {
+  var svg = document.getElementById('simSkala'), regler = document.getElementById('simRegler');
+  var anzeige = document.getElementById('simAnzeige');
+  function zeichne() {
+    var mm = regler.value / 10, s = '', x0 = 20, px = 15;
+    for (var i = 0; i <= 40; i++) {
+      var h = i % 10 === 0 ? 30 : (i % 5 === 0 ? 20 : 12), x = x0 + i * px;
+      s += '<line x1="' + x + '" y1="60" x2="' + x + '" y2="' + (60 - h) + '" stroke="#000"/>';
+      if (i % 10 === 0) s += '<text x="' + x + '" y="24" font-size="16" text-anchor="middle">' + i + '</text>';
+    }
+    for (var k = 0; k <= 10; k++) {
+      var xn = x0 + mm * px + k * 13.5, hn = (k % 5 === 0) ? 30 : 18;
+      s += '<line x1="' + xn + '" y1="66" x2="' + xn + '" y2="' + (66 + hn) + '" stroke="#c00"/>';
+    }
+    s += '<line x1="20" y1="60" x2="620" y2="60" stroke="#000"/><line x1="20" y1="66" x2="620" y2="66" stroke="#c00"/>';
+    svg.innerHTML = s;
+    anzeige.textContent = '';
+  }
+  regler.addEventListener('input', zeichne);
+  document.getElementById('simZeigen').addEventListener('click', function () {
+    anzeige.textContent = (regler.value / 10).toFixed(1).replace('.', ',') + ' mm';
+  });
+  zeichne();
+})();
+</script>
+
+<h2>Aufgaben</h2>
+<div class="aufgabe"><b>1.</b> Wie groß ist die Ablesegenauigkeit eines Nonius mit 10 Teilen?
+  <input type="text" size="8"> mm</div>
+<div class="aufgabe"><b>2.</b> Stelle den Simulator auf 4,7 mm. Welcher Strich des Nonius trifft einen Strich der Hauptskala?
+  <input type="text" size="4">. Strich</div>
+<div class="aufgabe"><b>3.</b> Die Null des Nonius steht hinter 18 mm, der 3. Strich trifft. Welches Maß zeigt der Messschieber?
+  <input type="text" size="8"> mm</div>
+<div class="aufgabe"><b>4.</b> Erkläre in zwei Sätzen, warum der Nonius genauer ablesen lässt als die Hauptskala allein.<br>
+  <textarea rows="3" cols="70"></textarea></div>
+
+<h2>Lösungen</h2>
+<p class="loesungen">1. 0,1 mm · 2. der 7. Strich · 3. 18,3 mm · 4. Die Striche des Nonius haben 0,9 mm Abstand, die der
+  Hauptskala 1 mm. Jeder Strich weiter verschiebt die Übereinstimmung um 0,1 mm, so liest man Zehntel ab.</p>
+</body>
+</html>

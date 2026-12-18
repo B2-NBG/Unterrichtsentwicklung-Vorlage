@@ -1,0 +1,24 @@
+# Katalog der Aufgabenmuster (Plan Bausteine auswertbar, E0/E3): die didaktische Idee einer Aufgabe.
+# Nicht: die Eingabeform (data-typ: auswahl, zuordnung, rechnung …) und nicht die Rolle im Ablauf (data-rolle).
+# Ins HTML (data-muster) und in quellen/bausteine.txt kommen nur Kürzel aus dieser Liste; passt keines, bleibt es leer.
+# Neue Ideen nicht hier eintragen, sondern als Vorschlag (muster-vorschlaege.txt, ab E3); aufnehmen nur Werkzeug-Verantwortliche.
+# Die Stufe neu/erprobt/bewährt steht nicht hier, sie entsteht aus den Rückmeldungen (bausteine.py).
+# Spalten: Kürzel | Name | wann es passt | Abgrenzung | Bauaufwand (gering/mittel/hoch) | Druckfassung nötig (ja/nein) | sprachlich einfach machbar (ja/nein)
+am-objekt-benennen | Am Objekt benennen | Fachbegriffe oder Positionsnummern an Bild, Zeichnung oder 3D-Modell der richtigen Stelle zuweisen | benennt nur; Angaben entnehmen ist zeichnung-lesen | gering | nein | ja
+zeichnung-lesen | Zeichnung lesen | Angaben aus Zeichnung, Stückliste, Schriftfeld oder Plan entnehmen | Quelle ist eine technische Unterlage, nicht das Tabellenbuch (tabellenbuch-nachschlagen) | mittel | nein | ja
+tabellenbuch-nachschlagen | Im Tabellenbuch nachschlagen | einen Wert, eine Norm oder eine Regel im Tabellenbuch finden und anwenden | Quelle ist das Tabellenbuch, nicht eine Zeichnung (zeichnung-lesen) | gering | nein | ja
+beobachten-erklaeren | Beobachten und erklären | Animation, Modell oder Versuch beobachten und den Zusammenhang benennen | erst beobachten, dann erklären; ohne Beobachtung ist es entscheidung-begruenden | hoch | nein | ja
+reihenfolge-planen | Reihenfolge planen | Arbeits-, Montage- oder Prüfschritte in eine sinnvolle Reihenfolge bringen | Idee ist der Ablauf, auch wenn die Eingabe eine Zuordnung ist | gering | nein | ja
+entscheidung-begruenden | Entscheidung begründen | eine vorgegebene Konstruktions-, Norm- oder Verfahrensentscheidung begründen ("Warum …?") | erklärt eine Lösung; zwei Lösungen abwägen ist varianten-vergleichen | gering | nein | nein
+varianten-vergleichen | Varianten vergleichen | zwei oder mehr Lösungen nach Kriterien abwägen und sich entscheiden | mindestens zwei konkrete Varianten; eine Lösung begründen ist entscheidung-begruenden | mittel | nein | nein
+regel-entdecken | Regel entdecken | aus Gegenbeispielen (richtig und falsch, "so nicht, so richtig") eine Regel ableiten | Ergebnis ist die Regel; Fehler in einem Ergebnis finden ist fehlersuche | mittel | nein | ja
+fehlersuche | Fehlersuche | Fehler in einem fertigen Ergebnis (Zeichnung, Rechnung, Text, Protokoll) finden und benennen | ein Ergebnis mit versteckten Fehlern; Prüfen nach Liste ist checkliste-pruefen | mittel | nein | ja
+checkliste-pruefen | Mit Checkliste prüfen | eigene oder fremde Arbeit Punkt für Punkt mit einer Checkliste kontrollieren | die Liste gibt die Prüfpunkte vor; ohne Liste ist es fehlersuche | gering | ja | ja
+pruefentscheid | Prüfentscheid | Mess- oder Prüfwerte mit der Vorgabe vergleichen und "in Ordnung / nicht in Ordnung" entscheiden | Ergebnis ist ein Urteil über das Bauteil, nicht ein Rechenwert | mittel | nein | ja
+umkehraufgabe | Umkehraufgabe | gleicher Zusammenhang wie zuvor, nur Gegebenes und Gesuchtes vertauscht | setzt eine vorige Aufgabe in Vorwärtsrichtung voraus | gering | nein | ja
+rechenkette | Rechenkette | mehrere Rechenschritte, jedes Ergebnis geht in den nächsten Schritt ein (z. B. Fläche, Volumen, Masse) | nicht jede Rechnung, nur Ketten aus mindestens zwei abhängigen Schritten | mittel | nein | ja
+zeichnung-erstellen | Zeichnung erstellen | eine normgerechte Zeichnung, Skizze oder Bemaßung nach Vorgabe anfertigen | Typ skizze ist nur das Eingabefeld; das Muster ist das Anfertigen einer technischen Darstellung | hoch | ja | ja
+herleiten | Herleiten | eine Formel, Norm oder Regel selbst begründen oder herleiten | Ergebnis ist der Zusammenhang selbst, nicht seine Anwendung | mittel | nein | nein
+satz-mit-fachbegriffen | Satz mit Fachbegriffen | vorgegebene Fachbegriffe in einem eigenen Satz richtig verwenden | schriftlich und kurz; mündlich und zusammenhängend ist kurzvortrag | gering | nein | ja
+kurzvortrag | Kurzvortrag | einer Mitschülerin oder einem Mitschüler etwas mündlich und zusammenhängend erklären | mündlich; ein einzelner Satz ist satz-mit-fachbegriffen | gering | nein | nein
+zufallsaufgaben | Zufallsaufgaben | Übung oder Prüfung mit immer neuen, zufällig erzeugten Aufgaben bis zur Sicherheit | die Seite erzeugt die Aufgaben selbst | hoch | nein | ja

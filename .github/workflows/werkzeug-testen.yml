@@ -1,0 +1,151 @@
+# Werkzeug testen: Nach einem Push auf main, der das Werkzeug, eine Vorlage eines Teams, eine Seite oder ihre Bilder ändert,
+# prüft dieser Lauf jede geänderte index.html in Unterricht/ statisch (seite-pruefen.py --ohne-browser). Alle Tests des
+# Werkzeugs (*.test.py parallel, gleichzeitig die Browser-Tests der Lernpakete *.test.js) laufen nur, wenn sich seit dem letzten
+# grünen Lauf das Werkzeug geändert hat (.agents/, .claude/, .gemini/, .github/, Anpassungen/, AGENTS.md): Reine
+# Seiten-Pushes kosten so kaum Minuten, und Werkzeug-Änderungen aus abgebrochenen oder roten Läufen zählen mit.
+# Hält die Zustellung NICHT an (die läuft getrennt in "Bauen und zustellen"). Ist ein Test rot, mailt GitHub dem, der
+# gepusht hat; dann reparieren (Werkzeug-Verantwortliche) bzw. die Seite nach seite-pruefen.py richten.
+# Nur Leserechte, kein Environment, keine Secrets: Der Lauf kann nichts zustellen und nichts committen.
+# Von Hand: Actions > "Werkzeug testen" > Run workflow (alle Tests, alle Seiten).
+# Actions sind auf einen Commit gepinnt (Version im Kommentar), zweimal im Jahr prüfen: einrichtung-admin.md.
+name: Werkzeug testen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.agents/**'
+      - '.claude/**'
+      - '.gemini/**'
+      - 'AGENTS.md'
+      - '.github/**'
+      - 'Anpassungen/**'
+      - 'Unterricht/**/index.html'
+      - 'Unterricht/**/bilder/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read   # letzten grünen Lauf finden (gh run list)
+
+concurrency:
+  group: werkzeug-testen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testen:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}   # eigener Runner: Repo-Variable RUNNER (einrichtung-admin.md)
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 0   # handbuch.test.py arbeitet in einem Klon, der Vergleich der Seiten braucht den Stand vor dem Push
+
+      - name: Bei Wiederholung (Re-run) aktuellen Stand von main übernehmen
+        if: github.event_name == 'push' && github.run_attempt > 1
+        run: |
+          if git merge-base --is-ancestor HEAD origin/main && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "Re-run eines älteren Laufs: wechsle auf aktuellen origin/main ($(git rev-parse --short origin/main))."
+            git checkout -B main origin/main
+          fi
+
+      - name: Werkzeug seit dem letzten grünen Lauf geändert?
+        id: umfang
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VORHER: ${{ github.event.before }}
+        run: |
+          brauchbar() { [ -n "$1" ] && git cat-file -e "$1^{commit}" 2>/dev/null && git merge-base --is-ancestor "$1" HEAD; }
+          if [ "${{ github.event_name }}" != push ]; then
+            echo "Von Hand gestartet: alle Tests."; echo "voll=ja" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Vergleichsstand: letzter grüner Lauf (deckt abgebrochene und rote Läufe mit ab), sonst der Stand vor dem Push
+          basis=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow werkzeug-testen.yml --branch main --status success \
+                    --limit 1 --json headSha --jq '.[0].headSha // ""' 2>/dev/null || true)
+          brauchbar "$basis" || basis="$VORHER"
+          if ! brauchbar "$basis"; then
+            echo "Kein brauchbarer Vergleichsstand: alle Tests."; echo "voll=ja" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          geaendert=$(git diff --name-only "$basis" HEAD -- '.agents' '.claude' '.gemini' '.github' 'Anpassungen' 'AGENTS.md')
+          if [ -n "$geaendert" ]; then
+            echo "Werkzeug seit ${basis:0:7} geändert ($(echo "$geaendert" | wc -l) Datei(en)): alle Tests."
+            echo "voll=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "Seit ${basis:0:7} nur Seiten geändert: Tests des Werkzeugs entfallen, nur die Seitenprüfung läuft."
+            echo "voll=nein" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Git-Name für die Test-Repos
+        if: steps.umfang.outputs.voll == 'ja'
+        run: |
+          git config --global user.name "Werkzeug-Test"
+          git config --global user.email "werkzeug-test@example.invalid"
+          git config --global init.defaultBranch main
+
+      - name: Tests des Werkzeugs
+        if: steps.umfang.outputs.voll == 'ja'
+        run: |
+          # Die Browser-Tests (*.test.js, Chrome) laufen nacheinander im Hintergrund, gleichzeitig die *.test.py parallel
+          # (je Kern einer). Tests, die sich mit anderen stören, in NACHEINANDER eintragen (laufen vorher einzeln).
+          NACHEINANDER=""
+          # Lange Tests zuerst starten (handbuch.test.py allein ~2 min bestimmt die Dauer), der Rest füllt die Lücken
+          ZUERST=".agents/handbuch/handbuch.test.py .agents/spiegel/spiegel.test.py .agents/gemeinsam/scripts/neubeginn.test.py .agents/skills/baue-lernpaket/tests/version.test.py"
+          mkdir -p "$RUNNER_TEMP/testlog" "$RUNNER_TEMP/rot"
+          einzeln() {   # Log je Test unter vollem Pfad, bei Rot eine eigene Marker-Datei (kein gemeinsames >>)
+            n=$(printf '%s' "$1" | tr '/' '_')
+            case "$1" in *.js) prog=node ;; *) prog=python3 ;; esac
+            "$prog" "$1" > "$RUNNER_TEMP/testlog/$n.log" 2>&1 || : > "$RUNNER_TEMP/rot/$n"
+          }
+          export -f einzeln
+          browser=$(git ls-files '.agents/skills/baue-lernpaket/tests/*.test.js')
+          ( for t in $browser; do einzeln "$t"; done ) &
+          alle=$(git ls-files '*.test.py')
+          vorn=""; parallel=""
+          for t in $ZUERST; do   # in der Reihenfolge von ZUERST, nur vorhandene
+            case " $NACHEINANDER " in *" $t "*) ;; *) printf '%s\n' $alle | grep -qxF "$t" && vorn="$vorn $t" ;; esac
+          done
+          for t in $alle; do
+            case " $NACHEINANDER " in *" $t "*) einzeln "$t"; continue ;; esac
+            case " $ZUERST " in *" $t "*) ;; *) parallel="$parallel $t" ;; esac
+          done
+          parallel="$vorn $parallel"
+          printf '%s\n' $parallel | xargs -r -P "$(nproc)" -I{} bash -c 'einzeln "$1"' _ {}
+          wait
+          rot=""
+          for t in $alle $browser; do
+            n=$(printf '%s' "$t" | tr '/' '_')
+            echo "::group::$t"
+            cat "$RUNNER_TEMP/testlog/$n.log"
+            if [ -e "$RUNNER_TEMP/rot/$n" ]; then echo "ROT"; rot="$rot $t"; else echo "bestanden"; fi
+            echo "::endgroup::"
+          done
+          if [ -n "$rot" ]; then echo "::error::Rot:$rot"; exit 1; fi
+
+      - name: Geänderte Seiten prüfen (ohne Browser)
+        if: always()
+        env:
+          VORHER: ${{ github.event.before }}
+        run: |
+          # Beim Push: Seiten, die seit dem Stand vor dem Push neu sind oder sich geändert haben. Von Hand oder ohne
+          # brauchbaren Vorher-Stand (neuer Branch, erzwungener Push): alle Seiten.
+          gegen=""   # Felder (gespeicherte Eingaben) gegen den Stand vor dem Push vergleichen (felder.py)
+          if [ "${{ github.event_name }}" = push ] && [ -n "$VORHER" ] && git cat-file -e "$VORHER^{commit}" 2>/dev/null; then
+            gegen="$VORHER"
+            # dazu jede Seite, deren bilder/ sich geändert hat (auch gelöschte oder umbenannte Bilder)
+            seiten=$( { git diff --name-only --diff-filter=AMR "$VORHER" HEAD -- 'Unterricht/**/index.html'
+                        git diff --name-only "$VORHER" HEAD -- 'Unterricht/**/bilder/**' | sed 's#/bilder/.*#/index.html#'; } | sort -u)
+          else
+            seiten=$(git ls-files 'Unterricht/**/index.html')
+          fi
+          [ -z "$seiten" ] && { echo "Keine geänderten Seiten."; exit 0; }
+          rot=""
+          while IFS= read -r s; do
+            [ -f "$s" ] || continue
+            echo "::group::$s"
+            python3 .agents/gemeinsam/scripts/seite-pruefen.py --ohne-browser ${gegen:+--gegen "$gegen"} "$s" || rot="$rot $s"
+            if grep -q '<!-- Testvorbereitung:script -->' "$s"; then
+              python3 .agents/skills/baue-testvorbereitung/scripts/thema-test.py "$s" || rot="$rot thema-test:$s"
+            fi
+            echo "::endgroup::"
+          done <<< "$seiten"
+          if [ -n "$rot" ]; then echo "::error::Seitenprüfung rot:$rot"; exit 1; fi

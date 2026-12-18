@@ -1,0 +1,28 @@
+  /* ---------- Lernschritte im Kern (bisher Allgemeinbildung.html): Schritt-Leiste ----------
+     Der Kopf ist für alle Seiten gleich (15-kopf.css); <meta name="kopf"> hat keine Wirkung mehr. Schritt-Leiste und Schritte
+     greifen von selbst, sobald es main > section.step gibt (Script: 97-schritte.js). Die Reiter zeigen Nummer und Titel wie die
+     Kapitel-Reiter; <meta name="navigation" content="nummern"> zeigt nur die Nummern (runde Knöpfe wie früher). */
+  /* Schritt-Leiste und Schritte */
+  #stepnav { position:sticky; top:0; z-index:6; background:var(--paper); border-bottom:1px solid var(--line); padding:10px max(16px, calc(50% - 440px)); display:flex; gap:8px; overflow-x:auto; }   /* eine Zeile, die aktuelle Seite rückt in die Mitte (viele Schritte) */
+  #stepnav:empty { display:none; }
+  #stepnav .pill { flex:0 0 auto; border-radius:12px; border:2px solid var(--accent); background:var(--panel); color:var(--accent); font-weight:700; font-size:.92rem;
+                   cursor:pointer; position:relative; padding:7px 14px; min-height:42px; white-space:nowrap; }
+  #stepnav .pill:hover { background:var(--blueSoft); }
+  #stepnav .pill.on { background:var(--accent); color:var(--paper); }
+  #stepnav .pill.done::after { content:""; position:absolute; top:-4px; right:-4px; width:13px; height:13px; border-radius:50%; background:var(--teal); border:2px solid var(--paper); }
+  :root:has(meta[name="navigation"][content="nummern"]) #stepnav .pill { min-width:44px; height:44px; min-height:0; border-radius:22px; padding:0 14px; background:transparent; }
+  :root:has(meta[name="navigation"][content="nummern"]) #stepnav .pill.on { background:var(--accent); }
+  :root:has(meta[name="navigation"][content="nummern"]) #stepnav .pill .txt { display:none; }
+  main.wrap:has(> section.step) { max-width:880px; padding:22px 16px 60px; }
+  body.stepsOn .step:not(.on) { display:none; }
+  body.printAll .step { display:block !important; }
+  body.printAll .step.result { display:none !important; }
+  .lesson { font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--amberInk); font-weight:700; margin-bottom:4px; }
+
+  @media print {
+    #stepnav, .step .pager, .step.result { display:none !important; }
+    :where(:root:has(main > section.step)) :is(.ph-btn, .ph-time) { display:none !important; }
+    .step { display:block !important; margin-bottom:18px; }
+    :where(:root:has(main > section.step)) .card { border-color:#999; }
+    :where(:root:has(main > section.step)) :is(.phasebar, .pf, .tag, .lesson) { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }

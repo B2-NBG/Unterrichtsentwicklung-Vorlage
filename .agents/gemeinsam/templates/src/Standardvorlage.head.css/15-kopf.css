@@ -1,0 +1,94 @@
+  /* ---------- Kopf (ein Kopf für alle Seiten, baut 83-kopf.js aus dem Schriftfeld .tb der Seite) ----------
+     Bildschirm: dunkles Band mit Logo, Titel, Untertitel, einer Zeile Angaben (Beruf, Jahr, Lernfeld · Blockwoche) und einer
+     Zusatzzeile (Hilfsmittel und weitere Felder, z. B. Allgemeintoleranz); rechts oben Lehrkraft-Modus und Hell/Dunkel als
+     runde Symbolknöpfe; darunter die Leiste mit Name, Abgeben, PDF / Drucken und Stand. Am Handy stehen die Angaben hinter ⓘ.
+     Druck und A4-Blätter: flaches Schriftfeld .druckkopf ohne Farbe und ohne Logo. Ohne Script bleibt das alte Schriftfeld. */
+  header.titleblock.kopf-an { max-width:none; margin:0; padding:14px max(16px, calc(50% - 440px)) 12px; background:var(--band); color:var(--onBand); border:0; }
+  header.titleblock.kopf-an > :is(.tb, .tools) { display:none !important; }
+  .kopf { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:3px 14px; align-items:start; position:relative; }
+  .kopf > .logo { grid-row:1 / span 3; height:46px; width:auto; background:var(--schul-papier); border-radius:8px; padding:4px; }
+  .kopf > h1 { grid-column:2; margin:0; font-size:clamp(1.25rem, 3vw, 1.7rem); line-height:1.15; color:var(--onBand); }
+  .kopf > .unter { grid-column:2; margin:0; color:var(--onBand2); font-size:.95rem; }
+  .kopf > .ecke { grid-column:3; grid-row:1; display:flex; align-items:center; gap:8px; }
+  /* Version immer unter dem Kreis ganz rechts (Hell/Dunkel, am Handy ⓘ), auch am Handy */
+  .kopf > .ver { grid-column:3; grid-row:1 / span 2; align-self:start; justify-self:end; margin-top:38px; min-width:36px; text-align:center; font-size:.72rem; line-height:1.2; color:var(--onBand2); letter-spacing:.04em; white-space:nowrap; }
+  .kopf > .ver:empty { display:none; }
+  .kopf .lk-chip { display:none; font-size:.75rem; font-weight:700; color:var(--schul-haupt); background:var(--amber); border-radius:999px; padding:3px 10px; }
+  body.solOpen .kopf .lk-chip { display:inline-block; }
+  header.titleblock.kopf-an .rund { width:36px; height:36px; min-height:0; border-radius:50%; border:1px solid var(--schul-papier-50); background:transparent; color:var(--onBand);
+                                     display:grid; place-items:center; cursor:pointer; padding:0; position:relative; }
+  header.titleblock.kopf-an .rund:hover { background:var(--schul-papier-7); border-color:var(--onBand); }
+  header.titleblock.kopf-an .rund svg { width:18px; height:18px; display:block; }
+  header.titleblock.kopf-an #tglSol[aria-pressed="true"] { background:var(--amber); border-color:var(--amber); color:var(--schul-haupt); }
+  #tglSol .i-offen, #tglSol[aria-pressed="true"] .i-zu, #tglTheme .i-sonne, :root[data-theme="dark"] #tglTheme .i-mond { display:none; }
+  #tglSol[aria-pressed="true"] .i-offen, :root[data-theme="dark"] #tglTheme .i-sonne { display:block; }
+  .vh { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .kopf details.angaben { grid-column:2 / -1; margin-top:2px; }
+  header.titleblock.kopf-an .kopf details.angaben > summary { display:none; }
+  .leiste [hidden] { display:none !important; }
+  .kopf .meta { display:flex; flex-wrap:wrap; font-size:.82rem; color:var(--onBand); opacity:.92; margin:0; }
+  .kopf .meta > span:not(:last-child)::after { content:"·"; margin:0 .55em; color:var(--onBand2); }
+  .kopf .meta b { font-weight:400; color:var(--onBand2); }
+  .kopf .meta.zusatz { margin-top:2px; }
+  .leiste { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--schul-papier-22); }
+  .leiste .wer { display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--onBand); margin-right:6px; }
+  .leiste .wer svg { width:16px; height:16px; opacity:.8; flex:none; }
+  .leiste .wer b { font-weight:700; }
+  .leiste button { font:inherit; font-weight:700; font-size:.9rem; border-radius:8px; padding:6px 12px; min-height:36px; cursor:pointer; background:transparent; color:var(--onBand);
+                   border:1.5px solid var(--schul-papier-50); display:inline-flex; align-items:center; gap:6px; }
+  .leiste button:hover { border-color:var(--onBand); }
+  .leiste button svg { width:16px; height:16px; flex:none; }
+  .leiste #subBtn { background:#1F7A4D; border-color:#1F7A4D; color:#fff; }
+  .leiste #pdfBtn { background:var(--amber); border-color:var(--amber); color:var(--schul-haupt); }
+  .leiste .stand { margin-left:auto; font-size:.82rem; color:var(--onBand2); display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 .5em; }
+  .leiste .stand .info:empty { display:none; }
+  .leiste .stand .info:not(:empty) ~ .info:not(:empty)::before { content:"·"; margin-right:.5em; }
+  .leiste .stand .info.res { color:var(--onBand); font-weight:700; }
+  .leiste .stand .info.bad { color:#FFB4AE; }
+  .leiste .stand .lp { opacity:.8; }
+  @media (max-width:700px) {
+    header.titleblock.kopf-an { padding-top:12px; }
+    .kopf > .logo { height:34px; grid-row:1; }
+    .kopf > h1 { font-size:1.2rem; align-self:center; }
+    .kopf > .unter, body.solOpen .kopf .lk-chip { display:none; }
+    .kopf:has(details.angaben) > .ecke { margin-right:44px; }
+    .kopf details.angaben { grid-column:1 / -1; margin:0; }
+    header.titleblock.kopf-an .kopf details.angaben > summary { display:grid; position:absolute; top:0; right:0; list-style:none; }
+    .kopf details.angaben > summary::-webkit-details-marker { display:none; }
+    .kopf details.angaben[open] > summary { background:var(--schul-papier-22); }
+    .kopf details.angaben[open] .meta:first-of-type { margin-top:6px; }
+    .leiste { display:grid; grid-template-columns:auto auto minmax(0, 1fr); border-top:0; margin-top:10px; padding-top:0; gap:6px; }
+    .leiste .wer { grid-column:1 / -1; font-size:.9rem; margin:0; }
+    .leiste button { padding:6px 10px; }
+    .leiste .stand { grid-column:1 / -1; margin:0; justify-content:flex-start; font-size:.78rem; }
+    .leiste .stand .lp { display:none; }
+  }
+
+  /* Druck-Schriftfeld: links Titel, rechts Name / Klasse / Datum, darunter über die ganze Breite die Angaben */
+  .druckkopf { display:none; }
+  .druckkopf { grid-template-columns:minmax(0, 1fr) 34mm 34mm; grid-template-areas:"t n n" "t k d" "m m m"; border:1.2px solid #000; color:#000; background:#fff;
+               font-size:7.6pt; line-height:1.3; font-family:inherit; }
+  .druckkopf > div { padding:1.4mm 2.4mm; }
+  .druckkopf .dk-titel { grid-area:t; border-right:.8px solid #000; border-bottom:.8px solid #000; }
+  .druckkopf .dk-titel .h { display:block; font-size:12.5pt; font-weight:800; line-height:1.15; }
+  .druckkopf .dk-titel .v { float:right; font-size:7pt; margin-left:2mm; }
+  .druckkopf .dk-titel .u { display:block; font-size:8pt; margin-top:.4mm; }
+  .druckkopf :is(.dk-name, .dk-k, .dk-d) { display:flex; align-items:flex-end; gap:2mm; padding:1mm 2.4mm 1.2mm; border-bottom:.8px solid #000; }
+  .druckkopf .dk-name { grid-area:n; }
+  .druckkopf .dk-k { grid-area:k; border-right:.8px solid #000; }
+  .druckkopf .dk-d { grid-area:d; }
+  .druckkopf small { flex:none; font-size:6.4pt; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3mm; }
+  .druckkopf .dk-linie { flex:1; min-height:4.2mm; font-weight:700; font-size:9.5pt; line-height:1.1; }
+  .druckkopf .dk-meta { grid-area:m; padding:1mm 2.4mm; }
+  .druckkopf .dk-meta > span { display:block; }
+  .druckkopf .dk-meta b { font-weight:400; }
+  .druckkopf .dk-meta:empty { display:none; }
+  .druckkopf:has(.dk-meta:empty) :is(.dk-titel, .dk-k, .dk-d) { border-bottom:0; }
+  .a4-page .druckkopf { display:grid !important; }
+  .a4-page header.titleblock.kopf-an { background:none !important; padding:0 !important; color:#000 !important; }
+  .a4-page header.titleblock.kopf-an > :not(.druckkopf) { display:none !important; }
+  @media print {
+    header.titleblock.kopf-an { background:none !important; padding:0 !important; color:#000 !important; }
+    header.titleblock.kopf-an > :not(.druckkopf) { display:none !important; }
+    .druckkopf { display:grid !important; }
+  }

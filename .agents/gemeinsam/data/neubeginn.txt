@@ -1,0 +1,5 @@
+# Neubeginn der Git-Geschichte (Werkzeug). Nur Werkzeug-Verantwortliche tragen hier ein, und zwar direkt nach dem
+# Force-Push einer bereinigten Geschichte (schutz-admin.md, "Neubeginn der Geschichte"):
+#   Neubeginn | <Commit, der mit Zwang gepusht wurde> | <TT.MM.JJJJ> | <Grund>
+# Jeder Klon, dem dieser Commit fehlt, gilt als veraltet: pruefen.py, der Hook und der Pre-Push-Hook halten Commit
+# und Push auf und verlangen neu zu klonen (neubeginn.py). Neueste Zeile unten, alte Zeilen bleiben stehen.

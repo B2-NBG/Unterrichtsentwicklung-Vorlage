@@ -1,0 +1,8 @@
+{
+    "workbench.editorAssociations": {
+        "*.html": "workbench.editor.browser",
+        "*.md": "vscode.markdown.preview.editor",
+        "*.copilotmd": "vscode.markdown.preview.editor"
+    },
+    "git.autofetch": true
+}

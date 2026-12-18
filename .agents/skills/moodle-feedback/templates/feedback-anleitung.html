@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} – Anleitung &amp; Vorschau</title>
+<!--
+  Anleitung und Vorschau zu einem Feedback-Bogen (Skill moodle-feedback). Nur für Lehrkräfte.
+  build-feedback.py füllt die Platzhalter und schreibt die Seite als index.html neben die XML.
+  index.html nie von Hand ändern: Änderungen gehören in die XML oder in diese Vorlage, dann neu bauen.
+  Offline, keine externen Ressourcen, druckbar, Hell/Dunkel-Schalter.
+-->
+<style>
+:root{
+  --bg:#ffffff; --ink:#1d2125; --ink2:#5c6670; --line:#dee2e6; --panel:#f8f9fa; --nav:#ffffff;
+  --brand:#1d3a5f; --link:#1d4f91; --primary:#1d6f7a; --primaryInk:#ffffff; --accentSoft:#e5f3f5;
+  --info:#e7f3f5; --infoInk:#001a1e; --warn:#8a6100; --warnSoft:#fff3cd; --ok:#1e6b3a; --okSoft:#e3f4e8;
+  --req:#b91c1c;
+}
+:root[data-theme="dark"]{
+  --bg:#16181b; --ink:#e6e8ea; --ink2:#a5adb6; --line:#3a4048; --panel:#20242a; --nav:#1c1f24;
+  --brand:#0f2238; --link:#7fb0ea; --primary:#4cb3c1; --primaryInk:#071c20; --accentSoft:#173238;
+  --info:#163038; --infoInk:#dcedf1; --warn:#f3cf6b; --warnSoft:#3b3317; --ok:#8fd6a5; --okSoft:#17301f;
+  --req:#f87171;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+.navbar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--nav);border-bottom:1px solid var(--line);box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.brand{background:var(--brand);color:#fff;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.02em;white-space:nowrap}
+.navbar .was{color:var(--ink2);font-size:13px}
+.navbar .rechts{margin-left:auto;display:flex;gap:8px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--panel);padding:5px 12px;border-radius:6px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{filter:brightness(.96)}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.acthead{display:flex;gap:14px;align-items:center;margin:8px 0 14px}
+.acthead .icon{flex:0 0 48px;height:48px;display:flex;align-items:center;justify-content:center;background:var(--accentSoft);border-radius:10px}
+.acthead .icon svg{width:30px;height:30px;fill:var(--primary)}
+.acthead .modtype{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.acthead h1{font-size:1.65rem;font-weight:600;margin:0;line-height:1.2}
+.acthead .sub{color:var(--ink2);font-size:13px;margin-top:2px}
+nav.secnav{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 18px}
+nav.secnav a{padding:8px 14px;text-decoration:none;color:var(--link);border-bottom:3px solid transparent;margin-bottom:-1px}
+nav.secnav a:hover{border-bottom-color:var(--line)}
+nav.secnav a.aktiv{border-bottom-color:var(--primary);color:var(--ink)}
+section.card{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 20px;background:var(--bg);scroll-margin-top:12px}
+section.card h2{font-size:1.2rem;font-weight:600;margin:0 0 10px}
+section.card ol{margin:6px 0;padding-left:1.4em}
+section.card li{margin:5px 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:13px}
+.stat strong{color:var(--primary)}
+.info{background:var(--info);color:var(--infoInk);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:14px}
+.hinweis{background:var(--warnSoft);color:var(--warn);border-left:4px solid var(--warn);padding:10px 14px;border-radius:4px;margin:10px 0;font-size:14px}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;background:var(--panel)}
+.q.q-label{background:transparent;border:0;border-left:4px solid var(--primary);border-radius:0;padding:6px 12px}
+.q.q-label h3{margin:0 0 4px;font-size:1.05rem}
+.q.q-label p{margin:4px 0}
+.q-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.q-nr{font-size:12px;font-weight:700;color:var(--primary);background:var(--accentSoft);border-radius:10px;padding:1px 8px}
+.q-typ{font-size:11px;color:var(--ink2);margin-left:auto}
+.q-text{font-weight:600}
+.req{color:var(--req);font-weight:700;margin-left:3px}
+.opts{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.opts.horiz{flex-direction:row;flex-wrap:wrap;gap:12px}
+.opt{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.opt .val{font-size:11px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.mock-input{width:100%;max-width:460px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.mock-area{width:100%;min-height:76px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.pagebreak{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:12px;margin:18px 0;text-transform:uppercase;letter-spacing:.08em}
+.pagebreak::before,.pagebreak::after{content:"";flex:1;border-top:1px dashed var(--line)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:.92em}
+footer{color:var(--ink2);font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+@media print{
+  :root{--bg:#fff;--ink:#000;--ink2:#444;--line:#bbb;--panel:#f5f5f5;--accentSoft:#eaf4f6}
+  @page{size:A4;margin:14mm}
+  body{font-size:10.5pt}
+  .navbar .rechts,nav.secnav{display:none}
+  .wrap{max-width:none;padding:0}
+  section.card,.q{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <span class="brand">Moodle</span><span class="was">Lernplattform · Feedback-Anleitung &amp; Vorschau</span>
+  <span class="rechts"><button type="button" class="btn" id="druck">Drucken</button><button type="button" class="btn" id="thema">Hell / Dunkel</button></span>
+</div>
+<div class="wrap">
+  <div class="acthead">
+    <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-3 10H7v-2h10v2zm-4 3H7v-2h6v2zm4-6H7V7h10v2z"/></svg></span>
+    <div>
+      <div class="modtype">Feedback-Aktivität (Moodle-XML)</div>
+      <h1>{{NAME}}</h1>
+      <div class="sub">Importdatei: <code>{{XML}}</code></div>
+    </div>
+  </div>
+  <nav class="secnav">
+    <a href="#import" class="aktiv">In der Lernplattform importieren</a>
+    <a href="#vorschau">Vorschau der Fragen ({{ANZAHL_FRAGEN}})</a>
+  </nav>
+
+  <section class="card" id="import">
+    <h2>In 4 Schritten in die Lernplattform importieren</h2>
+    <div class="hinweis"><strong>Datenschutz zuerst:</strong> Stelle <strong>Name aufzeichnen → Anonym</strong> ein, bevor du den Bogen für die Schülerinnen und Schüler sichtbar machst. Die Datei bringt diese Einstellung nicht mit, ohne sie siehst du, wer was geantwortet hat.</div>
+    <ol>
+      <li>Im Kurs <strong>Bearbeiten einschalten</strong> und im gewünschten Abschnitt <strong>Aktivität oder Material anlegen → Feedback</strong> wählen.</li>
+      <li>Name eintragen (z. B. <code>{{NAME}}</code>). Unter <strong>Einstellungen für Fragen und Einträge</strong> prüfen: <strong>Name aufzeichnen → Anonym</strong> (siehe oben) und <strong>Mehrere Abgaben erlauben → Nein</strong>. Dann <strong>Speichern und anzeigen</strong>.</li>
+      <li>In der Feedback-Aktivität oben auf den Reiter <strong>Vorlagen</strong> klicken und <strong>Importieren</strong> wählen.</li>
+      <li>Die Datei <code>{{XML}}</code> auswählen (Option <em>Alte Elemente löschen</em> oder <em>Neue Elemente anfügen</em>) und auf <strong>Ja</strong> klicken. Alle Fragen sind sofort fertig.</li>
+    </ol>
+    <div class="stats">{{STATS}}</div>
+    <div class="info">Datenschutz-Hinweis: Dieser Bogen fragt keine Namen oder personenbezogenen Daten ab. Die Auswertung siehst du in der Lernplattform unter dem Reiter <strong>Auswertung</strong> (inkl. Mittelwerten bei Skalenfragen und Excel-Export).</div>
+  </section>
+
+  <section class="card" id="vorschau">
+    <h2>Vorschau des Feedback-Bogens</h2>
+    {{FRAGEN}}
+  </section>
+
+  <footer>Erzeugt aus <code>{{XML}}</code> (Skill moodle-feedback). Pflichtfragen sind mit <span class="req">*</span> markiert.</footer>
+</div>
+<script>
+document.getElementById('druck').addEventListener('click', function(){ window.print(); });
+document.getElementById('thema').addEventListener('click', function(){
+  var r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+</script>
+</body>
+</html>

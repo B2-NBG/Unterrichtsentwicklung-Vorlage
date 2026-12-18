@@ -1,0 +1,10 @@
+Messprotokoll von [NAME], MUSTER10
+
+Werkstück: Passfeder
+Länge: 45,3
+Breite: 12,05 mm
+Höhe: 8 mm
+Nutbreite: (nicht gemessen, Messschieber war weg)
+
+Warum könnte ein Messfehler entstehen?
+Weil man schief draufschaut. Und wenn man zu fest drückt geht der Schieber.

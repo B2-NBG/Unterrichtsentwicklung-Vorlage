@@ -1,0 +1,3 @@
+# Genehmigte Ausnahmen der Sperre gegen Personendaten (personendaten.py, datenschutz.md).
+# Nur Werkzeug-Verantwortliche tragen hier ein, und nur, was bewusst bleiben soll. Eine Zeile je Fundstelle:
+# Datei (ab Projektordner) | genauer Text, wie er in der Datei steht | Grund, wer, Datum

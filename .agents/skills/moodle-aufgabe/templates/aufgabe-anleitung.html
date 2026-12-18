@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} – Anleitung &amp; Bewertungsraster</title>
+<!--
+  Anleitung zu einer Aufgaben-Aktivität (Skill moodle-aufgabe). Nur für Lehrkräfte.
+  build-aufgabe-mbz.py füllt die Platzhalter und schreibt die Seite als index.html neben die .mbz.
+  index.html nie von Hand ändern: Änderungen gehören in Aufgabe-<Thema>.xml oder in diese Vorlage, dann neu bauen.
+  Offline, keine externen Ressourcen, druckbar, Hell/Dunkel-Schalter.
+-->
+<style>
+:root{
+  --bg:#ffffff; --ink:#1d2125; --ink2:#5c6670; --line:#dee2e6; --panel:#f8f9fa; --nav:#ffffff;
+  --brand:#1d3a5f; --link:#1d4f91; --primary:#d9534f; --primaryInk:#ffffff; --accentSoft:#fceaea;
+  --info:#e7f3f5; --infoInk:#001a1e; --warn:#8a6100; --warnSoft:#fff3cd; --ok:#1e6b3a; --okSoft:#e3f4e8;
+}
+:root[data-theme="dark"]{
+  --bg:#16181b; --ink:#e6e8ea; --ink2:#a5adb6; --line:#3a4048; --panel:#20242a; --nav:#1c1f24;
+  --brand:#0f2238; --link:#7fb0ea; --primary:#e87d79; --primaryInk:#260807; --accentSoft:#3a1d1c;
+  --info:#163038; --infoInk:#dcedf1; --warn:#f3cf6b; --warnSoft:#3b3317; --ok:#8fd6a5; --okSoft:#17301f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+.navbar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--nav);border-bottom:1px solid var(--line);box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.brand{background:var(--brand);color:#fff;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.02em;white-space:nowrap}
+.navbar .was{color:var(--ink2);font-size:13px}
+.navbar .rechts{margin-left:auto;display:flex;gap:8px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--panel);padding:5px 12px;border-radius:6px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{filter:brightness(.96)}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+.acthead{display:flex;gap:14px;align-items:center;margin:8px 0 14px}
+.acthead .icon{flex:0 0 48px;height:48px;display:flex;align-items:center;justify-content:center;background:var(--accentSoft);border-radius:10px}
+.acthead .icon svg{width:30px;height:30px;fill:var(--primary)}
+.acthead .modtype{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.acthead h1{font-size:1.65rem;font-weight:600;margin:0;line-height:1.2}
+.acthead .sub{color:var(--ink2);font-size:13px;margin-top:2px}
+nav.secnav{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 18px}
+nav.secnav a{padding:8px 14px;text-decoration:none;color:var(--link);border-bottom:3px solid transparent;margin-bottom:-1px}
+nav.secnav a:hover{border-bottom-color:var(--line)}
+nav.secnav a.aktiv{border-bottom-color:var(--primary);color:var(--ink)}
+section.card{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 20px;background:var(--bg);scroll-margin-top:12px}
+section.card h2{font-size:1.2rem;font-weight:600;margin:0 0 10px}
+section.card ol{margin:6px 0;padding-left:1.4em}
+section.card li{margin:5px 0}
+.hinweis{background:var(--warnSoft);color:var(--warn);border-left:4px solid var(--warn);padding:10px 14px;border-radius:4px;margin:10px 0 0;font-size:14px}
+.auftrag{border:1px dashed var(--line);border-radius:8px;padding:14px 16px;background:var(--panel)}
+.auftrag p:first-child{margin-top:0}
+.auftrag p:last-child{margin-bottom:0}
+.row{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:4px 18px;padding:6px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .lab{color:var(--ink2)}
+.row .val{font-weight:500}
+table.rubric{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+table.rubric th,table.rubric td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+table.rubric th{background:var(--panel);font-weight:600}
+table.rubric td.krit{font-weight:600;width:24%;background:var(--panel)}
+.pts{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--primary);background:var(--accentSoft);border-radius:10px;padding:1px 8px}
+code{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:.92em}
+footer{color:var(--ink2);font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+@media (max-width:640px){.row{grid-template-columns:1fr}}
+@media print{
+  :root{--bg:#fff;--ink:#000;--ink2:#444;--line:#bbb;--panel:#f5f5f5;--accentSoft:#fdeaea;--warnSoft:#fff6d8;--warn:#5a4000}
+  @page{size:A4 landscape;margin:12mm}
+  body{font-size:10pt}
+  .navbar .rechts,nav.secnav{display:none}
+  .wrap{max-width:none;padding:0}
+  section.card,tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <span class="brand">Moodle</span><span class="was">Lernplattform · Aufgaben-Anleitung &amp; Bewertungsraster</span>
+  <span class="rechts"><button type="button" class="btn" id="druck">Drucken</button><button type="button" class="btn" id="thema">Hell / Dunkel</button></span>
+</div>
+<div class="wrap">
+  <div class="acthead">
+    <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span>
+    <div>
+      <div class="modtype">Aufgaben-Aktivität (Moodle .mbz)</div>
+      <h1>{{NAME}}</h1>
+      <div class="sub">Datei zum Wiederherstellen: <code>{{MBZ}}</code> · Kursabschnitt {{ABSCHNITT}}</div>
+    </div>
+  </div>
+  <nav class="secnav">
+    <a href="#wiederherstellen" class="aktiv">Wiederherstellen</a>
+    <a href="#auftrag">Aufgabenstellung</a>
+    <a href="#einstellungen">Einstellungen</a>
+    <a href="#raster">Bewertungsraster</a>
+  </nav>
+
+  <section class="card" id="wiederherstellen">
+    <h2>In 4 Schritten in der Lernplattform wiederherstellen</h2>
+    <ol>
+      <li>Im Kurs oben auf <strong>Mehr → Kurs wiederverwenden → Wiederherstellen</strong> klicken.</li>
+      <li>Die Datei <code>{{MBZ}}</code> hochladen und <strong>Wiederherstellen</strong> anklicken.</li>
+      <li>Bei <em>In diesem Kurs wiederherstellen</em> → <strong>Mit diesem Kurs verschmelzen</strong> wählen und bis zum Ende bestätigen.</li>
+      <li>Die wiederhergestellte Aufgabe öffnen, unter <strong>Einstellungen</strong> das <strong>Fälligkeitsdatum</strong> (und ggf. Abgabebeginn) eintragen und die Aktivität <strong>sichtbar schalten</strong>.</li>
+    </ol>
+    <div class="hinweis">Die Aufgabe ist beim Wiederherstellen zunächst <strong>verborgen</strong>, damit die Lernenden sie erst sehen, wenn du die Termine gesetzt hast.</div>
+  </section>
+
+  <section class="card" id="auftrag">
+    <h2>Aufgabenstellung (Sicht der Lernenden)</h2>
+    <div class="auftrag">{{BESCHREIBUNG}}</div>
+  </section>
+
+  <section class="card" id="einstellungen">
+    <h2>Abgabe- und Bewertungseinstellungen</h2>
+    {{EINSTELLUNGEN}}
+  </section>
+
+  <section class="card" id="raster">
+    <h2>{{RASTER_TITEL}}</h2>
+    {{RASTER_HTML}}
+  </section>
+
+  <footer>Erzeugt aus <code>{{XML}}</code> (Skill moodle-aufgabe). Zum Bearbeiten die XML anpassen und neu bauen.</footer>
+</div>
+<script>
+document.getElementById('druck').addEventListener('click', function(){ window.print(); });
+document.getElementById('thema').addEventListener('click', function(){
+  var r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+</script>
+</body>
+</html>

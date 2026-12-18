@@ -1,0 +1,18 @@
+  /* Feier (setzt das Script, 51-feier.js): Konfetti bei der Bestehensgrenze, Feuerwerk beim Profilevel. Liegt über allem und
+     fängt keine Klicks ab. Abdunkeln, großer Stern und Text setzt das Script in jedem Bild. Nicht im Druck. */
+  #feier { position:fixed; inset:0; z-index:300; pointer-events:none; overflow:hidden; transition:opacity .35s; }
+  #feier canvas { position:absolute; inset:0; width:100%; height:100%; }
+  #feier.aus { opacity:0; }
+  #feier .feier-stern { position:absolute; left:0; top:0; width:0; height:0; opacity:0; will-change:transform, opacity; }
+  #feier .feier-stern span { position:absolute; left:0; top:0; transform:translate(-50%,-52%); font-size:min(38vw, 38vh, 260px); line-height:1; color:#FFD54A;
+                             text-shadow:0 0 2px #7A5A00, 0 0 18px rgba(255,213,74,.95), 0 0 60px rgba(255,170,0,.7); }
+  #feier .feier-text { position:absolute; left:50%; top:calc(42% + min(19vw, 19vh, 130px) + 6px); transform:translateX(-50%); opacity:0; white-space:nowrap;
+                       font-size:clamp(1.5rem, 5.5vw, 3.2rem); font-weight:800; color:#fff; text-shadow:0 2px 12px rgba(0,0,0,.6), 0 0 24px rgba(255,213,74,.8); }
+  #ampel { transform-origin:100% 100%; }
+  #ampel[data-feier="puls"] { animation:feier-puls 1s ease-out; }
+  @keyframes feier-puls { 0% { transform:scale(1); } 35% { transform:scale(1.22); box-shadow:0 0 0 4px var(--yellow), 0 0 28px var(--yellow); } 100% { transform:scale(1); } }
+  @media print { #feier { display:none !important; } }
+  /* Abgeben erst ab der Bestehensgrenze (60-abgabe.js): Knopf blass, ein Klick erklärt im Abgabe-Dialog, was fehlt */
+  #subBtn.unter-grenze { opacity:.5; }
+  #subModal.gesperrt #subOk, #subModal.gesperrt .modalBox > p:not([id]) { display:none; }
+
